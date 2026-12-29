@@ -1,17 +1,14 @@
-"use client";
 
-import { useBranch } from "@/hooks/branch";
+import { formatDate } from "@/lib/formatter";
 
 import { DateTimeProps } from "./type";
 
 const DateTime = ({ value, className }: DateTimeProps) => {
-  const { formatDate } = useBranch();
-
   if (!value) {
     return <span className={className}>-</span>;
   }
 
-  return <span className={className}>{formatDate(value)}</span>;
+  return <span className={className}>{formatDate(value, "DD-MM-YYYY")}</span>;
 };
 
 export default DateTime;

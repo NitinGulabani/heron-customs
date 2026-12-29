@@ -1,20 +1,7 @@
 const auth = {
-  register: {
-    method: "post",
-    path: "register",
-  },
-
   login: {
     method: "post",
     path: "login",
-  },
-  resendOtp: {
-    method: "post",
-    path: "resend-otp",
-  },
-  verification: {
-    method: "post",
-    path: "verification",
   },
 
   refreshToken: {

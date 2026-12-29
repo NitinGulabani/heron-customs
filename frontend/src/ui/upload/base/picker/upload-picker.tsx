@@ -1,4 +1,3 @@
-"use client";
 
 import { UploadPickerProps } from "./type";
 import MultiplePicker from "./multiple-picker";

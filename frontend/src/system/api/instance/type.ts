@@ -11,8 +11,9 @@ type AuthenticatedRequestConfig = InternalAxiosRequestConfig & {
 };
 
 type RefreshTokenResponse = {
-  data?: {
+  tokens?: {
     accessToken?: string;
+    refreshToken?: string;
   };
 };
 

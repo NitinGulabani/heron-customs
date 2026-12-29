@@ -1,4 +1,3 @@
-"use client";
 
 import { useEffect, useState } from "react";
 
@@ -49,7 +48,7 @@ const useSession = () => {
 
   return {
     user,
-    role: user?.role?.key as string | undefined,
+    role: typeof user?.role === "string" ? user.role : undefined,
     isLoggedIn: Boolean(user),
     isChecking:
       hasToken === null || (hasToken === true && !user && query.isLoading),

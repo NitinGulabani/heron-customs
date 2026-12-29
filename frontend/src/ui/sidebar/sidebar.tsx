@@ -1,4 +1,3 @@
-"use client";
 
 import { IconButton } from "../button";
 

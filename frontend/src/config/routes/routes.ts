@@ -48,7 +48,6 @@ export const route = (role = "" as UserRole) => {
     user: scoped.user,
     dashboard: scoped.dashboard,
 
-    users: resource(usersBase, "username"),
     company: resource(scoped.company, "id"),
     branch: resource(scoped.branch, "id"),
     item: resource(scoped.item, "id"),
@@ -57,6 +56,8 @@ export const route = (role = "" as UserRole) => {
     mySubscription: resource(userRoute("my-subscription"), "id"),
     upgrade: "/upgrade",
     members: userRoute("users"),
+    users: userRoute("users"),
+    sessions: userRoute("sessions"),
     staff: userRoute("staff"),
     modules: userRoute("modules"),
     permissions: userRoute("permissions"),

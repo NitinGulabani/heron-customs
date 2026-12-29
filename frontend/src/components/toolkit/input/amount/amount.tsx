@@ -1,4 +1,3 @@
-"use client";
 
 import { ChangeEvent, FocusEvent, useState } from "react";
 import { Controller, FieldValues, PathValue } from "react-hook-form";

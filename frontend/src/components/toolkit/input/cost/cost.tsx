@@ -1,4 +1,3 @@
-"use client";
 
 import { ChangeEvent, FocusEvent, useState } from "react";
 
@@ -161,7 +160,7 @@ const CostField = ({
           placement="bottom-end"
           width="w-36"
           items={costOptions.map((option) => ({
-            label: option.label,
+            label: option.label ?? "",
             disabled,
             onClick: () => onType(option.value),
           }))}

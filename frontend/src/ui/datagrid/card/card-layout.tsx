@@ -1,4 +1,3 @@
-"use client";
 import { useMemo, useState } from "react";
 import Card from "./card";
 import { Pagination } from "../pagination";

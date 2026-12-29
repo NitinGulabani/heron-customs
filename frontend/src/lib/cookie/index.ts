@@ -1,4 +1,3 @@
-"use client";
 
 import { CookieOptions } from "./type";
 const setCookie = (
@@ -65,7 +64,7 @@ const removeCookie = (name: string, path = "/") => {
 const setAccessToken = (token: string, maxAge = 60 * 60 * 24 * 30) => {
   setCookie("accessToken", token, {
     maxAge,
-    secure: process.env.NODE_ENV === "production",
+    secure: import.meta.env.PROD,
     sameSite: "lax",
   });
 };

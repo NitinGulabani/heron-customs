@@ -1,4 +1,3 @@
-"use client";
 
 import { FormProps } from "./type";
 import { useTheme } from "../theme";

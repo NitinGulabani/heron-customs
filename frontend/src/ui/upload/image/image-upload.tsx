@@ -1,4 +1,3 @@
-"use client";
 
 import { InputError } from "../../input/error";
 import { useUploadContext } from "../base/hook";

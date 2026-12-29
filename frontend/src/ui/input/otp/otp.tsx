@@ -1,4 +1,3 @@
-"use client";
 
 import { useEffect, useRef, KeyboardEvent, ClipboardEvent } from "react";
 import { Controller, FieldValues } from "react-hook-form";

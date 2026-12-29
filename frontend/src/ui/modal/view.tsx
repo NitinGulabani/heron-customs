@@ -1,4 +1,3 @@
-"use client";
 
 import { DetailProps } from "./type";
 import { useTheme } from "../theme";

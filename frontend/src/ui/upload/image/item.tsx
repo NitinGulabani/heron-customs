@@ -1,4 +1,3 @@
-"use client";
 
 import { useRef } from "react";
 import { useSortable } from "@dnd-kit/sortable";
@@ -81,7 +80,7 @@ const ImageItem = ({
 			{/* preview */}
 
 			<div className="relative group h-24 rounded overflow-hidden bg-neutral-800">
-				<Image src={src ?? ""} classes="w-full h-full object-cover" />
+				<Image src={src ?? ""} className="w-full h-full object-cover" />
 
 				{/* overlay */}
 

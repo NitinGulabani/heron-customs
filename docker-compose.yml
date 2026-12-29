@@ -89,7 +89,7 @@ services:
     <<: *backend
     command: ["node", "dist/worker.js"]
 
-  # nginx: serves the React app and balances /api across api1 and api2
+  # nginx: serves the Vite app and balances /api across api1 and api2
   web:
     build: ./frontend
     ports:
@@ -99,9 +99,11 @@ services:
     restart: unless-stopped
     depends_on:
       api1:
-        condition: service_healthy
+        condition: service_started
+        restart: true
       api2:
-        condition: service_healthy
+        condition: service_started
+        restart: true
 
 volumes:
   mysql-data:

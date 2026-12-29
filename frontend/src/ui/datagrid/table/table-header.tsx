@@ -1,4 +1,3 @@
-"use client";
 
 import { TableHeaderProps } from "./type";
 import { useTableContext } from "./context";

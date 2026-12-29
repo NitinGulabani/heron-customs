@@ -1,6 +1,4 @@
-"use client";
-
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router-dom";
 
 import { HeaderLayoutProps } from "./type";
 import { IconButton } from "../../button";
@@ -21,7 +19,7 @@ const Header = ({
   breadcrumb,
   description,
 }: HeaderLayoutProps) => {
-  const router = useRouter();
+  const navigate = useNavigate();
 
   if (Template) return <Template />;
 
@@ -51,7 +49,7 @@ const Header = ({
 
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          {back && <IconButton icon="arrowLeft" title="Back" onClick={onBack ?? (() => router.back())} />}
+          {back && <IconButton icon="arrowLeft" title="Back" onClick={onBack ?? (() => navigate(-1))} />}
           <div>
             {title && <h1 className="text-xl font-semibold">{title}</h1>}
             {description && <p className=" text-sm text-muted-foreground">{description}</p>}

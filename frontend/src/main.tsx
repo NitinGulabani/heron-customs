@@ -1,25 +1,24 @@
-import { StrictMode, useEffect, useState } from "react";
+import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-function App() {
-  const [status, setStatus] = useState("checking...");
+import "./app/globals.css";
 
-  useEffect(() => {
-    fetch("/health/ready")
-      .then((response) => response.text())
-      .then(setStatus, () => setStatus("API not reachable"));
-  }, []);
+import QueryClientProviderContainer from "@/provider/api";
+import { ProviderContainer } from "@/provider";
+import { AppRouter } from "@/router";
 
-  return (
-    <main style={{ fontFamily: "system-ui, sans-serif", padding: 24 }}>
-      <h1>Heron Customs</h1>
-      <p>API status: {status}</p>
-    </main>
-  );
+const root = document.getElementById("root");
+
+if (!root) {
+  throw new Error("Root element not found");
 }
 
-createRoot(document.getElementById("root")!).render(
+createRoot(root).render(
   <StrictMode>
-    <App />
+    <QueryClientProviderContainer>
+      <ProviderContainer>
+        <AppRouter />
+      </ProviderContainer>
+    </QueryClientProviderContainer>
   </StrictMode>,
 );

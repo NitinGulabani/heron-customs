@@ -1,4 +1,3 @@
-"use client";
 import { useEffect, useState } from "react";
 import { breakpoints } from "./breakpoint";
 import { Responsive } from "./type";

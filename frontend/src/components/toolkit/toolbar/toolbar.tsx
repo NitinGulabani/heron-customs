@@ -1,4 +1,3 @@
-"use client";
 
 import { useEffect, useState } from "react";
 
@@ -110,11 +109,14 @@ const Toolbar = ({
           <Select
             label={label}
             placeholder={placeholder}
-            options={field?.options ?? []}
+            options={(field?.options ?? []).map((option) => ({
+              label: option.label ?? String(option.value ?? ""),
+              value: String(option.value ?? ""),
+            }))}
             value={
               current === null || current === undefined ? null : String(current)
             }
-            onChange={(value) =>
+            onChange={(value: string | string[] | null) =>
               handleFilter(
                 {
                   name: field.name,

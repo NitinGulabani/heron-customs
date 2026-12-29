@@ -1,4 +1,3 @@
-"use client";
 
 import { Controller, type FieldValues } from "react-hook-form";
 

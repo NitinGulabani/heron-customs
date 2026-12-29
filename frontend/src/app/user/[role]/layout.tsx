@@ -1,7 +1,13 @@
+import { Outlet } from "react-router-dom";
+
 import UserLayout from "@/layouts/user/user-layout";
 
-const Layout = ({ children }: { children: React.ReactNode }) => {
-  return <UserLayout>{children}</UserLayout>;
+const Layout = () => {
+  return (
+    <UserLayout>
+      <Outlet />
+    </UserLayout>
+  );
 };
 
 export default Layout;

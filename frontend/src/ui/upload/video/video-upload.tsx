@@ -1,4 +1,3 @@
-"use client";
 
 import { InputError } from "../../input/error";
 import { useUploadContext } from "../base/hook";
@@ -24,6 +23,9 @@ const VideoUpload = () => {
     onUpload,
     onRemove,
     fileInputRef,
+    name,
+    control,
+    fieldArray,
   } = useUploadContext();
 
   const { variant, limit } = config;
@@ -50,6 +52,9 @@ const VideoUpload = () => {
         onDrop={onDrop}
         onUpload={onUpload}
         onRemove={onRemove}
+        name={name}
+        control={control}
+        fieldArray={fieldArray}
       />
 
       {error && <InputError error={error} />}

@@ -1,4 +1,3 @@
-"use client";
 
 import { useState } from "react";
 import { Controller, FieldValues } from "react-hook-form";

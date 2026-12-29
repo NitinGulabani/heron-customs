@@ -105,7 +105,7 @@ type FormSelectProps<
 
   value?: never;
 
-  onChange?: never;
+  onChange?: (value: TValue | TValue[] | null) => void;
 };
 
 type UseSelectProps<T = string | number> = {

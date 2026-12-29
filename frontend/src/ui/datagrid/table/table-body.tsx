@@ -1,4 +1,3 @@
-"use client";
 
 import { isValidElement } from "react";
 import { useTableContext } from "./context";

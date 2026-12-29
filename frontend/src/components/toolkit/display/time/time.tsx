@@ -1,4 +1,3 @@
-"use client";
 
 import { toElapsedTime } from "@/lib/formatter";
 

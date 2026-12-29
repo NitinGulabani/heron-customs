@@ -1,8 +1,8 @@
-import dynamic from "next/dynamic";
+import { lazy } from "react";
 
-const Upload = dynamic(() => import("./upload"));
-const DataGrid = dynamic(() => import("./datagrid"));
-const DataGridActions = dynamic(() => import("./datagrid/actions"));
-const SortableField = dynamic(() => import("./sortable-field"));
-const Chart = dynamic(() => import("./charts"));
+const Upload = lazy(() => import("./upload"));
+const DataGrid = lazy(() => import("./datagrid"));
+const DataGridActions = lazy(() => import("./datagrid/actions"));
+const SortableField = lazy(() => import("./sortable-field"));
+const Chart = lazy(() => import("./charts"));
 export { Upload, DataGrid, DataGridActions, SortableField, Chart };

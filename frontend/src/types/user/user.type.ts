@@ -1,4 +1,4 @@
-import { UserStatus } from "@/enums/user";
+import { UserRole } from "@/enums/user";
 
 type Phone = {
   code: string;
@@ -7,25 +7,15 @@ type Phone = {
 
 type UserType = {
   id: number;
+  organisationId: number;
   name: string;
   email: string;
-  phone: string;
-  status: UserStatus;
-  avatar?: { id?: number | null; url?: string } | null;
-  lastLoginAt: string | null;
-  role: {
-    id: number;
-    name: string;
-  } | null;
-  subscription: {
-    id: number;
-    name: string;
-    plan?: {
-      id: number;
-      name: string;
-    } | null;
-  } | null;
-  createdAt: Date;
-  updatedAt: Date;
+  role: UserRole | string;
+  timezone: string;
+  isActive: boolean;
+  permissions?: string[];
+  createdAt: string | Date;
+  updatedAt?: string | Date;
 };
+
 export type { Phone, UserType };

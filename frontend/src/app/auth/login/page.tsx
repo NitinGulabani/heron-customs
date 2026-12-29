@@ -1,4 +1,3 @@
-"use client";
 
 import { LoginForm } from "@/components/form/auth";
 import { Header } from "@/layouts/auth";

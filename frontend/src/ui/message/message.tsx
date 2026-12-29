@@ -1,4 +1,3 @@
-"use client";
 
 import { useTheme } from "../theme";
 import { variantMap } from "./constant";

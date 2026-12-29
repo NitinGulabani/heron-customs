@@ -1,6 +1,4 @@
-"use client";
-
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router-dom";
 
 import { Button, Icon } from "@/ui";
 
@@ -30,7 +28,7 @@ const ErrorState = ({
   onRetry,
   className = "",
 }: ErrorProps) => {
-  const router = useRouter();
+  const navigate = useNavigate();
   const { redirect } = useRedirect();
 
   const definition = resolveError(status);
@@ -79,7 +77,7 @@ const ErrorState = ({
             variant="outline"
             icon="arrowLeft"
             label="Go back"
-            onClick={() => router.back()}
+            onClick={() => navigate(-1)}
           />
 
           {onRetry ? (

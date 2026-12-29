@@ -1,4 +1,3 @@
-"use client";
 
 import { Icon } from "../../icon";
 import { EmptyProps } from "./type";

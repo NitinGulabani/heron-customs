@@ -1,4 +1,3 @@
-"use client";
 
 import { useRef } from "react";
 import { Button } from "../../button";
@@ -86,10 +85,10 @@ function CardActions<T extends { id: string | number }>({
 										disabled={disabled}
 										loading={loading}
 										permission={action.permission}
-										classes={`w-full justify-start bg-neutral-900/30 hover:bg-neutral-800/20b ${
+										className={`w-full justify-start bg-neutral-900/30 hover:bg-neutral-800/20b ${
 											action.className ?? ""
 										}`}
-										iconClasses={action.className}
+										iconClassName={action.className}
 									/>
 								</li>
 							);

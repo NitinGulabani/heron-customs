@@ -1,4 +1,3 @@
-"use client";
 
 import { useCallback } from "react";
 
@@ -7,7 +6,7 @@ import { useForm } from "react-hook-form";
 
 import { loginSchema } from "@/schema/auth";
 
-import { Button, Link, Message } from "@/ui";
+import { Button, Message } from "@/ui";
 import { Input } from "@/ui/input";
 
 import { useApiMutation, useMessage, useRedirect } from "@/hooks";
@@ -30,8 +29,10 @@ const LoginForm = () => {
   const { setUser } = useUser();
 
   const handleLoginSuccess = useCallback(
-    async ({ data }: ApiResponse) => {
-      const { user, accessToken, refreshToken } = data ?? {};
+    async ({ data, tokens }: ApiResponse) => {
+      const user = data ?? {};
+      const accessToken = tokens?.accessToken;
+      const refreshToken = tokens?.refreshToken;
 
       if (accessToken && refreshToken) {
         await setTokens({
@@ -40,12 +41,12 @@ const LoginForm = () => {
         });
       }
 
-      if (user) {
+      if (user?.id) {
         setUser(user);
       }
 
       redirect("user", {
-        role: user?.role?.key,
+        role: String(user?.role ?? "").toLowerCase(),
       });
     },
     [redirect, setUser],
@@ -89,15 +90,6 @@ const LoginForm = () => {
         toggleable
         required
       />
-
-      <div className="flex justify-end">
-        <Link
-          href="auth.forgotPassword"
-          className="text-sm font-medium text-primary hover:underline"
-        >
-          Forgot password?
-        </Link>
-      </div>
 
       <Button
         type="submit"

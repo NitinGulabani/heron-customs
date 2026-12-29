@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "../styles/theme.css";
 
+:root {
+  --font-primary: "Lato", sans-serif;
+  --font-secondary: "Poppins", sans-serif;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {

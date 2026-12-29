@@ -1,17 +1,18 @@
-"use client";
-
-import { useParams, usePathname, useRouter } from "next/navigation";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { userBase } from "@/config/routes/_base";
 import { resolveRoute } from "@/config/routes/resolve";
 
 function useRedirect() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const routeParams = useParams();
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   const role = typeof routeParams?.role === "string" ? routeParams.role : undefined;
 
-  const getRoute = (key: string, params: Record<string, any> = {}) => {
+  const getRoute = (
+    key: string,
+    params: Record<string, string | number | boolean | null | undefined> = {},
+  ) => {
     return resolveRoute(key, {
       role,
       ...params,
@@ -28,13 +29,17 @@ function useRedirect() {
 
     return pathname.startsWith(`${route}/`);
   };
-  const redirect = (key: string, params: Record<string, any> = {}, delayMs = 0) => {
+  const redirect = (
+    key: string,
+    params: Record<string, string | number | boolean | null | undefined> = {},
+    delayMs = 0,
+  ) => {
     const path = getRoute(key, params);
 
     if (delayMs > 0) {
-      setTimeout(() => router.push(path), delayMs);
+      setTimeout(() => navigate(path), delayMs);
     } else {
-      router.push(path);
+      navigate(path);
     }
   };
 

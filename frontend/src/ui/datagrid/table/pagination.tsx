@@ -1,4 +1,3 @@
-"use client";
 
 import { ChangeEvent, useMemo } from "react";
 import { useTableContext } from "./context";

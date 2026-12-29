@@ -1,4 +1,3 @@
-"use client";
 
 import {
   useFloating,
@@ -69,7 +68,7 @@ const Tooltip = ({
 						${tooltip[variant]}`}
             {...getFloatingProps()}
           >
-            <div dangerouslySetInnerHTML={{ __html: content }} />
+            <div>{content}</div>
           </div>
         )}
       </FloatingPortal>

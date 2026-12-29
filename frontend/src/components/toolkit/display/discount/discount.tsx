@@ -1,4 +1,3 @@
-"use client";
 
 import { calculate, toDocumentCalculation } from "@/lib/helper";
 import { useBranch } from "@/hooks/branch";

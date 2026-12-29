@@ -62,6 +62,7 @@ const defaultTheme: ThemeConfig = {
     size: "md",
     className: "",
     iconClassName: "",
+    variant: "primary",
   },
 
   input: {

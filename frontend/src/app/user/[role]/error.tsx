@@ -1,16 +1,13 @@
-"use client";
+import { useRouteError } from "react-router-dom";
 
 import { Empty } from "@/ui/error/empty";
 
-const ErrorPage = ({
-  error,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) => {
-  return (
-    <Empty icon="error" message={error.message || "Something went wrong"} />
-  );
+const ErrorPage = () => {
+  const error = useRouteError();
+  const message =
+    error instanceof Error ? error.message : "Something went wrong";
+
+  return <Empty icon="error" message={message} />;
 };
 
 export default ErrorPage;

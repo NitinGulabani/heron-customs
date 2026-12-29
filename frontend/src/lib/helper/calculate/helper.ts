@@ -9,7 +9,10 @@ import {
   DocumentTotals,
   FeatureTotals,
 } from "./type";
-import { PlanFeature } from "@/types/plan-subscription";
+type PlanFeature = {
+  price?: number | string | null;
+  type?: string | null;
+};
 
 // Plan & Subscription Total
 

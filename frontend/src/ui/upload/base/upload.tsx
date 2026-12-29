@@ -1,32 +1,15 @@
-"use client";
-
-import dynamic from "next/dynamic";
-import { forwardRef, useImperativeHandle, useRef } from "react";
+import { forwardRef, lazy, Suspense, useImperativeHandle, useRef } from "react";
 
 import { useTheme } from "@/ui/theme";
 
 import type { UploadProps, UploadRef } from "./type";
 import UploadProvider from "./provider";
 
-const AvatarUpload = dynamic(() => import("../avatar/avatar-upload"), {
-  ssr: false,
-});
-
-const LogoUpload = dynamic(() => import("../logo/logo-upload"), {
-  ssr: false,
-});
-
-const ImageUpload = dynamic(() => import("../image/image-upload"), {
-  ssr: false,
-});
-
-const VideoUpload = dynamic(() => import("../video/video-upload"), {
-  ssr: false,
-});
-
-const DocumentUpload = dynamic(() => import("../document/document-upload"), {
-  ssr: false,
-});
+const AvatarUpload = lazy(() => import("../avatar/avatar-upload"));
+const LogoUpload = lazy(() => import("../logo/logo-upload"));
+const ImageUpload = lazy(() => import("../image/image-upload"));
+const VideoUpload = lazy(() => import("../video/video-upload"));
+const DocumentUpload = lazy(() => import("../document/document-upload"));
 
 const Upload = forwardRef<UploadRef, UploadProps>(({ target, name, control, onUpload, onRemove, template: Template }, ref) => {
   const { upload } = useTheme();
@@ -75,7 +58,7 @@ const Upload = forwardRef<UploadRef, UploadProps>(({ target, name, control, onUp
 
   return (
     <UploadProvider ref={providerRef} target={target} name={name} control={control} onUpload={onUpload} onRemove={onRemove}>
-      {renderUpload()}
+      <Suspense fallback={null}>{renderUpload()}</Suspense>
     </UploadProvider>
   );
 });

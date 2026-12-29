@@ -1,4 +1,3 @@
-"use client";
 import { DataGridType } from "../enums";
 import { DataGridActionsProps } from "./type";
 import TableRowActions from "./table-row-actions";

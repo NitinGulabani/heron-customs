@@ -1,4 +1,3 @@
-"use client";
 
 import { Controller, FieldValues } from "react-hook-form";
 
@@ -21,7 +20,13 @@ const ColorPicker = <T extends FieldValues>({
   error,
 }: ColorPickerProps<T>) => {
   const renderPicker = (current = "", handleChange?: (value: string) => void, handleBlur?: () => void, fieldError?: { message?: string }) => {
-    const resolvedError = fieldError ?? (typeof error === "string" ? { message: error } : error);
+    const resolvedError = fieldError
+      ? { type: "validate", message: fieldError.message }
+      : typeof error === "string"
+        ? { type: "validate", message: error }
+        : error
+          ? { type: error.type ?? "validate", message: error.message }
+          : undefined;
     const text = current ?? "";
     const pickerValue = pickerHex(text) ?? fallbackPicker;
     const preview = swatchColor(text);

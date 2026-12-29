@@ -1,4 +1,3 @@
-"use client";
 import type { ToastProps } from "@/ui/toast";
 import { toast } from "@/ui/toast/service";
 import { useState, useCallback, useEffect, RefObject } from "react";

@@ -1,4 +1,3 @@
-"use client";
 
 import { Avatar } from "../../avatar";
 import { Button, IconButton } from "../../button";

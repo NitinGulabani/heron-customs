@@ -1,6 +1,4 @@
-"use client";
-
-import { useRouter } from "next/navigation";
+import { Outlet, useNavigate } from "react-router-dom";
 
 import { images } from "@/assets/media";
 
@@ -8,12 +6,8 @@ import { Image } from "@/ui/image";
 import { IconButton } from "@/ui/button";
 import { useTheme } from "@/ui";
 
-type AuthLayoutProps = {
-  children: React.ReactNode;
-};
-
-const AuthLayout = ({ children }: AuthLayoutProps) => {
-  const router = useRouter();
+const AuthLayout = () => {
+  const navigate = useNavigate();
   const { mode, toggleMode } = useTheme();
 
   return (
@@ -22,7 +16,7 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
         <div className="relative hidden overflow-hidden lg:block">
           <Image
             src={images.auth[mode]}
-            alt="Billaro"
+            alt="Heron Customs"
             className="h-full w-full object-cover"
             fullWidth
           />
@@ -33,7 +27,7 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
             <IconButton
               icon="arrowLeft"
               title="Back"
-              onClick={() => router.back()}
+              onClick={() => navigate(-1)}
             />
 
             <IconButton
@@ -44,7 +38,9 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
           </div>
 
           <div className="flex flex-1 items-center justify-center">
-            <div className="w-full max-w-md">{children}</div>
+            <div className="w-full max-w-md">
+              <Outlet />
+            </div>
           </div>
         </div>
       </div>

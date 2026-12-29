@@ -1,4 +1,3 @@
-"use client";
 
 import { formatPhone } from "@/lib/formatter";
 

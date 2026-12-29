@@ -1,4 +1,3 @@
-"use client";
 
 import { ChangeEvent, useState } from "react";
 import {
@@ -91,7 +90,7 @@ const Input = <T extends FieldValues>({
   };
 
   const renderInput = (
-    field?: ControllerRenderProps<T, Path<T>>,
+    field?: ControllerRenderProps<FieldValues, string>,
     fieldState?: ControllerFieldState,
   ) => {
     const isRHF = Boolean(field);
@@ -360,7 +359,9 @@ const Input = <T extends FieldValues>({
         name={name}
         control={control}
         defaultValue={defaultValue ?? ""}
-        render={({ field, fieldState }) => renderInput(field, fieldState)}
+        render={({ field, fieldState }) =>
+          renderInput(field as ControllerRenderProps<FieldValues, string>, fieldState)
+        }
       />
     );
   }

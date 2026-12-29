@@ -1,4 +1,3 @@
-"use client";
 
 import { SortableField } from "@/ui/dynamic";
 

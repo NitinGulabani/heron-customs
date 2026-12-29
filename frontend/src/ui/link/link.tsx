@@ -1,12 +1,18 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname, useParams } from "next/navigation";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { resolveRoute } from "@/config/routes";
 import { RedirectLinkProps } from "./type";
 
-const RedirectLink = ({ href, params, className, activeClassName, searchParams, underline = false, children, ...props }: RedirectLinkProps) => {
-  const pathname = usePathname();
+const RedirectLink = ({
+  href,
+  params,
+  className,
+  activeClassName,
+  searchParams,
+  underline = false,
+  children,
+  ...props
+}: RedirectLinkProps) => {
+  const { pathname } = useLocation();
   const routeParams = useParams();
 
   const role = typeof routeParams?.role === "string" ? routeParams.role : undefined;
@@ -31,7 +37,7 @@ const RedirectLink = ({ href, params, className, activeClassName, searchParams, 
   return (
     <Link
       {...props}
-      href={url}
+      to={url}
       aria-current={isActive ? "page" : undefined}
       className={[underline && "group relative", className, isActive && activeClassName].filter(Boolean).join(" ")}
     >

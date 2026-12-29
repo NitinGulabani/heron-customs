@@ -1,4 +1,3 @@
-"use client";
 
 import { ToastProvider } from "@/ui/toast";
 import { AlertProvider } from "@/ui/alert";

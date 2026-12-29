@@ -1,4 +1,3 @@
-"use client";
 
 import { useEffect, useState } from "react";
 import { ArcElement, Chart as ChartJS, Tooltip } from "chart.js";

@@ -3,7 +3,6 @@ import { IconButton } from "@/ui/button";
 import { Dropdown } from "@/ui/dropdown";
 import { useTheme } from "@/ui/theme";
 import { useUser } from "@/stores/user";
-import { BranchSwitch, CompanySwitch } from "./switch";
 
 const Navbar = ({
   sidebar,
@@ -37,24 +36,15 @@ const Navbar = ({
       />
 
       <div className="flex w-fit items-center  gap-2 md:gap-3">
-        <CompanySwitch />
-        <BranchSwitch />
-
         <IconButton
           icon={mode === "dark" ? icons.mode.light : icons.mode.dark}
           title={mode === "dark" ? "Light theme" : "Dark theme"}
           onClick={toggleMode}
         />
 
-        <IconButton icon="bell" title="Notifications" />
-
         <Dropdown items={dropdownItems}>
           <button type="button" className="flex items-center">
-            <Avatar
-              name={user?.name}
-              src={user?.avatar?.url ?? user?.avatar}
-              size="sm"
-            />
+            <Avatar name={user?.name} size="sm" />
           </button>
         </Dropdown>
       </div>

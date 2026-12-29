@@ -111,13 +111,21 @@ const refreshAccessToken = async (): Promise<string | null> => {
       },
     });
 
-    const accessToken = response.data?.data?.accessToken;
+    const accessToken = response.data?.tokens?.accessToken;
+    const refreshTokenNext = response.data?.tokens?.refreshToken;
 
     if (!accessToken) {
       return null;
     }
 
-    await setAccessToken(accessToken);
+    if (refreshTokenNext) {
+      await setTokens({
+        accessToken,
+        refreshToken: refreshTokenNext,
+      });
+    } else {
+      await setAccessToken(accessToken);
+    }
 
     return accessToken;
   } catch {

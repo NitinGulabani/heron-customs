@@ -18,10 +18,10 @@ type UploadMap = {
 type UploadMapConfig = Record<string, UploadMap>;
 
 type UploadApi<TSignature = unknown, TUpload = unknown> = {
-  signature: (context: UploadContext) => void;
-  upload: (context: TSignature) => void;
-  status: (context: TUpload) => void;
-  remove: (context: UploadContext) => void;
+  signature(context: UploadContext): void;
+  upload(context: TSignature): void;
+  status(context: TUpload): void;
+  remove(context: UploadContext): void;
 };
 
 type UploadConfig<TSignature = unknown, TUpload = unknown> = {

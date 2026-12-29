@@ -37,7 +37,9 @@ const Sidebar = ({
   };
 
   const canAccess = (item: Pick<MenuItem, "permission" | "role">) => {
-    if (item.role?.length && !item.role.includes(user?.role?.key ?? "")) {
+    const role = String(user?.role ?? "").toUpperCase();
+
+    if (item.role?.length && !item.role.includes(role)) {
       return false;
     }
 
@@ -57,7 +59,7 @@ const Sidebar = ({
       >
         <Avatar
           name={user?.name}
-          src={user?.avatar?.url ?? user?.avatar}
+          src={undefined}
           size="md"
         />
 

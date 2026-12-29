@@ -1,7 +1,7 @@
-import { redirect } from "next/navigation";
+import { Navigate } from "react-router-dom";
 
 const HomePage = () => {
-  redirect("/auth/login");
+  return <Navigate to="/auth/login" replace />;
 };
 
 export default HomePage;

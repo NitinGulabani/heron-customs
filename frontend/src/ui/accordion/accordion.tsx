@@ -1,4 +1,3 @@
-"use client";
 
 import { Children, cloneElement, isValidElement, useCallback, useEffect, useMemo, useState } from "react";
 

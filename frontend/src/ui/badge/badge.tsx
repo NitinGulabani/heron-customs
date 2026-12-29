@@ -1,4 +1,3 @@
-"use client";
 
 import { Icon } from "../icon";
 import { BadgeProps } from "./type";

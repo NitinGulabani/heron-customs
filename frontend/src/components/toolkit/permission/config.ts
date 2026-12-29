@@ -20,6 +20,7 @@ const permissionMap = {
   /* User management */
   user: { prefix: "users" },
   staff: { prefix: "users" },
+  session: { prefix: "sessions" },
 
   /* Plan & subscription */
   plan: { prefix: "plans" },

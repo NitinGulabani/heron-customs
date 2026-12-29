@@ -1,4 +1,3 @@
-"use client";
 
 import DataGridActions from "@/ui/datagrid/actions";
 import type { DataGridActionsProps } from "@/ui/datagrid/actions";

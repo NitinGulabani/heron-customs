@@ -1,7 +1,7 @@
 import { CalculateType, DocumentAmountSource } from "@/lib/helper";
 
 type AmountProps = {
-  type?: Exclude<CalculateType, "total">;
+  type?: Exclude<CalculateType, "total" | "featureTotal" | "availableQty">;
   value?: number | string | null;
   data: DocumentAmountSource;
   format?: boolean;

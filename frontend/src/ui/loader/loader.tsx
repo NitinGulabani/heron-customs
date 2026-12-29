@@ -1,4 +1,3 @@
-"use client";
 
 import Logo from "@/assets/svg/logo/sun_it_round_logo_white.svg";
 

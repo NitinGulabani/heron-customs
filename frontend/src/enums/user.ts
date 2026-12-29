@@ -1,7 +1,7 @@
 enum UserRole {
-  ADMIN = "admin",
-  STAFF = "staff",
-  SUPER_ADMIN = "super-admin",
+  DECLARANT = "DECLARANT",
+  BROKER = "BROKER",
+  ADMIN = "ADMIN",
 }
 
 enum UserStatus {

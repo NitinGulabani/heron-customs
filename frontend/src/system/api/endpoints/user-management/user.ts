@@ -1,17 +1,14 @@
 import { resource } from "../../helper/endpoint";
 
 const user = {
-  ...resource(),
-  account: {
-    method: "put",
-    path: "account",
-    authenticate: true,
-  },
-  removeAccount: {
-    method: "delete",
-    path: "remove-account",
-    authenticate: true,
-  },
+  ...resource({
+    actions: {
+      restore: false,
+      import: false,
+      export: false,
+      action: false,
+    },
+  }),
 };
 
 export { user };
