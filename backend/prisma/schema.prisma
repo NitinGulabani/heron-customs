@@ -1,0 +1,428 @@
+// Heron Customs
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ---------- Enums ----------
+
+enum Role {
+  DECLARANT
+  BROKER
+  ADMIN
+}
+
+enum DeclarationStatus {
+  RECEIVED
+  IN_REVIEW
+  RETURNED
+  REJECTED
+  APPROVED
+  LODGED
+  HELD
+  CLEARED
+}
+
+// Used for invoice reading, CSV exports and webhook deliveries
+enum JobStatus {
+  PENDING
+  PROCESSING
+  DONE
+  FAILED
+}
+
+enum GoodsCategory {
+  ELECTRONICS
+  APPAREL
+  MACHINERY
+  FOODSTUFFS
+  FURNITURE
+  OTHER
+}
+
+enum Priority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum MatchType {
+  AND
+  OR
+}
+
+enum RuleOutcome {
+  REQUIRE_APPROVALS
+  AUTO_REJECT
+}
+
+enum ApproverGroup {
+  ALL_BROKERS
+  ALL_ADMINS
+  NAMED_USERS
+}
+
+enum Decision {
+  PENDING
+  APPROVED
+  RETURNED
+  REJECTED
+}
+
+enum ApiAccess {
+  READ_ONLY
+  READ_WRITE
+}
+
+enum AuditEntity {
+  DECLARATION
+  GOODS_LINE
+  APPROVAL_RULE
+  API_KEY
+  IMPORTER_TAX_NUMBER
+}
+
+// ---------- Organisation and users ----------
+
+model Organisation {
+  id                Int      @id @default(autoincrement()) @db.UnsignedInt
+  name              String   @db.VarChar(255)
+  timezone          String   @db.VarChar(64)
+  baseCurrency      String   @map("base_currency") @db.Char(3)
+  lodgementLeadDays Int      @default(1) @map("lodgement_lead_days") @db.UnsignedTinyInt
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  users         User[]
+  importers     Importer[]
+  ports         Port[]
+  exchangeRates ExchangeRate[]
+  rules         ApprovalRule[]
+  declarations  Declaration[]
+  apiKeys       ApiKey[]
+  webhooks      Webhook[]
+  exports       Export[]
+  auditLogs     AuditLog[]
+
+  @@map("organisations")
+}
+
+model User {
+  id             Int      @id @default(autoincrement()) @db.UnsignedInt
+  organisationId Int      @map("organisation_id") @db.UnsignedInt
+  email          String   @unique @db.VarChar(191)
+  passwordHash   String   @map("password_hash") @db.VarChar(255)
+  name           String   @db.VarChar(150)
+  role           Role
+  timezone       String   @db.VarChar(64)
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organisation Organisation       @relation(fields: [organisationId], references: [id])
+  sessions     Session[]
+  submitted    Declaration[]
+  reviews      ReviewAssignment[]
+  exports      Export[]
+  auditLogs    AuditLog[]
+
+  @@unique([organisationId, id])
+  @@index([organisationId, role])
+  @@map("users")
+}
+
+model Session {
+  tokenHash String   @id @map("token_hash") @db.Char(64)
+  userId    Int      @map("user_id") @db.UnsignedInt
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+// ---------- Master data ----------
+
+model Importer {
+  id             Int      @id @default(autoincrement()) @db.UnsignedInt
+  organisationId Int      @map("organisation_id") @db.UnsignedInt
+  name           String   @db.VarChar(255)
+  country        String   @db.Char(2)
+  // Never return this to non-admins
+  taxNumber      String   @map("tax_number") @db.VarChar(100)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organisation Organisation  @relation(fields: [organisationId], references: [id])
+  declarations Declaration[]
+
+  @@unique([organisationId, id])
+  @@index([organisationId, name])
+  @@map("importers")
+}
+
+model Port {
+  id             Int     @id @default(autoincrement()) @db.UnsignedInt
+  organisationId Int     @map("organisation_id") @db.UnsignedInt
+  name           String  @db.VarChar(150)
+  timezone       String  @db.VarChar(64)
+  cutOffTime     String  @map("cut_off_time") @db.Char(5) // "16:00", port local time
+  isActive       Boolean @default(true) @map("is_active")
+
+  organisation Organisation  @relation(fields: [organisationId], references: [id])
+  declarations Declaration[]
+
+  @@unique([organisationId, id])
+  @@unique([organisationId, name])
+  @@map("ports")
+}
+
+model ExchangeRate {
+  id             Int     @id @default(autoincrement()) @db.UnsignedInt
+  organisationId Int     @map("organisation_id") @db.UnsignedInt
+  currency       String  @db.Char(3)
+  month          String  @db.Char(7) // "2026-11"
+  rate           Decimal @db.Decimal(18, 8) // 1 unit of currency in base currency
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+
+  @@unique([organisationId, currency, month])
+  @@map("exchange_rates")
+}
+
+model ApprovalRule {
+  id                Int            @id @default(autoincrement()) @db.UnsignedInt
+  organisationId    Int            @map("organisation_id") @db.UnsignedInt
+  name              String         @db.VarChar(255)
+  position          Int // first match wins
+  isActive          Boolean        @default(true) @map("is_active")
+  matchType         MatchType      @map("match_type")
+  conditions        Json // [{ field, operator, value }]
+  outcome           RuleOutcome
+  requiredApprovals Int?           @map("required_approvals") @db.UnsignedTinyInt
+  approverGroup     ApproverGroup? @map("approver_group")
+  approverUserIds   Json?          @map("approver_user_ids")
+  priority          Priority?
+  rejectReason      String?        @map("reject_reason") @db.Text
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+
+  organisation Organisation  @relation(fields: [organisationId], references: [id])
+  declarations Declaration[]
+
+  @@index([organisationId, position])
+  @@map("approval_rules")
+}
+
+// ---------- Declarations ----------
+
+model Declaration {
+  id                Int               @id @default(autoincrement()) @db.UnsignedInt
+  organisationId    Int               @map("organisation_id") @db.UnsignedInt
+  importerId        Int               @map("importer_id") @db.UnsignedInt
+  portId            Int               @map("port_id") @db.UnsignedInt
+  status            DeclarationStatus @default(RECEIVED)
+  version           Int               @default(1) // bump on EVERY change, lines too
+  arrivalDate       DateTime          @map("arrival_date") @db.Date
+  externalReference String?           @map("external_reference") @db.VarChar(100)
+
+  // Invoice file in S3
+  fileKey  String @map("file_key") @db.VarChar(512)
+  fileName String @map("file_name") @db.VarChar(255)
+
+  // Values read from the invoice (editable)
+  readingStatus   JobStatus      @default(PENDING) @map("reading_status")
+  readingError    String?        @map("reading_error") @db.Text
+  exporterName    String?        @map("exporter_name") @db.VarChar(255)
+  invoiceNumber   String?        @map("invoice_number") @db.VarChar(100)
+  invoiceDate     DateTime?      @map("invoice_date") @db.Date
+  currency        String?        @db.Char(3)
+  totalValue      Decimal?       @map("total_value") @db.Decimal(18, 2)
+  grossWeightKg   Decimal?       @map("gross_weight_kg") @db.Decimal(14, 3)
+  grossWeightUnit String?        @map("gross_weight_unit") @db.VarChar(3) // unit on the invoice
+  originCountry   String?        @map("origin_country") @db.Char(2)
+  category        GoodsCategory?
+  confidence      Json? // { "exporterName": 0.97, ... }
+
+  // Set on submit
+  submittedById     Int?      @map("submitted_by_id") @db.UnsignedInt
+  submittedAt       DateTime? @map("submitted_at")
+  baseCurrency      String?   @map("base_currency") @db.Char(3)
+  exchangeRate      Decimal?  @map("exchange_rate") @db.Decimal(18, 8)
+  baseValue         Decimal?  @map("base_value") @db.Decimal(18, 2)
+  ruleId            Int?      @map("rule_id") @db.UnsignedInt
+  ruleName          String?   @map("rule_name") @db.VarChar(255) // kept if rule is deleted
+  requiredApprovals Int?      @map("required_approvals") @db.UnsignedTinyInt
+  priority          Priority?
+  reviewRound       Int       @default(0) @map("review_round")
+  rejectReason      String?   @map("reject_reason") @db.Text
+
+  // Customs
+  deadlineAt         DateTime  @map("deadline_at") // UTC; recalculate unlodged ones if date, port, cut-off or lead days change
+  lodgementNumber    String?   @map("lodgement_number") @db.VarChar(100)
+  lodgedAt           DateTime? @map("lodged_at")
+  heldAt             DateTime? @map("held_at")
+  holdReason         String?   @map("hold_reason") @db.Text
+  clearanceReference String?   @map("clearance_reference") @db.VarChar(100)
+  clearedAt          DateTime? @map("cleared_at")
+
+  createdAt DateTime @default(now()) @map("created_at") // "received"
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  organisation Organisation       @relation(fields: [organisationId], references: [id])
+  // Composite keys stop one organisation linking another's importer or port
+  importer     Importer           @relation(fields: [organisationId, importerId], references: [organisationId, id])
+  port         Port               @relation(fields: [organisationId, portId], references: [organisationId, id])
+  submittedBy  User?              @relation(fields: [submittedById], references: [id])
+  rule         ApprovalRule?      @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+  lines        GoodsLine[]
+  reviews      ReviewAssignment[]
+
+  @@unique([organisationId, id])
+  @@unique([organisationId, lodgementNumber])
+  @@index([organisationId, createdAt])
+  @@index([organisationId, status, createdAt])
+  @@index([organisationId, status, deadlineAt])
+  @@index([organisationId, importerId, createdAt])
+  @@index([organisationId, portId, createdAt])
+  @@index([organisationId, arrivalDate])
+  @@index([organisationId, updatedAt])
+  @@index([organisationId, lodgedAt])
+  @@index([organisationId, heldAt])
+  @@map("declarations")
+}
+
+model GoodsLine {
+  id             Int      @id @default(autoincrement()) @db.UnsignedInt
+  organisationId Int      @map("organisation_id") @db.UnsignedInt
+  declarationId  Int      @map("declaration_id") @db.UnsignedInt
+  position       Int
+  description    String   @db.VarChar(500)
+  hsCode         String?  @map("hs_code") @db.VarChar(10) // digits only; add dots on screen
+  quantity       Decimal? @db.Decimal(14, 3)
+  netWeightKg    Decimal? @map("net_weight_kg") @db.Decimal(14, 3)
+  confirmed      Boolean  @default(false)
+  confidence     Json?
+
+  declaration Declaration @relation(fields: [organisationId, declarationId], references: [organisationId, id], onDelete: Cascade)
+
+  @@index([organisationId, declarationId])
+  @@map("goods_lines")
+}
+
+// One row per person who may approve, per review round
+model ReviewAssignment {
+  id             Int       @id @default(autoincrement()) @db.UnsignedInt
+  organisationId Int       @map("organisation_id") @db.UnsignedInt
+  declarationId  Int       @map("declaration_id") @db.UnsignedInt
+  userId         Int       @map("user_id") @db.UnsignedInt
+  round          Int
+  decision       Decision  @default(PENDING)
+  comment        String?   @db.Text
+  decidedAt      DateTime? @map("decided_at")
+
+  declaration Declaration @relation(fields: [organisationId, declarationId], references: [organisationId, id], onDelete: Cascade)
+  user        User        @relation(fields: [organisationId, userId], references: [organisationId, id])
+
+  @@unique([declarationId, round, userId])
+  @@index([organisationId, userId, decision])
+  @@map("review_assignments")
+}
+
+// ---------- API, webhooks, exports, audit ----------
+
+model ApiKey {
+  id             Int       @id @default(autoincrement()) @db.UnsignedInt
+  organisationId Int       @map("organisation_id") @db.UnsignedInt
+  name           String    @db.VarChar(150)
+  prefix         String    @db.VarChar(12) // shown in the UI
+  keyHash        String    @unique @map("key_hash") @db.Char(64) // never store the key
+  access         ApiAccess
+  revokedAt      DateTime? @map("revoked_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  auditLogs    AuditLog[]
+
+  @@index([organisationId])
+  @@map("api_keys")
+}
+
+model Webhook {
+  id             Int      @id @default(autoincrement()) @db.UnsignedInt
+  organisationId Int      @map("organisation_id") @db.UnsignedInt
+  url            String   @db.VarChar(2048)
+  secret         String   @db.VarChar(128) // to sign payloads
+  events         Json
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organisation Organisation      @relation(fields: [organisationId], references: [id])
+  deliveries   WebhookDelivery[]
+
+  @@index([organisationId])
+  @@map("webhooks")
+}
+
+model WebhookDelivery {
+  id           Int       @id @default(autoincrement()) @db.UnsignedInt
+  webhookId    Int       @map("webhook_id") @db.UnsignedInt
+  event        String    @db.VarChar(50)
+  payload      Json
+  status       JobStatus @default(PENDING)
+  attempts     Int       @default(0) @db.UnsignedTinyInt
+  responseCode Int?      @map("response_code")
+  lastError    String?   @map("last_error") @db.Text
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  webhook Webhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+
+  @@index([webhookId, createdAt])
+  @@map("webhook_deliveries")
+}
+
+model Export {
+  id             Int       @id @default(autoincrement()) @db.UnsignedInt
+  organisationId Int       @map("organisation_id") @db.UnsignedInt
+  userId         Int       @map("user_id") @db.UnsignedInt
+  filters        Json
+  status         JobStatus @default(PENDING)
+  fileKey        String?   @map("file_key") @db.VarChar(512)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  completedAt    DateTime? @map("completed_at")
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  user         User         @relation(fields: [userId], references: [id])
+
+  @@index([organisationId, userId])
+  @@map("exports")
+}
+
+model AuditLog {
+  id             Int         @id @default(autoincrement()) @db.UnsignedInt
+  organisationId Int         @map("organisation_id") @db.UnsignedInt
+  entityType     AuditEntity @map("entity_type")
+  entityId       Int         @map("entity_id") @db.UnsignedInt
+  declarationId  Int?        @map("declaration_id") @db.UnsignedInt // for declaration history
+  action         String      @db.VarChar(50)
+  changes        Json? // { field: [old, new] }
+  userId         Int?        @map("user_id") @db.UnsignedInt
+  apiKeyId       Int?        @map("api_key_id") @db.UnsignedInt
+  createdAt      DateTime    @default(now()) @map("created_at")
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  user         User?        @relation(fields: [userId], references: [id])
+  apiKey       ApiKey?      @relation(fields: [apiKeyId], references: [id])
+
+  @@index([organisationId, entityType, entityId, createdAt])
+  @@index([organisationId, declarationId, createdAt])
+  @@map("audit_logs")
+}

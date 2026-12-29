@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.env
+backend/src/generated/
+# Do NOT ignore backend/prisma/migrations
