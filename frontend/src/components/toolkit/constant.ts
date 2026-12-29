@@ -1,0 +1,3 @@
+const FILTER_INLINE_MAX = 3;
+
+export { FILTER_INLINE_MAX };

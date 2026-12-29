@@ -1,0 +1,4627 @@
+/* ========================================================================== */
+/*                                    LIGHT                                   */
+/* ========================================================================== */
+
+:root {
+  --background: #ffffff;
+  --foreground: #121212;
+
+  --primary: #3545e8;
+  --primary-foreground: #ffffff;
+  --primary-dark: #2936c9;
+
+  --border: #e5e5e5;
+  --muted: #f5f5f5;
+  --muted-foreground: #666666;
+
+  --button-background: linear-gradient(
+    110deg,
+    #08b9e8 0%,
+    #3545e8 48%,
+    #d41483 100%
+  );
+  --button-text: #ffffff;
+
+  --navigation-background: #ffffff;
+  --navigation-text: #121212;
+
+  --table-header-background: #f5f5f5;
+  --table-header-text: #121212;
+
+  /* Secondary */
+  --secondary: #121212;
+  --secondary-foreground: #ffffff;
+
+  /* Semantic Colors */
+  --success: #22c55e;
+  --success-foreground: #166534;
+
+  --warning: #f59e0b;
+  --warning-foreground: #92400e;
+
+  --info: #3b82f6;
+  --info-foreground: #1d4ed8;
+
+  --chart-line: var(--primary);
+  --chart-fill: color-mix(in srgb, var(--secondary) 16%, transparent);
+
+  --error: #ef4444;
+  --error-foreground: #b91c1c;
+
+  --danger: var(--error);
+
+  /* Radius */
+  --radius-xs: 10px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+
+  /* Rings */
+  --focus-ring: color-mix(in srgb, var(--primary) 28%, transparent);
+
+  --success-ring: color-mix(in srgb, var(--success) 25%, transparent);
+  --warning-ring: color-mix(in srgb, var(--warning) 25%, transparent);
+  --info-ring: color-mix(in srgb, var(--info) 25%, transparent);
+  --error-ring: color-mix(in srgb, var(--error) 25%, transparent);
+
+  --danger-ring: var(--error-ring);
+
+  --selected-fill: color-mix(in srgb, var(--primary) 32%, var(--background));
+
+  /* Controls */
+  --control-height-sm: 36px;
+  --control-height: 42px;
+  --control-height-lg: 48px;
+
+  /* Switch */
+  --switch-on: var(--secondary);
+  --switch-off: var(--border);
+  --switch-thumb: var(--foreground);
+
+  color-scheme: light;
+}
+
+/* ========================================================================== */
+/*                                  TAILWIND                                  */
+/* ========================================================================== */
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-dark: var(--primary-dark);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-border: var(--border);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  /* Semantic Colors */
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+
+  --color-error: var(--error);
+  --color-error-foreground: var(--error-foreground);
+
+  --color-danger: var(--danger);
+
+  /* Secondary */
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  /* Switch */
+  --switch-on: var(--secondary);
+  --switch-off: var(--border);
+  --switch-thumb: var(--foreground);
+  --switch-on-thumb: var(--background);
+}
+
+/* ========================================================================== */
+/*                                    DARK                                    */
+/* ========================================================================== */
+
+.dark {
+  --background: #121212;
+  --foreground: #ffffff;
+
+  --primary: #818cf8;
+  --primary-foreground: #ffffff;
+  --primary-dark: #6366f1;
+
+  --border: #2e2e2e;
+  --muted: #1c1c1c;
+  --muted-foreground: #999999;
+
+  --button-background: linear-gradient(
+    110deg,
+    #06b6d4 0%,
+    #6366f1 48%,
+    #ec4899 100%
+  );
+  --button-text: #ffffff;
+
+  --navigation-background: #1c1c1c;
+  --navigation-text: #ffffff;
+
+  --table-header-background: #252535;
+  --table-header-text: #ffffff;
+
+  /* Semantic Colors */
+  --success: #4ade80;
+  --success-foreground: #86efac;
+
+  --warning: #fbbf24;
+  --warning-foreground: #fcd34d;
+
+  --info: #60a5fa;
+  --info-foreground: #93c5fd;
+
+  --chart-line: var(--primary);
+  --chart-fill: color-mix(in srgb, var(--secondary) 20%, transparent);
+
+  --error: #f87171;
+  --error-foreground: #fca5a5;
+
+  --danger: var(--error);
+
+  /* Secondary */
+  --secondary: #2e2e2e;
+  --secondary-foreground: #ffffff;
+
+  /* Rings */
+  --focus-ring: color-mix(in srgb, var(--primary) 35%, transparent);
+
+  --success-ring: color-mix(in srgb, var(--success) 25%, transparent);
+  --warning-ring: color-mix(in srgb, var(--warning) 25%, transparent);
+  --info-ring: color-mix(in srgb, var(--info) 25%, transparent);
+  --error-ring: color-mix(in srgb, var(--error) 25%, transparent);
+
+  --danger-ring: var(--error-ring);
+
+  --selected-fill: color-mix(in srgb, var(--primary) 32%, var(--background));
+
+  /* Switch */
+  --switch-on: var(--primary);
+  --switch-off: var(--border);
+  --switch-thumb: var(--foreground);
+  --switch-on-thumb: var(--primary-foreground);
+
+  color-scheme: dark;
+}
+
+@utility bg-primary {
+  background-image: linear-gradient(
+    110deg,
+    #08b9e8 0%,
+    #3545e8 48%,
+    #d41483 100%
+  );
+}
+
+/* ========================================================================== */
+/*                                 Sidebar                                    */
+/* ========================================================================== */
+
+.sidebar-container {
+  background-color: #14103a;
+}
+
+.sidebar-item {
+  color: #cfc8ff;
+}
+
+.sidebar-item:hover {
+  color: #cfc8ff;
+}
+
+/* ========================================================================== */
+/*                              Theme Variants                                */
+/* ========================================================================== */
+
+@layer components {
+  /* ------------------------------------------------------------------------ */
+  /* Primary                                                                  */
+  /* ------------------------------------------------------------------------ */
+
+  .theme-primary {
+    background: color-mix(in srgb, var(--primary) 12%, var(--background));
+
+    color: var(--primary-dark);
+
+    border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .theme-primary:hover {
+    background: color-mix(in srgb, var(--primary) 20%, var(--background));
+
+    color: var(--primary-dark);
+
+    border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Success                                                                  */
+  /* ------------------------------------------------------------------------ */
+
+  .theme-success {
+    background: color-mix(in srgb, var(--success) 10%, var(--background));
+
+    color: var(--success-foreground);
+
+    border: 1px solid color-mix(in srgb, var(--success) 30%, var(--border));
+
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .theme-success:hover {
+    background: color-mix(in srgb, var(--success) 17%, var(--background));
+
+    color: var(--success-foreground);
+
+    border-color: color-mix(in srgb, var(--success) 50%, var(--border));
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Warning                                                                  */
+  /* ------------------------------------------------------------------------ */
+
+  .theme-warning {
+    background: color-mix(in srgb, var(--warning) 10%, var(--background));
+
+    color: var(--warning-foreground);
+
+    border: 1px solid color-mix(in srgb, var(--warning) 30%, var(--border));
+
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .theme-warning:hover {
+    background: color-mix(in srgb, var(--warning) 17%, var(--background));
+
+    color: var(--warning-foreground);
+
+    border-color: color-mix(in srgb, var(--warning) 50%, var(--border));
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Info                                                                     */
+  /* ------------------------------------------------------------------------ */
+
+  .theme-info {
+    background: color-mix(in srgb, var(--info) 10%, var(--background));
+
+    color: var(--info-foreground);
+
+    border: 1px solid color-mix(in srgb, var(--info) 30%, var(--border));
+
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .theme-info:hover {
+    background: color-mix(in srgb, var(--info) 17%, var(--background));
+
+    color: var(--info-foreground);
+
+    border-color: color-mix(in srgb, var(--info) 50%, var(--border));
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Error                                                                    */
+  /* ------------------------------------------------------------------------ */
+
+  .theme-error {
+    background: color-mix(in srgb, var(--error) 10%, var(--background));
+
+    color: var(--error-foreground);
+
+    border: 1px solid color-mix(in srgb, var(--error) 30%, var(--border));
+
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .theme-error:hover {
+    background: color-mix(in srgb, var(--error) 17%, var(--background));
+
+    color: var(--error-foreground);
+
+    border-color: color-mix(in srgb, var(--error) 50%, var(--border));
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Danger                                                                   */
+  /* ------------------------------------------------------------------------ */
+
+  .theme-danger {
+    background: color-mix(in srgb, var(--danger) 10%, var(--background));
+
+    color: var(--danger);
+
+    border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--border));
+
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .theme-danger:hover {
+    background: color-mix(in srgb, var(--danger) 17%, var(--background));
+
+    color: var(--danger);
+
+    border-color: color-mix(in srgb, var(--danger) 50%, var(--border));
+  }
+}
+
+/* ========================================================================== */
+/*                         Theme Utility Variants                             */
+/* ========================================================================== */
+
+/*
+  These are useful when you only need one semantic property.
+
+  Example:
+    bg-success
+    text-success
+    border-success
+
+  The combined theme-* classes above should be preferred when
+  background + text + border should stay together.
+*/
+
+.theme-success-bg {
+  background: color-mix(in srgb, var(--success) 10%, var(--background));
+}
+
+.theme-success-text {
+  color: var(--success-foreground);
+}
+
+.theme-success-border {
+  border-color: color-mix(in srgb, var(--success) 30%, var(--border));
+}
+
+.theme-warning-bg {
+  background: color-mix(in srgb, var(--warning) 10%, var(--background));
+}
+
+.theme-warning-text {
+  color: var(--warning-foreground);
+}
+
+.theme-warning-border {
+  border-color: color-mix(in srgb, var(--warning) 30%, var(--border));
+}
+
+.theme-info-bg {
+  background: color-mix(in srgb, var(--info) 10%, var(--background));
+}
+
+.theme-info-text {
+  color: var(--info-foreground);
+}
+
+.theme-info-border {
+  border-color: color-mix(in srgb, var(--info) 30%, var(--border));
+}
+
+.theme-error-bg {
+  background: color-mix(in srgb, var(--error) 10%, var(--background));
+}
+
+.theme-error-text {
+  color: var(--error-foreground);
+}
+
+.theme-error-border {
+  border-color: color-mix(in srgb, var(--error) 30%, var(--border));
+}
+
+/* ========================================================================== */
+/*                              Hover Utilities                               */
+/* ========================================================================== */
+
+.theme-success-bg:hover {
+  background: color-mix(in srgb, var(--success) 17%, var(--background));
+}
+
+.theme-success-text:hover {
+  color: var(--success);
+}
+
+.theme-success-border:hover {
+  border-color: color-mix(in srgb, var(--success) 50%, var(--border));
+}
+
+.theme-warning-bg:hover {
+  background: color-mix(in srgb, var(--warning) 17%, var(--background));
+}
+
+.theme-warning-text:hover {
+  color: var(--warning);
+}
+
+.theme-warning-border:hover {
+  border-color: color-mix(in srgb, var(--warning) 50%, var(--border));
+}
+
+.theme-info-bg:hover {
+  background: color-mix(in srgb, var(--info) 17%, var(--background));
+}
+
+.theme-info-text:hover {
+  color: var(--info);
+}
+
+.theme-info-border:hover {
+  border-color: color-mix(in srgb, var(--info) 50%, var(--border));
+}
+
+.theme-error-bg:hover {
+  background: color-mix(in srgb, var(--error) 17%, var(--background));
+}
+
+.theme-error-text:hover {
+  color: var(--error);
+}
+
+.theme-error-border:hover {
+  border-color: color-mix(in srgb, var(--error) 50%, var(--border));
+}
+
+/* ========================================================================== */
+/*                           Disabled Theme State                             */
+/* ========================================================================== */
+
+.theme-primary:disabled,
+.theme-success:disabled,
+.theme-warning:disabled,
+.theme-info:disabled,
+.theme-error:disabled,
+.theme-danger:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.dark .badge-default {
+  background: var(--primary);
+  color: var(--background);
+}
+
+.dark .badge-contrast {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.dark .badge-reverse {
+  background: var(--foreground);
+  color: var(--background);
+}
+/* Components */
+@layer components {
+  /* -------------------------------------------------------------------------- */
+  /*                              Labels / required                             */
+  /* -------------------------------------------------------------------------- */
+
+  .label,
+  .select-label,
+  .calendar-label {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--foreground);
+    user-select: none;
+  }
+
+  .required {
+    color: var(--danger);
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /*                                  Badge                                     */
+  /* -------------------------------------------------------------------------- */
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: 1.75rem;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-xs);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .badge-icon {
+    font-size: 0.875rem;
+  }
+
+  .badge-label {
+    color: inherit;
+  }
+
+  .badge-default {
+    background: var(--foreground);
+    color: var(--color-white);
+  }
+
+  .badge-primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .badge-success {
+    background: color-mix(in srgb, var(--primary) 18%, var(--background));
+    color: var(--primary);
+  }
+
+  .badge-warning {
+    background: var(--muted);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+  }
+
+  .badge-error {
+    background: color-mix(in srgb, var(--danger) 18%, var(--background));
+    color: var(--danger);
+  }
+
+  .badge-info {
+    background: var(--muted);
+    color: var(--muted-foreground);
+  }
+
+  .badge-contrast {
+    background: var(--primary);
+    color: var(--foreground);
+  }
+
+  .badge-reverse {
+    background: var(--foreground);
+    color: var(--color-white);
+  }
+
+  .input-error {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 0;
+    z-index: 50;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    color: var(--danger);
+  }
+
+  .input-suggest {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 0;
+    z-index: 50;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    font-size: 0.7rem;
+    line-height: 1.25;
+  }
+
+  .text-length {
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+
+  .text-length.error {
+    color: var(--danger);
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /*                             Input & Textarea                               */
+  /* -------------------------------------------------------------------------- */
+
+  .input,
+  .textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--border);
+    background: var(--background);
+    color: var(--foreground);
+    border-radius: var(--radius-xs);
+    line-height: 1.25;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .input {
+    height: var(--control-height);
+    min-height: var(--control-height);
+    max-height: var(--control-height);
+    padding: 0 12px;
+  }
+
+  .input.input-size-sm {
+    height: var(--control-height-sm);
+    min-height: var(--control-height-sm);
+    max-height: var(--control-height-sm);
+  }
+
+  .input.input-size-md {
+    height: var(--control-height);
+    min-height: var(--control-height);
+    max-height: var(--control-height);
+  }
+
+  .input.input-size-lg {
+    height: var(--control-height-lg);
+    min-height: var(--control-height-lg);
+    max-height: var(--control-height-lg);
+  }
+
+  .color-picker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: var(--control-height);
+    min-height: var(--control-height);
+    padding: 4px 8px 4px 4px;
+    border: 1px solid var(--border);
+    background: var(--background);
+    border-radius: var(--radius-xs);
+    box-sizing: border-box;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .color-picker-swatch {
+    position: relative;
+    display: block;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .color-picker-swatch input[type="color"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .color-picker .input {
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /*                              Input variants                                */
+  /* -------------------------------------------------------------------------- */
+
+  /*
+    FIELDSET — shared shell (Select/Calendar still use <fieldset class="input-fieldset">).
+    Input uses a relative root + absolute `.input-fieldset-outline` (MUI NotchedOutline).
+  */
+  .input-fieldset {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    background: var(--background);
+    color: var(--foreground);
+    box-sizing: border-box;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  /* Select/Calendar: in-flow legend (not the Input notch outline) */
+  .input-fieldset > legend {
+    margin-left: 8px;
+    padding: 0 4px;
+    max-width: calc(100% - 24px);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+
+  .input-fieldset-content {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /*
+    Input MUI path: root is relative only — outline owns the border so legend
+    never adds layout height (NotchedOutline is position:absolute; top:-5px).
+  */
+  .input-fieldset:has(> .input-fieldset-outline) {
+    border: none;
+    background: var(--background);
+  }
+
+  .input-fieldset-outline {
+    position: absolute;
+    top: -5px;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    margin: 0;
+    padding: 0 8px;
+    pointer-events: none;
+    overflow: hidden;
+    min-width: 0%;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border);
+    border-radius: inherit;
+    background: transparent;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+  }
+
+  .input-fieldset-outline legend {
+    float: unset;
+    width: auto;
+    display: block;
+    padding: 0;
+    height: 11px;
+    overflow: hidden;
+    font-size: 0.75em;
+    line-height: 11px;
+    visibility: hidden;
+    max-width: 0.01px;
+    white-space: nowrap;
+    background: transparent;
+    transition: max-width 50ms cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  .input-fieldset.is-floating .input-fieldset-outline legend {
+    max-width: 100%;
+    transition: max-width 100ms cubic-bezier(0, 0, 0.2, 1) 50ms;
+  }
+
+  .input-fieldset-outline legend > span {
+    display: inline-block;
+    padding-left: 5px;
+    padding-right: 5px;
+    opacity: 0;
+    visibility: visible;
+  }
+
+  .input-fieldset .input-fieldset-control {
+    position: relative;
+    z-index: 0;
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+  }
+
+  .input-fieldset .input-fieldset-control:hover,
+  .input-fieldset .input-fieldset-control:focus,
+  .input-fieldset .input-fieldset-control:focus-visible,
+  .input-fieldset .input-fieldset-control[aria-invalid="true"] {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+  }
+
+  /*
+    MUI InputLabel outlined:
+    - rest: top 50% + translateY(-50%) → true vertical center in any size
+    - shrink: top 0 + translate(12px, -9px) scale(0.75), origin top left
+    No label background — the legend notch reveals the root background.
+  */
+  .input-fieldset-label {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    z-index: 2;
+
+    max-width: calc(100% - 24px);
+    margin: 0;
+    padding: 0 4px;
+
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25;
+    color: var(--muted-foreground);
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+
+    background: transparent;
+    transform: translate(12px, -50%);
+    transform-origin: top left;
+
+    transition:
+      top 150ms cubic-bezier(0, 0, 0.2, 1),
+      transform 150ms cubic-bezier(0, 0, 0.2, 1),
+      color 150ms cubic-bezier(0, 0, 0.2, 1),
+      background-color 150ms ease;
+  }
+
+  .input-fieldset-label.is-floating {
+    top: 0;
+    max-width: calc(100% - 32px);
+    padding: 0 4px;
+
+    font-size: 0.75rem;
+    line-height: 1;
+
+    color: var(--muted-foreground);
+    background: var(--background);
+
+    transform: translate(12px, -50%);
+  }
+  .input-fieldset.is-disabled {
+    background: var(--muted);
+    opacity: 0.75;
+  }
+
+  .input-fieldset .input-fieldset-control:disabled {
+    background: transparent;
+    cursor: not-allowed;
+    opacity: 1;
+  }
+
+  .input-classic {
+    position: relative;
+    width: 100%;
+    /* Allow the floating label to sit on the top outline edge */
+    overflow: visible;
+  }
+
+  .input-classic .input {
+    width: 100%;
+  }
+
+  .input-classic-label {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    z-index: 2;
+    max-width: calc(100% - 24px);
+    padding: 0 4px;
+    background: var(--background);
+    color: var(--muted-foreground);
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    transform: translateY(-50%);
+    transform-origin: left center;
+    transition:
+      top 0.2s ease,
+      transform 0.2s ease,
+      color 0.2s ease,
+      max-width 0.2s ease;
+  }
+
+  /* Icons render at the inline-end; do not inset the resting label */
+
+  .input-classic-label.is-floating {
+    top: 0;
+    /* Leave room for end icons while the label sits on the outline */
+    max-width: calc(100% - 48px);
+    transform: translateY(-50%) scale(0.85);
+  }
+
+  .input-classic.input-size-sm .input {
+    height: var(--control-height-sm);
+    min-height: var(--control-height-sm);
+    max-height: var(--control-height-sm);
+  }
+
+  .input-classic.input-size-md .input {
+    height: var(--control-height);
+    min-height: var(--control-height);
+    max-height: var(--control-height);
+  }
+
+  .input-classic.input-size-lg .input {
+    height: var(--control-height-lg);
+    min-height: var(--control-height-lg);
+    max-height: var(--control-height-lg);
+  }
+
+  .textarea {
+    min-height: 110px;
+    padding: 12px;
+    resize: vertical;
+    line-height: 1.6;
+  }
+
+  /*
+    Textarea FIELDSET — mirrors Input FIELDSET outline/label behavior, but
+    resting label sits on the first content line (not vertically centered in
+    the full multiline box). Does not reuse input fixed heights.
+  */
+  .textarea-fieldset {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-xs);
+    background: var(--background);
+    color: var(--foreground);
+    box-sizing: border-box;
+  }
+
+  .textarea-fieldset-outline {
+    position: absolute;
+    top: -5px;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    margin: 0;
+    padding: 0 8px;
+    pointer-events: none;
+    overflow: hidden;
+    min-width: 0%;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border);
+    border-radius: inherit;
+    background: transparent;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+  }
+
+  .textarea-fieldset-outline legend {
+    float: unset;
+    width: auto;
+    display: block;
+    padding: 0;
+    height: 11px;
+    overflow: hidden;
+    font-size: 0.75em;
+    line-height: 11px;
+    visibility: hidden;
+    max-width: 0.01px;
+    white-space: nowrap;
+    background: transparent;
+    transition: max-width 50ms cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  .textarea-fieldset.is-floating .textarea-fieldset-outline legend {
+    max-width: 100%;
+    transition: max-width 100ms cubic-bezier(0, 0, 0.2, 1) 50ms;
+  }
+
+  .textarea-fieldset-outline legend > span {
+    display: inline-block;
+    padding-left: 5px;
+    padding-right: 5px;
+    opacity: 0;
+    visibility: visible;
+  }
+
+  .textarea-fieldset .textarea-fieldset-control {
+    position: relative;
+    z-index: 0;
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+  }
+
+  .textarea-fieldset-label {
+    position: absolute;
+    left: 0;
+    top: 12px;
+    z-index: 2;
+    max-width: calc(100% - 24px);
+    margin: 0;
+    padding: 0 4px;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    background: transparent;
+    transform: translate(8px, 0);
+    transform-origin: top left;
+    transition:
+      top 150ms cubic-bezier(0, 0, 0.2, 1),
+      transform 150ms cubic-bezier(0, 0, 0.2, 1),
+      color 150ms cubic-bezier(0, 0, 0.2, 1),
+      background-color 150ms ease,
+      font-size 150ms cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  .textarea-fieldset-label.is-floating {
+    top: 0;
+    max-width: calc(100% - 32px);
+    padding: 0 4px;
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--muted-foreground);
+    background: var(--background);
+    transform: translate(12px, -50%);
+  }
+
+  .textarea-fieldset.is-disabled {
+    background: var(--muted);
+    opacity: 0.75;
+  }
+
+  .textarea-fieldset .textarea-fieldset-control:disabled {
+    background: transparent;
+    cursor: not-allowed;
+    opacity: 1;
+  }
+
+  .input.has-icon {
+    padding-inline-end: 2.5rem;
+  }
+
+  .input-icon {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 0.5rem;
+    z-index: 10;
+    display: inline-flex;
+    color: var(--muted-foreground);
+    transform: translateY(-50%);
+  }
+
+  .input-icon.is-toggle {
+    cursor: pointer;
+  }
+
+  .input-icon.is-toggle:hover {
+    color: var(--foreground);
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /*                                Icon button                                 */
+  /* -------------------------------------------------------------------------- */
+
+  .icon-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-xs);
+    background: transparent;
+    color: var(--foreground);
+    cursor: pointer;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .icon-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /*                         Theme Icon Button Colors                           */
+  /* -------------------------------------------------------------------------- */
+
+  .icon-button.theme-primary {
+    background: color-mix(in srgb, var(--primary) 12%, var(--background));
+
+    color: var(--primary-dark) !important;
+
+    border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  }
+
+  .icon-button.theme-primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--primary) 20%, var(--background));
+
+    color: var(--primary-dark) !important;
+
+    border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* Success                                                                    */
+  /* -------------------------------------------------------------------------- */
+
+  .icon-button.theme-success {
+    background: color-mix(in srgb, var(--success) 10%, var(--background));
+
+    color: var(--success-foreground) !important;
+
+    border-color: color-mix(in srgb, var(--success) 30%, var(--border));
+  }
+
+  .icon-button.theme-success:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--success) 17%, var(--background));
+
+    color: var(--success) !important;
+
+    border-color: color-mix(in srgb, var(--success) 50%, var(--border));
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* Warning                                                                    */
+  /* -------------------------------------------------------------------------- */
+
+  .icon-button.theme-warning {
+    background: color-mix(in srgb, var(--warning) 10%, var(--background));
+
+    color: var(--warning-foreground) !important;
+
+    border-color: color-mix(in srgb, var(--warning) 30%, var(--border));
+  }
+
+  .icon-button.theme-warning:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--warning) 17%, var(--background));
+
+    color: var(--warning) !important;
+
+    border-color: color-mix(in srgb, var(--warning) 50%, var(--border));
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* Info                                                                       */
+  /* -------------------------------------------------------------------------- */
+
+  .icon-button.theme-info {
+    background: color-mix(in srgb, var(--info) 10%, var(--background));
+
+    color: var(--info-foreground) !important;
+
+    border-color: color-mix(in srgb, var(--info) 30%, var(--border));
+  }
+
+  .icon-button.theme-info:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--info) 17%, var(--background));
+
+    color: var(--info) !important;
+
+    border-color: color-mix(in srgb, var(--info) 50%, var(--border));
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* Error                                                                      */
+  /* -------------------------------------------------------------------------- */
+
+  .icon-button.theme-error {
+    background: color-mix(in srgb, var(--error) 10%, var(--background));
+
+    color: var(--error-foreground) !important;
+
+    border-color: color-mix(in srgb, var(--error) 30%, var(--border));
+  }
+
+  .icon-button.theme-error:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--error) 17%, var(--background));
+
+    color: var(--error) !important;
+
+    border-color: color-mix(in srgb, var(--error) 50%, var(--border));
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* Danger                                                                     */
+  /* -------------------------------------------------------------------------- */
+
+  .icon-button.theme-danger {
+    background: color-mix(in srgb, var(--danger) 10%, var(--background));
+
+    color: var(--danger) !important;
+
+    border-color: color-mix(in srgb, var(--danger) 30%, var(--border));
+  }
+
+  .icon-button.theme-danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--danger) 17%, var(--background));
+
+    color: var(--danger) !important;
+
+    border-color: color-mix(in srgb, var(--danger) 50%, var(--border));
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* Icon inheritance                                                           */
+  /* -------------------------------------------------------------------------- */
+
+  .icon-button.theme-primary svg,
+  .icon-button.theme-success svg,
+  .icon-button.theme-warning svg,
+  .icon-button.theme-info svg,
+  .icon-button.theme-error svg,
+  .icon-button.theme-danger svg {
+    color: inherit;
+    stroke: currentColor;
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* Disabled                                                                   */
+  /* -------------------------------------------------------------------------- */
+
+  .icon-button.theme-primary:disabled,
+  .icon-button.theme-success:disabled,
+  .icon-button.theme-warning:disabled,
+  .icon-button.theme-info:disabled,
+  .icon-button.theme-error:disabled,
+  .icon-button.theme-danger:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /*                                    OTP                                     */
+  /* -------------------------------------------------------------------------- */
+
+  .otp {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .otp .input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    max-width: 3rem;
+    height: var(--control-height);
+    min-height: var(--control-height);
+    max-height: var(--control-height);
+    padding: 0;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /*                                 Phone                                      */
+  /* -------------------------------------------------------------------------- */
+
+  .phone {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    height: var(--control-height);
+    min-height: var(--control-height);
+    max-height: var(--control-height);
+    overflow: visible;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    box-sizing: border-box;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .phone > .phone-code {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 8.5rem;
+    gap: 0;
+  }
+
+  .phone > :not(.phone-code) {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+
+  .phone-code-value,
+  .phone-option {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .phone-flag {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 2px;
+    line-height: 0;
+  }
+
+  .phone-flag > div,
+  .phone-flag img {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: cover;
+  }
+
+  .phone-dial,
+  .phone-option-code {
+    flex-shrink: 0;
+    color: var(--foreground);
+    font-weight: 500;
+  }
+
+  .phone-option-name {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .phone-option-code {
+    color: var(--muted-foreground);
+    font-size: 0.82rem;
+  }
+
+  .phone-code .select-dropdown {
+    display: flex;
+    flex-direction: column;
+    width: min(18rem, 80vw);
+    min-width: 14rem;
+    max-height: 150px;
+    max-width: 50px;
+    overflow: hidden;
+  }
+
+  .phone-code .select-search {
+    flex-shrink: 0;
+  }
+
+  .phone-code .select-options {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+
+  @media (max-width: 640px) {
+    .phone > .phone-code {
+      max-width: 7.25rem;
+    }
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /*                                 Discount                                   */
+  /* -------------------------------------------------------------------------- */
+
+  .discount {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    overflow: visible;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .discount > .discount-type {
+    flex: 0 0 2.75rem;
+    width: 2.75rem;
+    max-width: 2.75rem;
+  }
+
+  .discount-type-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: var(--control-height);
+    padding: 0;
+    border: 0;
+    border-right: 1px solid var(--border);
+    border-radius: var(--radius-xs) 0 0 var(--radius-xs);
+    background: transparent;
+    color: var(--foreground);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .discount-type-trigger:disabled {
+    cursor: not-allowed;
+  }
+
+  .discount-type-trigger.is-empty {
+    color: var(--muted-foreground);
+  }
+
+  .discount > :not(.discount-type) {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+  /* -------------------------------------------------------------------------- */
+  /*                                 Cost                                       */
+  /* -------------------------------------------------------------------------- */
+  .cost {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    overflow: visible;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .cost-amount {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    display: flex;
+    align-items: stretch;
+  }
+
+  .cost-amount input {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    border: 0 !important;
+    outline: none;
+    border-radius: var(--radius-xs) 0 0 var(--radius-xs) !important;
+    background: transparent;
+    box-shadow: none !important;
+  }
+
+  .cost-type {
+    width: fit-content;
+    /* min-width: 7.5rem; */
+  }
+
+  .cost-type-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: var(--control-height);
+    padding: 0 0.75rem;
+    border: 0;
+    border-left: 1px solid var(--border);
+    border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+    background: transparent;
+    color: var(--foreground);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .cost-type-trigger:disabled {
+    cursor: not-allowed;
+  }
+
+  .cost-type-trigger.is-empty {
+    color: var(--muted-foreground);
+  }
+
+  /*
+    Toolkit combined Cost/Discount/Amount FIELDSET — one outer notch outline +
+    one floating label. Nested Input uses NORMAL; dividers on type triggers stay.
+  */
+  .cost.toolkit-fieldset,
+  .discount.toolkit-fieldset {
+    position: relative;
+    border: none;
+    background: var(--background);
+    overflow: visible;
+  }
+
+  .toolkit-fieldset-outline {
+    position: absolute;
+    top: -5px;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    margin: 0;
+    padding: 0 8px;
+    pointer-events: none;
+    overflow: hidden;
+    min-width: 0%;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border);
+    border-radius: inherit;
+    background: transparent;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+  }
+
+  .toolkit-fieldset-outline legend {
+    float: unset;
+    width: auto;
+    display: block;
+    padding: 0;
+    height: 11px;
+    overflow: hidden;
+    font-size: 0.75em;
+    line-height: 11px;
+    visibility: hidden;
+    max-width: 0.01px;
+    white-space: nowrap;
+    background: transparent;
+    transition: max-width 50ms cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  .toolkit-fieldset.is-floating .toolkit-fieldset-outline legend {
+    max-width: 100%;
+    transition: max-width 100ms cubic-bezier(0, 0, 0.2, 1) 50ms;
+  }
+
+  .toolkit-fieldset-outline legend > span {
+    display: inline-block;
+    padding-left: 5px;
+    padding-right: 5px;
+    opacity: 0;
+    visibility: visible;
+  }
+
+  .toolkit-fieldset-label {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    z-index: 2;
+    max-width: calc(100% - 48px);
+    margin: 0;
+    padding: 0 4px;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    background: transparent;
+    transform: translate(12px, -50%);
+    transform-origin: top left;
+    transition:
+      top 150ms cubic-bezier(0, 0, 0.2, 1),
+      transform 150ms cubic-bezier(0, 0, 0.2, 1),
+      color 150ms cubic-bezier(0, 0, 0.2, 1),
+      background-color 150ms ease,
+      font-size 150ms cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  .discount.toolkit-fieldset .toolkit-fieldset-label {
+    left: 2.75rem;
+    max-width: calc(100% - 2.75rem - 24px);
+  }
+
+  .toolkit-fieldset-label.is-floating {
+    left: 0;
+    top: 0;
+    max-width: calc(100% - 24px);
+    padding: 0 4px;
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--muted-foreground);
+    background: var(--background);
+    transform: translate(12px, -50%);
+  }
+
+  .discount.toolkit-fieldset .toolkit-fieldset-label.is-floating {
+    left: 0;
+  }
+
+  .cost.toolkit-fieldset .input,
+  .discount.toolkit-fieldset .input,
+  .cost.toolkit-fieldset .cost-amount input {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+
+  .toolkit-fieldset.is-disabled {
+    background: var(--muted);
+    opacity: 0.75;
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /*                                  Select                                    */
+  /* -------------------------------------------------------------------------- */
+
+  .select {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    color: var(--foreground);
+  }
+
+  .select-control {
+    position: relative;
+    width: 100%;
+  }
+
+  .select-control.has-add .select-trigger {
+    padding-right: var(--control-height);
+    border-right: 0;
+    border-radius: var(--radius-xs);
+  }
+
+  /*
+    Select FIELDSET — same outline/label float pattern as Input FIELDSET.
+    Dedicated classes so Input/Textarea CSS stay untouched. Trigger keeps
+    existing control height; outline is absolute and does not add layout space.
+  */
+  .select-fieldset {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-xs);
+    background: var(--background);
+    color: var(--foreground);
+    box-sizing: border-box;
+  }
+
+  .select-fieldset-outline {
+    position: absolute;
+    top: -5px;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    margin: 0;
+    padding: 0 8px;
+    pointer-events: none;
+    overflow: hidden;
+    min-width: 0%;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border);
+    border-radius: inherit;
+    background: transparent;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+  }
+
+  .select-fieldset-outline legend {
+    float: unset;
+    width: auto;
+    display: block;
+    padding: 0;
+    height: 11px;
+    overflow: hidden;
+    font-size: 0.75em;
+    line-height: 11px;
+    visibility: hidden;
+    max-width: 0.01px;
+    white-space: nowrap;
+    background: transparent;
+    transition: max-width 50ms cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  .select-fieldset.is-floating .select-fieldset-outline legend {
+    max-width: 100%;
+    transition: max-width 100ms cubic-bezier(0, 0, 0.2, 1) 50ms;
+  }
+
+  .select-fieldset-outline legend > span {
+    display: inline-block;
+    padding-left: 5px;
+    padding-right: 5px;
+    opacity: 0;
+    visibility: visible;
+  }
+
+  .select-fieldset .select-fieldset-trigger,
+  .select-fieldset .select-trigger {
+    position: relative;
+    z-index: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+  }
+
+  .select-fieldset-label {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    z-index: 2;
+    max-width: calc(100% - 48px);
+    margin: 0;
+    padding: 0 4px;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    background: transparent;
+    transform: translate(12px, -50%);
+    transform-origin: top left;
+    transition:
+      top 150ms cubic-bezier(0, 0, 0.2, 1),
+      transform 150ms cubic-bezier(0, 0, 0.2, 1),
+      color 150ms cubic-bezier(0, 0, 0.2, 1),
+      background-color 150ms ease,
+      font-size 150ms cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  .select-fieldset-label.is-floating {
+    top: 0;
+    max-width: calc(100% - 48px);
+    padding: 0 4px;
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--muted-foreground);
+    background: var(--background);
+    transform: translate(12px, -50%);
+  }
+
+  .select-fieldset.is-disabled {
+    background: var(--muted);
+    opacity: 0.75;
+  }
+
+  .select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    width: 100%;
+    height: var(--control-height);
+    min-height: var(--control-height);
+    max-height: var(--control-height);
+    padding: 0 7px;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: var(--background);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    line-height: 1.25;
+    cursor: pointer;
+    text-align: left;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .select-placeholder {
+    color: var(--muted-foreground);
+    font-size: 0.95rem;
+  }
+
+  .select-value {
+    color: var(--foreground);
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .select-arrow {
+    flex-shrink: 0;
+    font-size: 1.2rem;
+    color: var(--muted-foreground);
+    transition: transform 0.25s ease;
+  }
+
+  .select-dropdown {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    width: 100%;
+    z-index: 200;
+    overflow: hidden;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 10px 40px rgb(0 0 0 / 8%);
+  }
+
+  .select-open {
+    z-index: 40;
+  }
+
+  .select-helper {
+    font-size: 0.82rem;
+    color: var(--muted-foreground);
+  }
+
+  .select-search {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .select-search-input {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    background: var(--background);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .select-options {
+    max-height: 280px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .select-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1rem;
+    color: var(--foreground);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .select-option-selected {
+    background: var(--muted);
+    border-left: 3px solid var(--primary);
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  .select-option-disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  .select-loading,
+  .select-empty {
+    padding: 1rem;
+    text-align: center;
+    color: var(--muted-foreground);
+    font-size: 0.9rem;
+  }
+
+  .select-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-size: 0.75rem;
+  }
+
+  .select-chip-remove {
+    display: inline-flex;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /*                                 Calendar                                   */
+  /* -------------------------------------------------------------------------- */
+
+  .calendar {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    color: var(--foreground);
+  }
+
+  /*
+    Calendar FIELDSET — same outline/label float pattern as Input/Select FIELDSET.
+    Dedicated classes so shared .input-fieldset CSS stays untouched. Trigger keeps
+    existing control height; outline is absolute and does not add layout space.
+  */
+  .calendar-fieldset {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-xs);
+    background: var(--background);
+    color: var(--foreground);
+    box-sizing: border-box;
+  }
+
+  .calendar-fieldset-outline {
+    position: absolute;
+    top: -5px;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    margin: 0;
+    padding: 0 8px;
+    pointer-events: none;
+    overflow: hidden;
+    min-width: 0%;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border);
+    border-radius: inherit;
+    background: transparent;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+  }
+
+  .calendar-fieldset-outline legend {
+    float: unset;
+    width: auto;
+    display: block;
+    padding: 0;
+    height: 11px;
+    overflow: hidden;
+    font-size: 0.75em;
+    line-height: 11px;
+    visibility: hidden;
+    max-width: 0.01px;
+    white-space: nowrap;
+    background: transparent;
+    transition: max-width 50ms cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  .calendar-fieldset.is-floating .calendar-fieldset-outline legend {
+    max-width: 100%;
+    transition: max-width 100ms cubic-bezier(0, 0, 0.2, 1) 50ms;
+  }
+
+  .calendar-fieldset-outline legend > span {
+    display: inline-block;
+    padding-left: 5px;
+    padding-right: 5px;
+    opacity: 0;
+    visibility: visible;
+  }
+
+  .calendar-fieldset .calendar-fieldset-trigger,
+  .calendar-fieldset .calendar-trigger {
+    position: relative;
+    z-index: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+  }
+
+  .calendar-fieldset-label {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    z-index: 2;
+    max-width: calc(100% - 48px);
+    margin: 0;
+    padding: 0 4px;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    background: transparent;
+    transform: translate(12px, -50%);
+    transform-origin: top left;
+    transition:
+      top 150ms cubic-bezier(0, 0, 0.2, 1),
+      transform 150ms cubic-bezier(0, 0, 0.2, 1),
+      color 150ms cubic-bezier(0, 0, 0.2, 1),
+      background-color 150ms ease,
+      font-size 150ms cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  .calendar-fieldset-label.is-floating {
+    top: 0;
+    max-width: calc(100% - 48px);
+    padding: 0 4px;
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--muted-foreground);
+    background: var(--background);
+    transform: translate(12px, -50%);
+  }
+
+  .calendar-fieldset.is-disabled {
+    background: var(--muted);
+    opacity: 0.75;
+  }
+
+  .calendar-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    height: var(--control-height);
+    min-height: var(--control-height);
+    max-height: var(--control-height);
+    padding: 0 12px;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: var(--background);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    line-height: 1.25;
+    cursor: pointer;
+    text-align: left;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .calendar-trigger[aria-readonly="true"] {
+    cursor: default;
+  }
+
+  .calendar-placeholder {
+    color: var(--muted-foreground);
+    font-size: 0.95rem;
+  }
+
+  .calendar-value {
+    color: var(--foreground);
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .calendar-icon {
+    flex-shrink: 0;
+    font-size: 1.2rem;
+    color: var(--muted-foreground);
+  }
+
+  .calendar-dropdown {
+    z-index: 1000;
+    padding: 0.75rem;
+    overflow: hidden;
+    background: var(--background);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 10px 40px rgb(0 0 0 / 8%);
+    box-sizing: border-box;
+  }
+
+  .calendar-dropdown:focus {
+    outline: none;
+  }
+
+  .calendar-header-selects {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .calendar-select {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.25rem;
+    padding: 0.35rem 1.75rem 0.35rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--background);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    appearance: none;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--muted-foreground) 50%),
+      linear-gradient(135deg, var(--muted-foreground) 50%, transparent 50%);
+    background-position:
+      calc(100% - 14px) calc(50% - 2px),
+      calc(100% - 9px) calc(50% - 2px);
+    background-size:
+      5px 5px,
+      5px 5px;
+    background-repeat: no-repeat;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .calendar-select-year {
+    max-width: 6.5rem;
+  }
+
+  .calendar-helper {
+    font-size: 0.82rem;
+    color: var(--muted-foreground);
+  }
+
+  .calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    min-width: 0;
+  }
+
+  .calendar-nav-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--background);
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .calendar-nav-icon {
+    font-size: 1rem;
+  }
+
+  .calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.25rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .calendar-weekday {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted-foreground);
+    text-transform: uppercase;
+  }
+
+  .calendar-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .calendar-row {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .calendar-day {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xs);
+    background: transparent;
+    color: var(--foreground);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .calendar-day-selected,
+  .calendar-cell-selected {
+    background: var(--selected-fill);
+    border-color: var(--primary);
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  .calendar-day-today:not(.calendar-day-selected) {
+    border-color: var(--border);
+    font-weight: 600;
+  }
+
+  .calendar-day-outside {
+    color: var(--muted-foreground);
+  }
+
+  .calendar-day-disabled,
+  .calendar-cell-disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .calendar-static-label {
+    flex: 1;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+
+  .calendar-panel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .calendar-year-grid {
+    max-height: 15rem;
+    overflow-y: auto;
+    padding-right: 0.15rem;
+  }
+
+  .calendar-cell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--foreground);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .calendar-time {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .calendar-time-field {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .calendar-time-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted-foreground);
+    text-transform: uppercase;
+  }
+
+  .calendar-time-separator {
+    padding-bottom: 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+
+  .calendar-time-done {
+    width: 100%;
+    margin-top: 0.85rem;
+    padding: 0.55rem 0.75rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .calendar-loader {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .calendar-loader-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .calendar-loader-pill,
+  .calendar-loader-cell {
+    display: block;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(
+      90deg,
+      var(--muted) 25%,
+      var(--border) 50%,
+      var(--muted) 75%
+    );
+    background-size: 200% 100%;
+    animation: calendar-shimmer 1.2s ease-in-out infinite;
+  }
+
+  .calendar-loader-pill {
+    width: 7rem;
+    height: 2.25rem;
+  }
+
+  .calendar-loader-pill-sm {
+    width: 2.25rem;
+    flex-shrink: 0;
+  }
+
+  .calendar-loader-pill-year {
+    width: 5rem;
+  }
+
+  .calendar-loader-weekdays,
+  .calendar-loader-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .calendar-loader-cell {
+    min-height: 2.5rem;
+  }
+
+  .calendar-loader-cell-sm {
+    min-height: 2rem;
+  }
+  /* -------------------------------------------------------------------------- */
+  /*                                  Switch                                    */
+  /* -------------------------------------------------------------------------- */
+
+  .switch-wrapper {
+    position: relative;
+    width: 100%;
+  }
+
+  .switch-field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .switch {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+
+    width: 40px;
+    height: 20px;
+
+    margin: 0;
+    padding: 0;
+
+    box-sizing: border-box;
+
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+
+    background: var(--switch-off);
+
+    cursor: pointer;
+
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      opacity 0.2s ease;
+  }
+
+  .switch-thumb {
+    position: absolute;
+
+    top: 50%;
+    left: 2px;
+
+    width: 14px;
+    height: 14px;
+
+    box-sizing: border-box;
+
+    border-radius: 9999px;
+
+    background: var(--switch-thumb);
+
+    transform: translateY(-50%);
+
+    transition:
+      transform 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .switch-on {
+    background: var(--switch-on);
+    border-color: var(--switch-on);
+  }
+
+  .switch-on .switch-thumb {
+    background: var(--switch-on-thumb);
+    transform: translate(20px, -50%);
+  }
+
+  .switch-off .switch-thumb {
+    background: var(--switch-thumb);
+    transform: translate(0, -50%);
+  }
+
+  .switch:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  .switch:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+
+  .switch:disabled,
+  .switch-disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .switch-error {
+    box-shadow: 0 0 0 2px var(--danger-ring);
+  }
+
+  .switch-label {
+    color: var(--foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .switch-label-disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* Checkbox
+  /* -------------------------------------------------------------------------- */
+
+  .checkbox-wrapper {
+    position: relative;
+    width: 100%;
+  }
+
+  .checkbox-field {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+  }
+
+  .checkbox {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.125rem;
+    padding: 0;
+
+    border: 1px solid var(--border);
+    border-radius: 0.25rem;
+    background: transparent;
+    color: var(--primary-foreground);
+    cursor: pointer;
+
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      box-shadow 0.15s ease,
+      opacity 0.15s ease;
+  }
+
+  .checkbox-checked {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .checkbox-icon {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  .checkbox:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  .checkbox:disabled,
+  .checkbox-disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .checkbox-error {
+    box-shadow: 0 0 0 2px var(--danger-ring);
+  }
+
+  .checkbox-label {
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .checkbox-label-disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* Radio
+  /* -------------------------------------------------------------------------- */
+
+  .radio-wrapper {
+    position: relative;
+    width: 100%;
+  }
+
+  .radio-field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .radio {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    padding: 0;
+
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    background: transparent;
+    cursor: pointer;
+
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      box-shadow 0.15s ease,
+      opacity 0.15s ease;
+  }
+
+  .radio-checked {
+    border-color: var(--primary);
+    background: var(--primary);
+  }
+
+  .radio-dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    background: var(--primary-foreground);
+  }
+
+  .radio:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  .radio:disabled,
+  .radio-disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .radio-error {
+    box-shadow: 0 0 0 2px var(--danger-ring);
+  }
+
+  .radio-label {
+    color: var(--foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .radio-label-disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  @keyframes calendar-shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .calendar-day {
+      min-height: 2.75rem;
+    }
+
+    .calendar-select {
+      font-size: 1rem;
+      min-height: 2.5rem;
+    }
+
+    .calendar-nav-button {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /*                              Sortable field                                */
+  /* -------------------------------------------------------------------------- */
+
+  .sortable-field {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .sortable-field-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.25rem;
+  }
+
+  .sortable-field-label {
+    font-weight: 500;
+    color: var(--foreground);
+  }
+
+  .sortable-field-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .field-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.75rem;
+    box-sizing: border-box;
+    overflow: visible;
+    background: var(--background);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+  }
+
+  .field-item-drag {
+    z-index: 10;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted-foreground);
+    cursor: grab;
+  }
+
+  .field-item-drag:active {
+    cursor: grabbing;
+  }
+
+  .field-item-content {
+    flex: 1;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .field-item-delete {
+    flex-shrink: 0;
+    color: var(--danger);
+    align-items: center;
+    justify-content: center;
+  }
+
+  .field-item-drag-absolute {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.5rem;
+  }
+
+  .field-item-delete-absolute {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.5rem;
+  }
+
+  .field-item-contained {
+    border: 0;
+    background: transparent;
+    padding: 0;
+  }
+
+  .field-item-content-contained {
+    width: 100%;
+    height: 100%;
+  }
+
+  .sortable-table {
+    width: 100%;
+    gap: 0;
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+
+  .sortable-table-header,
+  .sortable-table-row {
+    display: grid;
+    grid-template-columns:
+      2rem
+      minmax(0, 1fr)
+      minmax(0, 1fr)
+      5.5rem
+      4.5rem
+      2.25rem;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 40rem;
+  }
+
+  .sortable-table-header {
+    padding: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .field-item.sortable-table-row {
+    padding: 0.35rem 0.5rem;
+    border-radius: 0;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    overflow: visible;
+  }
+
+  .field-item:has(.select-open) {
+    z-index: 30;
+    overflow: visible;
+  }
+
+  .sortable-table-fields {
+    display: contents;
+  }
+
+  .sortable-table-total {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.5rem 0.5rem 0;
+    color: var(--foreground);
+  } /* -------------------------------------------------------------------------- */
+  /*                                   Alert                                    */
+  /* -------------------------------------------------------------------------- */
+
+  .alert-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 1rem;
+
+    background: color-mix(in srgb, var(--foreground) 45%, transparent);
+
+    backdrop-filter: blur(2px);
+  }
+
+  .alert-panel {
+    width: min(100%, 24rem);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 1.5rem;
+
+    background: var(--background);
+    color: var(--foreground);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+
+    box-shadow: 0 20px 50px rgb(0 0 0 / 12%);
+
+    box-sizing: border-box;
+  }
+
+  .alert-icon {
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  .alert-message {
+    margin: 0 0 1.5rem;
+
+    color: var(--foreground);
+
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5;
+
+    text-align: center;
+    white-space: pre-line;
+  }
+
+  .alert-actions {
+    display: flex;
+    width: 100%;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+  }
+
+  .dark .alert-panel {
+    box-shadow: 0 20px 50px rgb(0 0 0 / 45%);
+  }
+}
+
+/*
+  Interactive states sit outside @layer so they override Tailwind
+  border/background utilities already applied by the theme classNames.
+*/
+.input::placeholder,
+.textarea::placeholder,
+.select-search-input::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.9;
+}
+
+.select-add.icon-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  width: var(--control-height);
+  height: var(--control-height);
+  min-width: var(--control-height);
+  min-height: var(--control-height);
+  max-height: var(--control-height);
+  border: 1px solid var(--border);
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  background: var(--primary);
+  color: var(--secondary);
+}
+
+.select-add.icon-button:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--background);
+}
+
+.select-control:focus-within .select-add.icon-button {
+  border-color: var(--primary);
+}
+
+.select:has(.select-trigger[aria-invalid="true"]) .select-add.icon-button {
+  border-color: var(--danger);
+}
+
+.color-picker:hover:not(.is-disabled),
+.input:hover:not(:disabled):not([readonly]),
+.textarea:hover:not(:disabled):not([readonly]),
+.select-trigger:hover:not(:disabled),
+.calendar-trigger:hover:not(:disabled),
+.select-search-input:hover,
+.calendar-select:hover:not(:disabled),
+.calendar-nav-button:hover {
+  border-color: var(--primary);
+}
+
+.calendar-nav-button:hover {
+  background: var(--muted);
+  color: var(--primary);
+}
+
+.color-picker:focus-within,
+.input:focus,
+.textarea:focus,
+.select-trigger:focus-visible,
+.calendar-trigger:focus-visible,
+.select-search-input:focus,
+.calendar-select:focus-visible,
+.calendar-nav-button:focus-visible,
+.calendar-day:focus-visible,
+.calendar-day-focused,
+.calendar-cell:focus-visible,
+.otp .input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.color-picker .input:hover,
+.color-picker .input:focus {
+  border-color: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+.color-picker.is-disabled .color-picker-swatch,
+.color-picker.is-disabled .color-picker-swatch input[type="color"] {
+  cursor: not-allowed;
+}
+
+.color-picker.is-disabled,
+.input:disabled,
+.textarea:disabled,
+.select-trigger:disabled,
+.calendar-trigger:disabled,
+.otp .input:disabled {
+  background: var(--muted);
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.calendar-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.input[readonly],
+.textarea[readonly] {
+  background: var(--muted);
+}
+
+.input::selection,
+.textarea::selection {
+  background: color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+.color-picker.is-invalid,
+.color-picker[aria-invalid="true"],
+.input[aria-invalid="true"],
+.textarea[aria-invalid="true"],
+.select-trigger[aria-invalid="true"],
+.calendar-trigger[aria-invalid="true"],
+.calendar-trigger-error,
+.otp[aria-invalid="true"] .input {
+  border-color: var(--danger);
+}
+
+.color-picker.is-invalid:focus-within,
+.color-picker[aria-invalid="true"]:focus-within,
+.input[aria-invalid="true"]:focus,
+.textarea[aria-invalid="true"]:focus,
+.select-trigger[aria-invalid="true"]:focus-visible,
+.calendar-trigger[aria-invalid="true"]:focus-visible,
+.otp[aria-invalid="true"] .input:focus {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-ring);
+}
+
+/*
+  Fieldset owns the outline. Kill nested control borders outside @layer so
+  Tailwind `border` utilities and global `.input:hover/:focus` cannot draw a
+  second box (or a line through the legend).
+*/
+.input-fieldset .input,
+.input-fieldset .input-fieldset-control,
+.input-fieldset .select-trigger,
+.input-fieldset .calendar-trigger,
+.input-fieldset .input:hover:not(:disabled):not([readonly]),
+.input-fieldset .input:focus,
+.input-fieldset .input:focus-visible,
+.input-fieldset .input[aria-invalid="true"],
+.input-fieldset .input[aria-invalid="true"]:focus,
+.input-fieldset .select-trigger:hover:not(:disabled),
+.input-fieldset .select-trigger:focus,
+.input-fieldset .select-trigger:focus-visible,
+.input-fieldset .calendar-trigger:hover:not(:disabled),
+.input-fieldset .calendar-trigger:focus,
+.input-fieldset .calendar-trigger:focus-visible {
+  border: none !important;
+  border-width: 0 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: transparent !important;
+}
+
+/* Select/Calendar inside fieldset keep their existing trigger sizing hacks */
+.input-fieldset .select-trigger,
+.input-fieldset .calendar-trigger,
+.input-fieldset .select-trigger:hover:not(:disabled),
+.input-fieldset .select-trigger:focus,
+.input-fieldset .select-trigger:focus-visible,
+.input-fieldset .calendar-trigger:hover:not(:disabled),
+.input-fieldset .calendar-trigger:focus,
+.input-fieldset .calendar-trigger:focus-visible {
+  height: unset !important;
+  min-height: unset !important;
+  max-height: var(--control-height);
+  padding: 0 3px;
+  padding-bottom: 8px;
+}
+
+.input-fieldset .select-trigger,
+.input-fieldset .select-trigger:hover:not(:disabled),
+.input-fieldset .select-trigger:focus,
+.input-fieldset .select-trigger:focus-visible {
+  padding-top: 7px !important;
+}
+
+.select-classic .select-control,
+.calendar-classic {
+  position: relative;
+  width: 100%;
+}
+
+.select-classic .input-classic-label,
+.calendar-classic .input-classic-label {
+  z-index: 2;
+}
+
+/* Select/Calendar fieldset shell */
+.input-fieldset:hover:not(.is-disabled):not(:has(.input:disabled)):not(
+    :has(.input[readonly])
+  ):not(:has(> .input-fieldset-outline)) {
+  border-color: var(--primary);
+}
+
+/* FIELDSET: prevent the inner input from drawing a red border */
+.input-fieldset .input-fieldset-control[aria-invalid="true"],
+.input-fieldset .input-fieldset-control[aria-invalid="true"]:focus {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: transparent !important;
+}
+
+/* Keep validation styling on the outer outline only */
+.input-fieldset.is-invalid:has(> .input-fieldset-outline)
+  .input-fieldset-outline,
+.input-fieldset[aria-invalid="true"]:has(> .input-fieldset-outline)
+  .input-fieldset-outline {
+  border-color: var(--danger);
+}
+
+.input-fieldset.is-invalid:focus-within:not(:has(> .input-fieldset-outline)),
+.input-fieldset[aria-invalid="true"]:focus-within:not(
+    :has(> .input-fieldset-outline)
+  ) {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-ring);
+}
+
+/* Input MUI outline path — border/focus on absolute outline, ring on root */
+.input-fieldset:has(> .input-fieldset-outline):hover:not(.is-disabled):not(
+    :has(.input:disabled)
+  ):not(:has(.input[readonly]))
+  .input-fieldset-outline {
+  border-color: var(--primary);
+}
+
+.input-fieldset:has(> .input-fieldset-outline):focus-within {
+  /* box-shadow: 0 0 0 3px var(--focus-ring); */
+}
+
+.input-fieldset:has(> .input-fieldset-outline):focus-within
+  .input-fieldset-outline {
+  border-color: var(--primary);
+}
+
+.input-fieldset:has(> .input-fieldset-outline):focus-within
+  .input-fieldset-label.is-floating {
+  color: var(--primary);
+}
+.input-fieldset.is-invalid:has(> .input-fieldset-outline)
+  .input-fieldset-label.is-floating,
+.input-fieldset[aria-invalid="true"]:has(> .input-fieldset-outline)
+  .input-fieldset-label.is-floating {
+  color: var(--danger);
+}
+.input-fieldset.is-invalid:has(> .input-fieldset-outline)
+  .input-fieldset-outline,
+.input-fieldset[aria-invalid="true"]:has(> .input-fieldset-outline)
+  .input-fieldset-outline {
+  border-color: var(--danger);
+}
+
+.input-fieldset.is-invalid:has(> .input-fieldset-outline) .input-fieldset-label,
+.input-fieldset[aria-invalid="true"]:has(> .input-fieldset-outline)
+  .input-fieldset-label {
+  color: var(--danger);
+}
+
+/* .input-fieldset.is-invalid:has(> .input-fieldset-outline):focus-within,
+.input-fieldset[aria-invalid="true"]:has(
+    > .input-fieldset-outline
+  ):focus-within {
+  box-shadow: 0 0 0 3px var(--danger-ring);
+} */
+
+/*
+  Textarea FIELDSET — kill nested theme borders; focus/invalid on outline only.
+*/
+.textarea-fieldset .textarea,
+.textarea-fieldset .textarea-fieldset-control,
+.textarea-fieldset .textarea:hover:not(:disabled):not([readonly]),
+.textarea-fieldset .textarea:focus,
+.textarea-fieldset .textarea:focus-visible,
+.textarea-fieldset .textarea[aria-invalid="true"],
+.textarea-fieldset .textarea[aria-invalid="true"]:focus {
+  border: none !important;
+  border-width: 0 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: transparent !important;
+}
+
+.textarea-fieldset:hover:not(.is-disabled):not(:has(.textarea:disabled)):not(
+    :has(.textarea[readonly])
+  )
+  .textarea-fieldset-outline {
+  border-color: var(--primary);
+}
+
+.textarea-fieldset:focus-within .textarea-fieldset-outline {
+  border-color: var(--primary);
+}
+
+.textarea-fieldset:focus-within .textarea-fieldset-label.is-floating {
+  color: var(--primary);
+}
+
+.textarea-fieldset.is-invalid .textarea-fieldset-outline,
+.textarea-fieldset[aria-invalid="true"] .textarea-fieldset-outline {
+  border-color: var(--danger);
+}
+
+.textarea-fieldset.is-invalid .textarea-fieldset-label,
+.textarea-fieldset[aria-invalid="true"] .textarea-fieldset-label {
+  color: var(--danger);
+}
+
+.textarea-fieldset.is-disabled .textarea-fieldset-label.is-floating,
+.textarea-fieldset:has(.textarea:disabled)
+  .textarea-fieldset-label.is-floating {
+  background: var(--muted);
+}
+
+/*
+  Select FIELDSET — kill nested theme borders; focus/invalid on outline only.
+*/
+.select-fieldset .select-trigger,
+.select-fieldset .select-fieldset-trigger,
+.select-fieldset .select-trigger:hover:not(:disabled),
+.select-fieldset .select-trigger:focus,
+.select-fieldset .select-trigger:focus-visible,
+.select-fieldset .select-trigger[aria-invalid="true"],
+.select-fieldset .select-trigger[aria-invalid="true"]:focus-visible {
+  border: none !important;
+  border-width: 0 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: transparent !important;
+}
+
+.select-fieldset:hover:not(.is-disabled):not(:has(.select-trigger:disabled))
+  .select-fieldset-outline {
+  border-color: var(--primary);
+}
+
+.select-fieldset:focus-within .select-fieldset-outline,
+.select-fieldset.is-floating:focus-within .select-fieldset-outline,
+.select:has(.select-open) .select-fieldset .select-fieldset-outline {
+  border-color: var(--primary);
+}
+
+.select-fieldset:focus-within .select-fieldset-label.is-floating,
+.select:has(.select-open) .select-fieldset-label.is-floating {
+  color: var(--primary);
+}
+
+.select-fieldset.is-invalid .select-fieldset-outline,
+.select-fieldset[aria-invalid="true"] .select-fieldset-outline {
+  border-color: var(--danger);
+}
+
+.select-fieldset.is-invalid .select-fieldset-label,
+.select-fieldset[aria-invalid="true"] .select-fieldset-label {
+  color: var(--danger);
+}
+
+.select-fieldset.is-disabled .select-fieldset-label.is-floating,
+.select-fieldset:has(.select-trigger:disabled)
+  .select-fieldset-label.is-floating {
+  background: var(--muted);
+}
+
+/*
+  Calendar FIELDSET — kill nested theme borders; focus/invalid on outline only.
+*/
+.calendar-fieldset .calendar-trigger,
+.calendar-fieldset .calendar-fieldset-trigger,
+.calendar-fieldset .calendar-trigger:hover:not(:disabled),
+.calendar-fieldset .calendar-trigger:focus,
+.calendar-fieldset .calendar-trigger:focus-visible,
+.calendar-fieldset .calendar-trigger[aria-invalid="true"],
+.calendar-fieldset .calendar-trigger[aria-invalid="true"]:focus-visible {
+  border: none !important;
+  border-width: 0 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: transparent !important;
+}
+
+.calendar-fieldset:hover:not(.is-disabled):not(:has(.calendar-trigger:disabled))
+  .calendar-fieldset-outline {
+  border-color: var(--primary);
+}
+
+.calendar-fieldset:focus-within .calendar-fieldset-outline,
+.calendar-fieldset.is-floating:focus-within .calendar-fieldset-outline,
+.calendar.calendar-open .calendar-fieldset .calendar-fieldset-outline {
+  border-color: var(--primary);
+}
+
+.calendar-fieldset:focus-within .calendar-fieldset-label.is-floating,
+.calendar.calendar-open .calendar-fieldset-label.is-floating {
+  color: var(--primary);
+}
+
+.calendar-fieldset.is-invalid .calendar-fieldset-outline,
+.calendar-fieldset[aria-invalid="true"] .calendar-fieldset-outline {
+  border-color: var(--danger);
+}
+
+.calendar-fieldset.is-invalid .calendar-fieldset-label,
+.calendar-fieldset[aria-invalid="true"] .calendar-fieldset-label {
+  color: var(--danger);
+}
+
+.calendar-fieldset.is-disabled .calendar-fieldset-label.is-floating,
+.calendar-fieldset:has(.calendar-trigger:disabled)
+  .calendar-fieldset-label.is-floating {
+  background: var(--muted);
+}
+
+/* Classic: primary only while focused; muted when floated with a value */
+.input-classic:focus-within .input-classic-label.is-floating {
+  color: var(--primary);
+}
+
+.input-classic.is-invalid .input-classic-label,
+.input-classic[aria-invalid="true"] .input-classic-label,
+.input-classic:has(.input[aria-invalid="true"]) .input-classic-label {
+  color: var(--danger);
+}
+
+.input-classic.is-invalid:focus-within .input-classic-label.is-floating,
+.input-classic[aria-invalid="true"]:focus-within
+  .input-classic-label.is-floating,
+.input-classic:has(.input[aria-invalid="true"]):focus-within
+  .input-classic-label.is-floating {
+  color: var(--danger);
+}
+
+.select-option:hover,
+.select-option-highlighted,
+.calendar-day:hover:not(:disabled),
+.calendar-cell:hover:not(:disabled) {
+  background: var(--muted);
+}
+
+.select-chip-remove:hover {
+  color: var(--foreground);
+}
+
+.field-item-drag:hover {
+  color: var(--foreground);
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.icon-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.calendar-time-done:hover {
+  opacity: 0.9;
+}
+
+.dark .select-dropdown,
+.dark .calendar-dropdown {
+  box-shadow: 0 10px 40px rgb(0 0 0 / 45%);
+}
+
+.phone .select-trigger,
+.phone .input {
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  border: none !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.phone .phone-code,
+.phone .phone-code .select-control {
+  height: 100%;
+}
+
+.phone .phone-code .select-trigger {
+  width: auto;
+  padding-inline: 0.6rem 0.4rem;
+  border-right: 1px solid var(--border) !important;
+}
+
+.phone .phone-number-input {
+  min-width: 0;
+  padding-inline: 0.75rem;
+  display: flex;
+  /* padding-bottom: 0 !important; */
+}
+
+.phone .select-trigger:hover:not(:disabled),
+.phone .input:hover:not(:disabled):not([readonly]),
+.phone .select-trigger:focus-visible,
+.phone .input:focus {
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+.phone:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.phone[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.phone[aria-invalid="true"]:focus-within {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-ring);
+}
+
+.phone:has(.input:disabled),
+.phone:has(.select-trigger:disabled) {
+  background: var(--muted);
+  opacity: 0.75;
+}
+
+.phone .input:disabled,
+.phone .select-trigger:disabled {
+  background: transparent;
+  opacity: 1;
+}
+
+.discount .input {
+  height: var(--control-height);
+  min-height: var(--control-height);
+  max-height: var(--control-height);
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.discount .discount-amount {
+  min-width: 0;
+  /* padding-inline: 0.75rem; */
+  border-top-right-radius: var(--radius-xs);
+  border-bottom-right-radius: var(--radius-xs);
+}
+
+.discount .input:hover:not(:disabled):not([readonly]),
+.discount .input:focus {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.discount:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.discount[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.discount[aria-invalid="true"]:focus-within {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-ring);
+}
+
+/*
+  Toolkit combined FIELDSET — outer outline owns hover/focus/invalid; no ring.
+*/
+.cost.toolkit-fieldset:focus-within,
+.discount.toolkit-fieldset:focus-within,
+.discount.toolkit-fieldset[aria-invalid="true"]:focus-within {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.cost.toolkit-fieldset .input,
+.discount.toolkit-fieldset .input,
+.cost.toolkit-fieldset .input:hover:not(:disabled):not([readonly]),
+.discount.toolkit-fieldset .input:hover:not(:disabled):not([readonly]),
+.cost.toolkit-fieldset .input:focus,
+.discount.toolkit-fieldset .input:focus {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: transparent !important;
+}
+
+.cost.toolkit-fieldset:hover:not(.is-disabled) .toolkit-fieldset-outline,
+.discount.toolkit-fieldset:hover:not(.is-disabled) .toolkit-fieldset-outline,
+.cost.toolkit-fieldset:focus-within .toolkit-fieldset-outline,
+.discount.toolkit-fieldset:focus-within .toolkit-fieldset-outline {
+  border-color: var(--primary);
+}
+
+.cost.toolkit-fieldset:focus-within .toolkit-fieldset-label.is-floating,
+.discount.toolkit-fieldset:focus-within .toolkit-fieldset-label.is-floating {
+  color: var(--primary);
+}
+
+.discount.toolkit-fieldset.is-invalid .toolkit-fieldset-outline,
+.discount.toolkit-fieldset[aria-invalid="true"] .toolkit-fieldset-outline {
+  border-color: var(--danger);
+}
+
+.discount.toolkit-fieldset.is-invalid .toolkit-fieldset-label,
+.discount.toolkit-fieldset[aria-invalid="true"] .toolkit-fieldset-label {
+  color: var(--danger);
+}
+
+.toolkit-fieldset.is-disabled .toolkit-fieldset-label.is-floating {
+  background: var(--muted);
+}
+
+.discount.input-classic .input-classic-label:not(.is-floating) {
+  left: calc(2.75rem + 12px);
+}
+
+.ui-loader {
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+  animation: billaro-spin 0.8s linear infinite;
+}
+.ui-loader-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ui-loader-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 160px;
+}
+
+.ui-loader-page-full {
+  height: 70vh;
+}
+
+.ui-loader-page svg {
+  display: block;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                              Text Editor                                   */
+/* -------------------------------------------------------------------------- */
+
+.text-editor-wrapper {
+  width: 100%;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+/*
+  TextEditor FIELDSET — outer wrapper owns notch outline + floating label.
+  Quill 2 `modules.toolbar.container` mounts into `.text-editor-toolbar`
+  below the editable area (no DOM relocate of an auto-inserted toolbar).
+*/
+.text-editor-wrapper.text-editor-fieldset {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  border: none;
+}
+
+.text-editor-fieldset > .ql-container,
+.text-editor-fieldset > .text-editor {
+  flex: 1 1 auto;
+  min-width: 0;
+  order: 1;
+}
+
+.text-editor-fieldset.toolbar-bottom > .text-editor-toolbar,
+.text-editor-fieldset.toolbar-bottom > .ql-toolbar {
+  flex: 0 0 auto;
+  order: 2;
+}
+
+.text-editor-fieldset-outline {
+  position: absolute;
+  top: -5px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: 0;
+  padding: 0 8px;
+  pointer-events: none;
+  overflow: hidden;
+  min-width: 0%;
+  border-style: solid;
+  border-width: 1px;
+  border-color: var(--border);
+  border-radius: inherit;
+  background: transparent;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease;
+  z-index: 1;
+}
+
+.text-editor-fieldset-outline legend {
+  float: unset;
+  width: auto;
+  display: block;
+  padding: 0;
+  height: 11px;
+  overflow: hidden;
+  font-size: 0.75em;
+  line-height: 11px;
+  visibility: hidden;
+  max-width: 0.01px;
+  white-space: nowrap;
+  background: transparent;
+  transition: max-width 50ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.text-editor-fieldset.is-floating .text-editor-fieldset-outline legend {
+  max-width: 100%;
+  transition: max-width 100ms cubic-bezier(0, 0, 0.2, 1) 50ms;
+}
+
+.text-editor-fieldset-outline legend > span {
+  display: inline-block;
+  padding-left: 5px;
+  padding-right: 5px;
+  opacity: 0;
+  visibility: visible;
+}
+
+.text-editor-fieldset-label {
+  position: absolute;
+  left: 0;
+  z-index: 2;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 0 4px;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  background: transparent;
+  transform-origin: top left;
+  transition:
+    top 150ms cubic-bezier(0, 0, 0.2, 1),
+    transform 150ms cubic-bezier(0, 0, 0.2, 1),
+    color 150ms cubic-bezier(0, 0, 0.2, 1),
+    background-color 150ms ease,
+    font-size 150ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+/* FIELDSET resting label: first line of the editable area (toolbar is below) */
+.text-editor-fieldset .text-editor-fieldset-label:not(.is-floating) {
+  top: 12px;
+  transform: translate(12px, 0);
+}
+
+/* CLASSIC still has toolbar on top when present */
+.text-editor-classic:not(.has-toolbar)
+  .text-editor-classic-label:not(.is-floating) {
+  top: 12px;
+  transform: translate(12px, 0);
+}
+
+.text-editor-classic.has-toolbar .text-editor-classic-label:not(.is-floating) {
+  top: 3.5rem;
+  transform: translate(12px, 0);
+}
+
+.text-editor-fieldset-label.is-floating,
+.text-editor-classic-label.is-floating {
+  top: 0;
+  max-width: calc(100% - 32px);
+  padding: 0 4px;
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--muted-foreground);
+  background: var(--background);
+  transform: translate(12px, -50%);
+}
+
+.text-editor-fieldset:not(.is-floating) .ql-editor.ql-blank::before {
+  content: none !important;
+  display: none;
+}
+
+.text-editor-classic:not(.is-floating) .ql-editor.ql-blank::before {
+  content: none !important;
+  display: none;
+}
+
+/* Remove Quill's own outer borders */
+.text-editor-wrapper .ql-toolbar.ql-snow,
+.text-editor-wrapper .ql-container.ql-snow {
+  border: 0;
+}
+
+/* Toolbar */
+.text-editor-wrapper .ql-toolbar.ql-snow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem;
+
+  padding: 0.5rem 0.75rem;
+
+  background: var(--background);
+  color: var(--foreground);
+
+  border-bottom: 1px solid var(--border);
+}
+
+/* FIELDSET bottom toolbar: divider above controls (after shared toolbar rules) */
+.text-editor-wrapper.text-editor-fieldset.toolbar-bottom > .ql-toolbar.ql-snow,
+.text-editor-wrapper.text-editor-fieldset.toolbar-bottom
+  > .text-editor-toolbar.ql-toolbar {
+  border-bottom: none;
+  border-top: 1px solid var(--border);
+}
+
+/* Editor */
+.text-editor-wrapper .ql-container.ql-snow {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.text-editor-wrapper .ql-editor {
+  min-height: 160px;
+
+  padding: 0.75rem;
+
+  background: var(--background);
+  color: var(--foreground);
+
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.text-editor-wrapper .ql-editor:focus {
+  outline: none;
+}
+
+/* Placeholder */
+.text-editor-wrapper .ql-editor.ql-blank::before {
+  left: 0.75rem;
+  right: 0.75rem;
+
+  color: var(--muted-foreground);
+
+  font-style: normal;
+  opacity: 0.9;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                         Quill Theme Overrides                              */
+/* -------------------------------------------------------------------------- */
+
+.text-editor-wrapper .ql-snow button,
+.text-editor-wrapper .ql-snow .ql-picker-label {
+  color: var(--muted-foreground) !important;
+}
+
+/* Hover / focus / active */
+.text-editor-wrapper .ql-snow button:hover,
+.text-editor-wrapper .ql-snow button:focus,
+.text-editor-wrapper .ql-snow button.ql-active,
+.text-editor-wrapper .ql-snow .ql-picker-label:hover,
+.text-editor-wrapper .ql-snow .ql-picker-label:focus,
+.text-editor-wrapper .ql-snow .ql-picker-label.ql-active {
+  color: var(--primary) !important;
+  background: transparent !important;
+}
+
+/* SVG strokes */
+.text-editor-wrapper .ql-snow button:hover .ql-stroke,
+.text-editor-wrapper .ql-snow button:focus .ql-stroke,
+.text-editor-wrapper .ql-snow button.ql-active .ql-stroke,
+.text-editor-wrapper .ql-snow .ql-picker-label:hover .ql-stroke,
+.text-editor-wrapper .ql-snow .ql-picker-label:focus .ql-stroke,
+.text-editor-wrapper .ql-snow .ql-picker-label.ql-active .ql-stroke {
+  stroke: var(--primary) !important;
+}
+
+/* SVG fills */
+.text-editor-wrapper .ql-snow button:hover .ql-fill,
+.text-editor-wrapper .ql-snow button:focus .ql-fill,
+.text-editor-wrapper .ql-snow button.ql-active .ql-fill,
+.text-editor-wrapper .ql-snow .ql-picker-label:hover .ql-fill,
+.text-editor-wrapper .ql-snow .ql-picker-label:focus .ql-fill,
+.text-editor-wrapper .ql-snow .ql-picker-label.ql-active .ql-fill {
+  fill: var(--primary) !important;
+}
+
+/* Remove browser/Quill blue focus outline */
+.text-editor-wrapper .ql-snow button:focus,
+.text-editor-wrapper .ql-snow .ql-picker-label:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Picker arrow */
+.text-editor-wrapper .ql-snow .ql-picker-label::before,
+.text-editor-wrapper .ql-snow .ql-picker-label::after {
+  color: var(--muted-foreground) !important;
+}
+
+.text-editor-wrapper .ql-snow .ql-picker-label:hover::before,
+.text-editor-wrapper .ql-snow .ql-picker-label:hover::after,
+.text-editor-wrapper .ql-snow .ql-picker-label.ql-active::before,
+.text-editor-wrapper .ql-snow .ql-picker-label.ql-active::after {
+  color: var(--primary) !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                  Toolbar                                   */
+/* -------------------------------------------------------------------------- */
+
+.text-editor-wrapper .ql-snow .ql-picker {
+  color: var(--muted-foreground);
+}
+
+.text-editor-wrapper .ql-snow .ql-picker-label {
+  color: var(--muted-foreground);
+  border-color: transparent;
+}
+
+.text-editor-wrapper .ql-snow .ql-picker-options {
+  background: var(--background);
+  color: var(--foreground);
+  border-color: var(--border);
+
+  box-shadow: 0 10px 40px rgb(0 0 0 / 12%);
+}
+
+.text-editor-wrapper .ql-snow .ql-picker-item {
+  color: var(--foreground);
+}
+
+.text-editor-wrapper .ql-snow .ql-picker-item:hover,
+.text-editor-wrapper .ql-snow .ql-picker-item.ql-selected {
+  color: var(--primary);
+}
+
+/* Icons */
+.text-editor-wrapper .ql-snow .ql-stroke {
+  stroke: var(--muted-foreground);
+}
+
+.text-editor-wrapper .ql-snow .ql-fill {
+  fill: var(--muted-foreground);
+}
+
+/* Active / hover icons */
+.text-editor-wrapper .ql-snow button:hover .ql-stroke,
+.text-editor-wrapper .ql-snow button.ql-active .ql-stroke {
+  stroke: var(--primary);
+}
+
+.text-editor-wrapper .ql-snow button:hover .ql-fill,
+.text-editor-wrapper .ql-snow button.ql-active .ql-fill {
+  fill: var(--primary);
+}
+
+.text-editor-wrapper .ql-snow button:hover,
+.text-editor-wrapper .ql-snow button.ql-active {
+  color: var(--primary);
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                  Content                                   */
+/* -------------------------------------------------------------------------- */
+
+.text-editor-wrapper .ql-editor a {
+  color: var(--primary);
+}
+
+.text-editor-wrapper .ql-editor blockquote {
+  margin: 0.75rem 0;
+  padding-left: 0.75rem;
+
+  border-left: 3px solid var(--primary);
+
+  color: var(--muted-foreground);
+}
+
+.text-editor-wrapper .ql-editor ol,
+.text-editor-wrapper .ql-editor ul {
+  padding-left: 1.5rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                  Tooltip                                   */
+/* -------------------------------------------------------------------------- */
+
+.text-editor-wrapper .ql-snow .ql-tooltip {
+  z-index: 50;
+
+  background: var(--background);
+  color: var(--foreground);
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  box-shadow: 0 10px 40px rgb(0 0 0 / 12%);
+}
+
+.text-editor-wrapper .ql-snow .ql-tooltip input {
+  background: var(--background);
+  color: var(--foreground);
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+}
+
+.text-editor-wrapper .ql-snow .ql-tooltip input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.text-editor-wrapper .ql-snow .ql-tooltip a {
+  color: var(--primary);
+}
+
+/* -------------------------------------------------------------------------- */
+/*                              Interactive                                   */
+/* -------------------------------------------------------------------------- */
+
+.text-editor-wrapper:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.text-editor-wrapper.text-editor-fieldset:focus-within,
+.text-editor-wrapper.text-editor-fieldset.editor-error:focus-within {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.text-editor-fieldset:hover:not(.is-disabled):not(.editor-disabled)
+  .text-editor-fieldset-outline {
+  border-color: var(--primary);
+}
+
+.text-editor-fieldset:focus-within .text-editor-fieldset-outline,
+.text-editor-fieldset.is-floating:focus-within .text-editor-fieldset-outline {
+  border-color: var(--primary);
+}
+
+.text-editor-fieldset:focus-within .text-editor-fieldset-label.is-floating {
+  color: var(--primary);
+}
+
+.text-editor-fieldset.is-invalid .text-editor-fieldset-outline,
+.text-editor-fieldset.editor-error .text-editor-fieldset-outline,
+.text-editor-fieldset[aria-invalid="true"] .text-editor-fieldset-outline {
+  border-color: var(--danger);
+}
+
+.text-editor-fieldset.is-invalid .text-editor-fieldset-label,
+.text-editor-fieldset.editor-error .text-editor-fieldset-label,
+.text-editor-fieldset[aria-invalid="true"] .text-editor-fieldset-label {
+  color: var(--danger);
+}
+
+.text-editor-fieldset.is-disabled .text-editor-fieldset-label.is-floating,
+.text-editor-fieldset.editor-disabled .text-editor-fieldset-label.is-floating {
+  background: var(--muted);
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                  Error                                     */
+/* -------------------------------------------------------------------------- */
+
+.text-editor-wrapper.editor-error {
+  border-color: var(--danger);
+}
+
+.text-editor-wrapper.editor-error:focus-within {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-ring);
+}
+
+/* -------------------------------------------------------------------------- */
+/*                             Disabled / readonly                            */
+/* -------------------------------------------------------------------------- */
+
+.text-editor-wrapper.editor-disabled {
+  background: var(--muted);
+  opacity: 0.75;
+}
+
+.text-editor-wrapper.editor-disabled .ql-toolbar.ql-snow,
+.text-editor-wrapper.editor-disabled .ql-container.ql-snow,
+.text-editor-wrapper.editor-disabled .ql-editor {
+  background: var(--muted);
+}
+
+.text-editor-wrapper.editor-readonly .ql-toolbar {
+  display: none;
+}
+
+/* Dark dropdown shadow */
+.dark .text-editor-wrapper .ql-snow .ql-picker-options,
+.dark .text-editor-wrapper .ql-snow .ql-tooltip {
+  box-shadow: 0 10px 40px rgb(0 0 0 / 45%);
+}
+
+/* -------------------------------------------------------------------------- */
+/*                              Single Picker                                 */
+/* -------------------------------------------------------------------------- */
+
+.single-picker {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 16rem;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  padding: 1rem;
+
+  background: var(--background);
+  color: var(--foreground);
+
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-sm);
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.single-picker-media {
+  aspect-ratio: 1;
+  min-height: 0;
+}
+
+.single-picker:hover {
+  border-color: var(--primary);
+}
+
+.single-picker-dragging {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 5%, var(--background));
+}
+
+/* -------------------------------------------------------------------------- */
+/*                              Empty State                                   */
+/* -------------------------------------------------------------------------- */
+
+.single-picker > .empty-picker-state {
+  width: 100%;
+  height: 100%;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                              Preview                                       */
+/* -------------------------------------------------------------------------- */
+
+.single-picker-preview {
+  position: relative;
+
+  display: flex;
+  width: 100%;
+  height: 100%;
+
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+}
+
+.single-picker-preview-content {
+  position: relative;
+
+  display: flex;
+  width: 100%;
+  height: 100%;
+
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.single-picker-upload {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+
+  z-index: 10;
+
+  transform: translateX(-50%);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Empty Picker                                                               */
+/* -------------------------------------------------------------------------- */
+
+.empty-picker-state {
+  display: flex;
+  width: 100%;
+  min-height: 220px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 32px 24px;
+  cursor: pointer;
+  text-align: center;
+  border-radius: 12px;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.empty-picker-state:hover {
+  background: rgb(255 255 255 / 0.025);
+}
+
+.empty-picker-state-dragging {
+  background: rgb(255 255 255 / 0.04);
+  transform: scale(0.99);
+}
+
+.empty-picker-icon {
+  display: flex;
+  height: 64px;
+  width: 64px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.06);
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+
+.empty-picker-state:hover .empty-picker-icon {
+  background: rgb(255 255 255 / 0.09);
+  transform: translateY(-2px);
+}
+
+.empty-picker-icon-symbol {
+  height: 30px;
+  width: 30px;
+  opacity: 0.75;
+}
+
+.empty-picker-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.empty-picker-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.empty-picker-description {
+  max-width: 320px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  opacity: 0.55;
+}
+
+.empty-picker-browse {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.empty-picker-state:hover .empty-picker-browse {
+  opacity: 1;
+}
+/* -------------------------------------------------------------------------- */
+/* Document / Media Preview                                                   */
+/* -------------------------------------------------------------------------- */
+
+.upload-preview {
+  position: relative;
+  display: flex;
+  min-height: 190px;
+  width: 100%;
+  overflow: hidden;
+
+  background: var(--background);
+  color: var(--foreground);
+
+  border-radius: var(--radius-sm);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Media                                                                      */
+/* -------------------------------------------------------------------------- */
+
+.upload-preview-media-wrapper {
+  display: flex;
+  width: 100%;
+  min-height: 190px;
+
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+  object-fit: fill;
+  background: var(--muted);
+}
+
+.upload-preview-media {
+  display: block;
+
+  width: 100%;
+  height: 225px;
+
+  object-fit: cover;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Document                                                                   */
+/* -------------------------------------------------------------------------- */
+
+.upload-preview-document {
+  display: flex;
+  width: 100%;
+  min-height: 190px;
+
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  padding: 28px 24px 72px;
+
+  background: var(--muted);
+}
+
+.upload-preview-document-icon-wrapper {
+  display: flex;
+
+  height: 54px;
+  width: 54px;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: var(--radius-sm);
+
+  background: color-mix(in srgb, var(--foreground) 6%, var(--background));
+
+  border: 1px solid var(--border);
+}
+
+.upload-preview-document-icon {
+  height: 28px;
+  width: 28px;
+
+  color: var(--muted-foreground);
+}
+
+.upload-preview-document-info {
+  display: flex;
+
+  width: 100%;
+  min-width: 0;
+
+  flex-direction: column;
+  align-items: center;
+
+  gap: 4px;
+}
+
+.upload-preview-document-name {
+  width: 100%;
+  max-width: 270px;
+
+  overflow: hidden;
+
+  color: var(--foreground);
+
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.upload-preview-document-size {
+  color: var(--muted-foreground);
+
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Top Actions                                                                */
+/* -------------------------------------------------------------------------- */
+
+.upload-preview-top-actions {
+  position: absolute;
+
+  inset: 0 0 auto;
+
+  z-index: 10;
+
+  display: flex;
+
+  align-items: flex-start;
+  justify-content: space-between;
+
+  padding: 10px;
+}
+
+.upload-preview-top-right {
+  display: flex;
+
+  align-items: center;
+
+  gap: 4px;
+}
+.upload-preview-top-left {
+  display: flex;
+
+  align-items: center;
+
+  gap: 4px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Action Buttons                                                             */
+/* -------------------------------------------------------------------------- */
+
+.upload-preview-top-actions button,
+.upload-preview-bottom button {
+  display: flex;
+
+  height: 32px;
+  width: 32px;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border-radius: var(--radius-xs);
+
+  box-shadow: 0 4px 14px rgb(0 0 0 / 12%);
+
+  backdrop-filter: blur(10px);
+
+  transition:
+    transform 150ms ease,
+    opacity 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.upload-preview-top-actions button:hover,
+.upload-preview-bottom button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Bottom Information                                                         */
+/* -------------------------------------------------------------------------- */
+.upload-preview-bottom {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 10;
+  padding: 10px;
+}
+
+.upload-preview-file-info {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+
+  align-items: center;
+  gap: 10px;
+
+  box-sizing: border-box;
+
+  padding: 7px 8px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+
+  background: color-mix(in srgb, var(--background) 90%, transparent);
+
+  backdrop-filter: blur(10px);
+
+  box-shadow: 0 4px 14px rgb(0 0 0 / 10%);
+}
+
+.upload-preview-file-icon {
+  display: flex;
+
+  flex-shrink: 0;
+
+  width: 30px;
+  height: 30px;
+
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+
+  background: var(--muted);
+
+  color: var(--muted-foreground);
+}
+
+.upload-preview-file-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.upload-preview-file-details {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+
+  flex-direction: column;
+  justify-content: center;
+
+  gap: 1px;
+}
+
+.upload-preview-file-name {
+  min-width: 0;
+
+  overflow: hidden;
+
+  color: var(--foreground);
+
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upload-preview-file-size {
+  color: var(--muted-foreground);
+
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.upload-preview-file-info > button {
+  flex-shrink: 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Upload Action                                                              */
+/* -------------------------------------------------------------------------- */
+
+.upload-preview-bottom .theme-success {
+  flex-shrink: 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Disabled                                                                   */
+/* -------------------------------------------------------------------------- */
+
+.upload-preview-top-actions button:disabled,
+.upload-preview-bottom button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Dark                                                                       */
+/* -------------------------------------------------------------------------- */
+
+.dark .upload-preview-file-info {
+  background: color-mix(in srgb, var(--background) 90%, transparent);
+
+  box-shadow: 0 4px 18px rgb(0 0 0 / 35%);
+}
+
+.dark .upload-preview-top-actions button,
+.dark .upload-preview-bottom button {
+  box-shadow: 0 4px 18px rgb(0 0 0 / 35%);
+}
+
+@keyframes billaro-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.table-row td {
+  padding: 5px;
+}
