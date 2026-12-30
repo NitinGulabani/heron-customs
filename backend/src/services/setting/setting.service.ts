@@ -14,7 +14,8 @@ const detail = async ({ user }: BaseType) => {
 };
 
 const update = async ({ data, user }: BaseType & { data: UpdateSettingDto }) => {
-  const { organisationId } = requireUser(user);
+  const actor = requireUser(user);
+  const { organisationId } = actor;
 
   let hasNewDeadlines = false;
 
@@ -45,7 +46,7 @@ const update = async ({ data, user }: BaseType & { data: UpdateSettingDto }) => 
     });
 
     if (settings.lodgementLeadDays !== current.lodgementLeadDays) {
-      await DeadlineService.recalculate(organisationId);
+      await DeadlineService.recalculate(actor);
       hasNewDeadlines = true;
     }
 

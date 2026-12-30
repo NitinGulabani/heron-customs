@@ -50,6 +50,18 @@ const MENU_ITEMS: MenuItem[] = [
     permission: "webhook.view",
   },
   {
+    label: "Reports",
+    icon: "barChart",
+    href: "reports",
+    permission: "report.view",
+  },
+  {
+    label: "Audit History",
+    icon: "clipboard",
+    href: "audit",
+    permission: "audit.view",
+  },
+  {
     label: "Settings",
     icon: "settings",
     href: "settings",

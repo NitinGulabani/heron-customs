@@ -12,6 +12,10 @@ type AuthUser = {
   createdAt: Date | string;
 };
 
+// What decides which declarations someone sees. The worker has no session, only
+// the saved user.
+type Viewer = Pick<AuthUser, "id" | "organisationId" | "role">;
+
 type AuthToken = {
   id: number;
   tokenCode: string;
@@ -29,4 +33,4 @@ type PartnerKey = {
   access: ApiAccess;
 };
 
-export type { AuthUser, AuthToken, PartnerKey };
+export type { AuthUser, Viewer, AuthToken, PartnerKey };

@@ -1,5 +1,5 @@
 import type { DeclarationStatus, Prisma } from "@/generated/prisma/client";
-import { findById } from "@/providers/database";
+import { findById, getTransaction } from "@/providers/database";
 import { AuditLog, Declaration, Importer, Port } from "@/models";
 import type { ListDeclarationsDto } from "@/schemas/declaration";
 import {
@@ -206,13 +206,31 @@ const findDeadlineGroups = async (organisationId: number, portId?: number) => {
   });
 };
 
+// Can change thousands at once, so the database writes the audit entries too
 const updateDeadlines = async ({
   organisationId,
+  userId,
   portId,
   arrivalDate,
   deadlineAt,
 }: DeadlineGroupParams) => {
-  return Declaration.updateMany({
+  const client = getTransaction();
+  if (!client) throw new Error("updateDeadlines must be called in a transaction");
+
+  const changed = await client.$executeRaw`
+    INSERT INTO audit_logs
+      (organisation_id, entity_type, entity_id, declaration_id, action, changes, user_id, created_at)
+    SELECT organisation_id, 'DECLARATION', id, id, 'deadline_changed',
+      JSON_OBJECT('deadlineAt', JSON_ARRAY(
+        DATE_FORMAT(deadline_at, '%Y-%m-%dT%H:%i:%s.000Z'), ${deadlineAt.toISOString()}
+      )),
+      ${userId ?? null}, ${new Date()}
+    FROM declarations
+    WHERE organisation_id = ${organisationId} AND port_id = ${portId}
+      AND arrival_date = ${arrivalDate} AND lodged_at IS NULL AND deadline_at <> ${deadlineAt}`;
+  if (!changed) return;
+
+  await Declaration.updateMany({
     where: {
       organisationId,
       portId,

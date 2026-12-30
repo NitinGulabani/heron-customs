@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { Declaration, ReviewAssignment } from "@/models";
-import { AuthUser } from "@/types/auth";
+import type { DeclarationFiltersDto } from "@/schemas/declaration";
+import { AuthUser, Viewer } from "@/types/auth";
 
 // Admins, Declarants and API keys see their whole organisation
 const organisationDeclarations = (organisationId: number): Prisma.DeclarationWhereInput => {
@@ -23,7 +24,7 @@ const reviewedBy = (userId: number): Prisma.DeclarationWhereInput => ({
 //
 // Declarants and Admins see their whole organisation. Brokers see declarations
 // waiting for them and ones they have already decided.
-const visibleDeclarations = (user: AuthUser): Prisma.DeclarationWhereInput => {
+const visibleDeclarations = (user: Viewer): Prisma.DeclarationWhereInput => {
   const { id: userId, organisationId, role } = user;
 
   if (role !== "BROKER") {
@@ -31,6 +32,23 @@ const visibleDeclarations = (user: AuthUser): Prisma.DeclarationWhereInput => {
   }
 
   return { organisationId, ...reviewedBy(userId) };
+};
+
+// The list and its CSV export. The filters are added to what the user may see,
+// so they can only narrow it.
+const filteredDeclarations = (
+  user: Viewer,
+  filters: DeclarationFiltersDto,
+): Prisma.DeclarationWhereInput => {
+  const { status, brokerId, importerId, portId, arrivalFrom, arrivalTo } = filters;
+
+  return {
+    AND: [
+      visibleDeclarations(user),
+      { status, importerId, portId, arrivalDate: { gte: arrivalFrom, lte: arrivalTo } },
+      ...(brokerId ? [reviewedBy(brokerId)] : []),
+    ],
+  };
 };
 
 const canSee = async (user: AuthUser, id: number) => {
@@ -66,6 +84,7 @@ const decidableDeclarations = (user: AuthUser): Prisma.DeclarationWhereInput => 
 
 export {
   visibleDeclarations,
+  filteredDeclarations,
   decidableDeclarations,
   organisationDeclarations,
   reviewedBy,

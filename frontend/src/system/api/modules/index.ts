@@ -55,6 +55,21 @@ const modules: ModuleConfigType = {
     endpoints: endpoint("webhook"),
     authenticate: true,
   },
+  report: {
+    prefix: "reports",
+    endpoints: endpoint("report"),
+    authenticate: true,
+  },
+  export: {
+    prefix: "exports",
+    endpoints: endpoint("export"),
+    authenticate: true,
+  },
+  audit: {
+    prefix: "audit",
+    endpoints: endpoint("audit"),
+    authenticate: true,
+  },
   declaration: {
     prefix: "declarations",
     endpoints: endpoint("declaration"),

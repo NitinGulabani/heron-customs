@@ -1,12 +1,10 @@
-import dayjs from "dayjs";
-
 import { Button } from "@/ui/button";
 import { Calendar, Select } from "@/ui/input";
 import { InputVariant } from "@/ui/input/base";
 
 import { useApi } from "@/hooks";
 import { DeclarationStatus } from "@/enums/declaration";
-import { titleCase, toOptions } from "@/lib/formatter";
+import { titleCase, toDay, toOptions } from "@/lib/formatter";
 import { DeclarationFilters } from "@/types/declaration";
 
 const STATES = Object.values(DeclarationStatus).map((value) => ({ value, label: titleCase(value) }));
@@ -33,10 +31,13 @@ const NO_FILTERS: DeclarationFilters = {
   sort: "createdAt.desc",
 };
 
-const toDay = (date: Date | null) => (date ? dayjs(date).format("YYYY-MM-DD") : null);
-
 /** The filters as the API expects them, without the empty ones. */
-const toListQuery = ({ sort, arrivalFrom, arrivalTo, ...filters }: DeclarationFilters) => {
+const toListQuery = ({
+  sort,
+  arrivalFrom,
+  arrivalTo,
+  ...filters
+}: DeclarationFilters): Record<string, string | number | null> => {
   const [sortKey, sortOrder] = sort.split(".");
   const query = {
     ...filters,
@@ -46,6 +47,12 @@ const toListQuery = ({ sort, arrivalFrom, arrivalTo, ...filters }: DeclarationFi
     sortOrder,
   };
   return Object.fromEntries(Object.entries(query).filter(([, value]) => value !== null));
+};
+
+/** The same filters for an export, which has its own order. */
+const toExportFilters = (filters: DeclarationFilters) => {
+  const { sortKey: _key, sortOrder: _order, ...query } = toListQuery(filters);
+  return query;
 };
 
 type ListFiltersProps = {
@@ -136,4 +143,4 @@ const ListFilters = ({ value, onChange }: ListFiltersProps) => {
   );
 };
 
-export { ListFilters, NO_FILTERS, toListQuery };
+export { ListFilters, NO_FILTERS, toExportFilters, toListQuery };

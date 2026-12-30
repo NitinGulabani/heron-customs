@@ -224,7 +224,7 @@ test("the Brokers who hear about a declaration are the ones who can see it", asy
       });
       const expected: number[] = [];
       for (const user of users) {
-        const where = { AND: [visibleDeclarations({ ...user, permissions: [] }), { id }] };
+        const where = { AND: [visibleDeclarations(user), { id }] };
         if (await prisma.declaration.count({ where })) expected.push(user.id);
       }
       assert.deepEqual(await findBrokersWhoSee(id), expected, `${status} ${decision}`);

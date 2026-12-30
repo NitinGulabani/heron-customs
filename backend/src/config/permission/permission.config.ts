@@ -177,6 +177,32 @@ const permissionConfig = {
       description: "Allows deleting webhooks.",
     },
   },
+  reports: {
+    view: {
+      key: "reports.view",
+      name: "View",
+      description: "Allows viewing reports.",
+    },
+  },
+  audit: {
+    view: {
+      key: "audit.view",
+      name: "View",
+      description: "Allows viewing who changed what, and when.",
+    },
+  },
+  exports: {
+    view: {
+      key: "exports.view",
+      name: "View",
+      description: "Allows viewing and downloading your own exports.",
+    },
+    create: {
+      key: "exports.create",
+      name: "Create",
+      description: "Allows exporting the declarations that you can see.",
+    },
+  },
   approvalRules: {
     view: {
       key: "approval_rules.view",

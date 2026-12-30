@@ -236,12 +236,6 @@ const remove = async ({ id, user }: BaseType & { id: number }) => {
   });
 };
 
-const savedName = (changes: Prisma.JsonValue) => {
-  if (!changes || typeof changes !== "object" || Array.isArray(changes)) return null;
-  const name = changes.name;
-  return Array.isArray(name) && typeof name[0] === "string" ? name[0] : null;
-};
-
 const history = async ({ query = {}, user }: ListType) => {
   const { organisationId } = requireUser(user);
   const [page, limit] = [Number(query.page ?? 1), Number(query.limit ?? 10)];
@@ -263,21 +257,16 @@ const history = async ({ query = {}, user }: ListType) => {
     take: limit,
   });
 
-  // A deleted rule has its last name in the entry that deleted it
-  const names = new Map((await ruleRepo.find(organisationId)).map(({ id, name }) => [id, name]));
-  const deleted = await AuditLog.findMany({
-    where: { ...where, action: "removed", entityId: { in: entries.map(({ entityId }) => entityId) } },
-    select: { entityId: true, changes: true },
-  });
-  for (const { entityId, changes } of deleted) {
-    names.set(entityId, savedName(changes) ?? `Rule ${entityId}`);
-  }
+  const names = await ruleRepo.findNames(
+    organisationId,
+    entries.map(({ entityId }) => entityId),
+  );
 
   return {
     data: entries.map(({ entityId, ...entry }) => ({
       ...entry,
       ruleId: entityId,
-      ruleName: names.get(entityId) ?? `Rule ${entityId}`,
+      ruleName: names.get(entityId),
     })),
     total,
     page,

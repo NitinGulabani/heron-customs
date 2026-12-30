@@ -20,7 +20,7 @@ import { AuditActor, AuditService } from "@/services/audit";
 import { publishLive } from "@/services/live";
 import { getFile, putFile, removeFile } from "@/storage";
 import { BaseType } from "@/types/api/service";
-import { reviewedBy, visibleDeclarations } from "./visibility";
+import { filteredDeclarations, visibleDeclarations } from "./visibility";
 
 const declarationRepo = DeclarationRepository;
 
@@ -182,27 +182,18 @@ const create = async ({ data, file, actor }: CreateDeclarationType) => {
 };
 
 const list = async ({ query, user }: BaseType & { query: ListDeclarationsDto }) => {
-  const { status, brokerId, importerId, portId, arrivalFrom, arrivalTo, ...params } = query;
+  const { page, limit, sortKey, sortOrder } = query;
 
-  const { data, ...page } = await declarationRepo.find({
-    // Filters are added to what the user may see, so they can only narrow it
-    condition: {
-      AND: [
-        visibleDeclarations(requireUser(user)),
-        {
-          status,
-          importerId,
-          portId,
-          arrivalDate: { gte: arrivalFrom, lte: arrivalTo },
-        },
-        ...(brokerId ? [reviewedBy(brokerId)] : []),
-      ],
-    },
-    ...params,
+  const { data, ...meta } = await declarationRepo.find({
+    condition: filteredDeclarations(requireUser(user), query),
+    page,
+    limit,
+    sortKey,
+    sortOrder,
   });
 
   return {
-    ...page,
+    ...meta,
     data: data.map((declaration) => ({ ...declaration, mark: getDeadlineMark(declaration) })),
   };
 };

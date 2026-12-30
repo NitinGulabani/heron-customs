@@ -18,4 +18,5 @@ export {
   currencyOptions,
   timezoneOptions,
 } from "./region";
-export { formatInZone, formatDay, formatHsCode, toHsCodeText } from "./zone";
+export { formatInZone, formatDay, formatMonth, formatHsCode, toDay, toHsCodeText } from "./zone";
+export { formatDecimal } from "./decimal";

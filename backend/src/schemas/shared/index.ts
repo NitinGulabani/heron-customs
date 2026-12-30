@@ -16,4 +16,5 @@ export type {
   StatusDto,
   PaginationDto,
 } from "./dto";
+export { dayRangeFields, isDayRange, DAY_RANGE_ERROR } from "./day-range.schema";
 export { timezoneSchema, currencySchema, countrySchema } from "./region.schema";

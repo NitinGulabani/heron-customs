@@ -60,7 +60,8 @@ const update = async ({
   data,
   user,
 }: BaseType & { id: number; data: UpdatePortDto }) => {
-  const { organisationId } = requireUser(user);
+  const actor = requireUser(user);
+  const { organisationId } = actor;
 
   let hasNewDeadlines = false;
 
@@ -95,7 +96,7 @@ const update = async ({
         port.timezone !== current.timezone ||
         port.cutOffTime !== current.cutOffTime
       ) {
-        await DeadlineService.recalculate(organisationId, id);
+        await DeadlineService.recalculate(actor, id);
         hasNewDeadlines = true;
       }
 

@@ -3,6 +3,7 @@ import {
   approveSchema,
   clearSchema,
   createSchema,
+  filtersSchema,
   holdSchema,
   listSchema,
   lodgeSchema,
@@ -21,6 +22,7 @@ type ReturnDeclarationDto = z.infer<typeof returnSchema>;
 type RejectDeclarationDto = z.infer<typeof rejectSchema>;
 type ReassignDeclarationDto = z.infer<typeof reassignSchema>;
 type ListDeclarationsDto = z.infer<typeof listSchema>;
+type DeclarationFiltersDto = z.infer<typeof filtersSchema>;
 type LodgeDeclarationDto = z.infer<typeof lodgeSchema>;
 type HoldDeclarationDto = z.infer<typeof holdSchema>;
 type ClearDeclarationDto = z.infer<typeof clearSchema>;
@@ -34,6 +36,7 @@ export type {
   RejectDeclarationDto,
   ReassignDeclarationDto,
   ListDeclarationsDto,
+  DeclarationFiltersDto,
   LodgeDeclarationDto,
   HoldDeclarationDto,
   ClearDeclarationDto,

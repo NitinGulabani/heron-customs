@@ -1,5 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
-import { ApprovalRule } from "@/models";
+import { ApprovalRule, AuditLog } from "@/models";
 
 const ruleSelectQuery = {
   id: true,
@@ -44,9 +44,43 @@ const removeRule = async (id: number) => {
   await ApprovalRule.delete({ where: { id } });
 };
 
+const savedName = (changes: Prisma.JsonValue) => {
+  if (!changes || typeof changes !== "object" || Array.isArray(changes)) return null;
+  const name = changes.name;
+  return Array.isArray(name) && typeof name[0] === "string" ? name[0] : null;
+};
+
+// Also for deleted rules, which have their last name in the audit entry that
+// deleted them
+const findRuleNames = async (organisationId: number, ids: number[]) => {
+  const rules = await ApprovalRule.findMany({
+    where: { organisationId, id: { in: ids } },
+    select: { id: true, name: true },
+  });
+  const deleted = await AuditLog.findMany({
+    where: {
+      organisationId,
+      entityType: "APPROVAL_RULE",
+      entityId: { in: ids },
+      action: "removed",
+    },
+    select: { entityId: true, changes: true },
+  });
+
+  return new Map([
+    ...ids.map((id): [number, string] => [id, `Rule ${id}`]),
+    ...rules.map(({ id, name }): [number, string] => [id, name]),
+    ...deleted.map(({ entityId, changes }): [number, string] => [
+      entityId,
+      savedName(changes) ?? `Rule ${entityId}`,
+    ]),
+  ]);
+};
+
 const ApprovalRuleRepository = {
   find: findRules,
   findById: findRuleById,
+  findNames: findRuleNames,
   create: createRule,
   update: updateRule,
   remove: removeRule,

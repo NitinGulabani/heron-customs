@@ -19,6 +19,9 @@ Customs brokers upload commercial invoices, correct what was read, get approvals
   - `services/declaration/change.ts` wraps every change of a saved declaration. It locks, compares the state before and after, saves webhook events, and tells open pages after the commit.
   - `services/webhook/`: `webhook.service.ts` manages webhooks, `delivery.service.ts` saves, sends and retries events. `lib/webhook/` signs, sends and blocks private addresses.
   - `services/live/`: `gateway.ts` holds the WebSockets of one API copy (`/api/live`), `events.ts` publishes through Redis, `viewers.ts` keeps who is viewing.
+  - `repositories/report/` holds the SQL of the reports, and `services/report/` the shape of the answers.
+  - `services/export/` makes the CSV files in the worker: `columns.ts` lists the columns, and `lib/csv/` writes the cells.
+  - `services/audit/`: `index.ts` compares and saves changes, `history.service.ts` reads them for the audit page.
   - `services/email/` saves emails in the `emails` table, and `mail.ts` sends them from the worker.
   - `prisma/migrations/`, `tests/` (`tests/fixtures/` holds the sample PDFs, `lib/file/text-pdf.ts` builds more).
 - `frontend/` React, Vite, Tailwind. Pages in `src/app`, forms in `src/components/form`, shared controls in `src/ui`. `src/system/live` connects, and `src/hooks/live` refreshes the queries.
@@ -34,7 +37,7 @@ docker compose run --rm test                # type check and tests; rebuild firs
 docker compose logs -f worker
 
 # On the host
-cd backend && npx tsc --noEmit -p tsconfig.test.json
+cd backend && npx tsc --noEmit -p tsconfig.test.json   # misses a few errors that `npm run build` finds
 cd backend && npx tsx --tsconfig tsconfig.test.json --test tests/invoice-reader.test.ts   # no database needed
 cd frontend && npx tsc --noEmit
 ```
@@ -60,6 +63,11 @@ After changing `schema.prisma`, add a migration folder and run `npx prisma gener
 - Docker has little memory. Never run a second copy of the stack, and keep tests at one file at a time: three at once made MySQL run out of memory.
 - An endpoint under `/api/v1` needs a read-write key unless its permission is `api.read`. Change `openapi.ts` together with the endpoint or the serializer: a test compares them.
 - The list finds the ids of a page first, then reads the rows. Keep it that way, and check a new filter or sort with 200,000 declarations. `declarations_filters_idx` holds every filter column.
+- Reports are added up by MySQL, from the indexes alone. `declarations_lodgements_idx` and the other report indexes hold every column that they read, so check the plan and the time with 200,000 declarations after a change.
+- Days and months in reports, exports and the audit history follow the time zone of the organisation.
+- The list and the export both get their rows from `filteredDeclarations` in `visibility.ts`. Never filter an export another way.
+- Write CSV only with `lib/csv/`, which stops formulas. Never add tax numbers to an export.
+- The audit history has over a million rows. It pages by time and id, and never counts.
 - Fields in `editedFields` were corrected by a user. The reader must not touch them.
 - Never delete files or database data without asking.
 
@@ -83,10 +91,7 @@ After changing `schema.prisma`, add a migration folder and run `npx prisma gener
 - Public API with keys, rate limit and OpenAPI (12)
 - Live updates and who is viewing (11)
 - Webhooks (13)
-
-## Left
-
-- Reports, CSV export, audit history screen (15, 16)
+- Reports, CSV export, audit history (15, 16)
 
 ## Invoice reader limits
 

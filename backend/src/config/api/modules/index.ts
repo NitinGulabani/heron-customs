@@ -83,6 +83,27 @@ const modules = {
     tenant: true,
   },
 
+  reports: {
+    endpoints: endpoint("report"),
+    controller: controller("report"),
+    middleware: ["auth", "permission"],
+    tenant: true,
+  },
+
+  exports: {
+    endpoints: endpoint("export"),
+    controller: controller("export"),
+    middleware: ["auth", "permission"],
+    tenant: true,
+  },
+
+  audit: {
+    endpoints: endpoint("audit"),
+    controller: controller("audit"),
+    middleware: ["auth", "permission"],
+    tenant: true,
+  },
+
   // For partners, with an API key instead of a session
   v1: {
     endpoints: endpoint("publicApi"),

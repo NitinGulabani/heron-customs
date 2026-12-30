@@ -1,5 +1,6 @@
 export {
   createSchema,
+  filtersSchema,
   listSchema,
   updateSchema,
   submitSchema,
@@ -20,6 +21,7 @@ export type {
   RejectDeclarationDto,
   ReassignDeclarationDto,
   ListDeclarationsDto,
+  DeclarationFiltersDto,
   LodgeDeclarationDto,
   HoldDeclarationDto,
   ClearDeclarationDto,

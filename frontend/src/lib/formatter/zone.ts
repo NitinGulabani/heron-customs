@@ -1,3 +1,5 @@
+import dayjs from "dayjs";
+
 /** Shows a moment in a chosen timezone, not the browser's. */
 const formatInZone = (value?: string | null, timeZone = "UTC"): string => {
   if (!value) return "-";
@@ -21,6 +23,15 @@ const formatDay = (value?: string | null): string => {
   }).format(new Date(value));
 };
 
+/** "2026-11" becomes "November 2026". */
+const formatMonth = (month: string): string =>
+  new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${month}-01T00:00:00Z`),
+  );
+
+/** The day that someone chose in a calendar, as the API expects it. */
+const toDay = (date: Date | null) => (date ? dayjs(date).format("YYYY-MM-DD") : null);
+
 /** "0901211000" becomes "0901.21.10.00". */
 const formatHsCode = (code?: string | null): string => {
   if (!code) return "-";
@@ -31,4 +42,4 @@ const formatHsCode = (code?: string | null): string => {
 /** For editing: empty stays empty. */
 const toHsCodeText = (code?: string | null): string => (code ? formatHsCode(code) : "");
 
-export { formatInZone, formatDay, formatHsCode, toHsCodeText };
+export { formatInZone, formatDay, formatMonth, formatHsCode, toDay, toHsCodeText };

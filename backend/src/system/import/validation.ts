@@ -11,6 +11,9 @@ const schemas = {
   approvalRule: () => import("@/schemas/approval-rule"),
   apiKey: () => import("@/schemas/api-key"),
   webhook: () => import("@/schemas/webhook"),
+  report: () => import("@/schemas/report"),
+  export: () => import("@/schemas/export"),
+  audit: () => import("@/schemas/audit"),
   publicApi: () => import("@/schemas/public-api"),
 } as const;
 

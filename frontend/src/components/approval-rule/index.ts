@@ -3,6 +3,7 @@ export {
   FIELD_LABELS,
   GROUP_LABELS,
   OPERATOR_LABELS,
+  describeChange,
   describeCondition,
   describeOutcome,
 } from "./describe";

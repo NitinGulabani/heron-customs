@@ -8,17 +8,19 @@ import { ColumnType, EntityAction } from "@/ui/type";
 import {
   DeadlineMarkBadge,
   DeclarationStatusBadge,
+  ExportList,
   ListFilters,
   NO_FILTERS,
   ReadingStatusBadge,
   refreshWhileReading,
+  toExportFilters,
   toListQuery,
 } from "@/components/declaration";
 import { DeclarationUploadModal } from "@/components/form";
 import { Button, PermissionActions } from "@/components/toolkit";
 import { Error } from "@/components/error";
 
-import { useApi, useModal, usePagination, useRedirect } from "@/hooks";
+import { useApi, useApiMutation, useModal, usePagination, useRedirect } from "@/hooks";
 import { formatDay, formatInZone } from "@/lib/formatter";
 import { useUser } from "@/stores/user";
 import { DeclarationFilters, DeclarationType } from "@/types/declaration";
@@ -43,6 +45,8 @@ const DeclarationsPage = () => {
     query: { ...query, ...toListQuery(filters) },
     refresh: refreshWhileReading,
   });
+
+  const { mutate: startExport, isPending: isStarting } = useApiMutation();
 
   const handleFilters = (next: DeclarationFilters) => {
     setFilters(next);
@@ -101,6 +105,14 @@ const DeclarationsPage = () => {
     <PageLayout>
       <PageLayout.Header title="Declarations" breadcrumb={breadCrumb}>
         <Button
+          icon="csv"
+          label="Export CSV"
+          variant="outline"
+          permission="export.create"
+          loading={isStarting}
+          onClick={() => startExport({ endpoint: "export.create", data: toExportFilters(filters) })}
+        />
+        <Button
           icon="upload"
           label="Upload invoice"
           permission="declaration.create"
@@ -110,6 +122,7 @@ const DeclarationsPage = () => {
 
       <PageLayout.Content className="flex-col gap-4">
         <ListFilters value={filters} onChange={handleFilters} />
+        <ExportList />
         <DataGrid
           loading={isLoading}
           error={isError}

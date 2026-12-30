@@ -170,8 +170,25 @@ Any 2xx answer within 10 seconds counts as received. Anything else is tried agai
   - The detail page shows who else has it open. If an API container crashes, its viewers disappear after about a minute and a half.
   - When the connection is lost, the page connects again and reads everything on the screen again.
   - Renaming an importer or a port does not update open pages.
+- Reports (Admins only):
+  - Days and months follow the time zone of the organisation. Both dates of the range are included.
+  - A lodgement is late when it was saved after the deadline. The month is the month of lodging.
+  - Value and weight count declarations that were lodged. If the base currency was changed, each currency has its own rows.
+  - Clearance time goes by the day of clearance. The total is the average over all declarations, not over the months.
+  - A held declaration counts once for each tariff chapter on its goods lines, so the chapters can add up to more than the total. The date is that of its last hold.
+- CSV export:
+  - The button on the declaration list exports the declarations of the chosen filters, newest first, whatever the sort order of the list is.
+  - The file has what the user may see at the moment it is made. If their role changes, their earlier files can no longer be downloaded.
+  - Each user sees their last 5 exports, and can have 3 unfinished ones at once. If the worker stops, the export starts again when it is back.
+  - Files have no tax numbers. A text that a spreadsheet would run as a formula gets a `'` in front.
+  - Files are kept in S3 and are not deleted after a time.
+- Audit history (Admins only):
+  - It shows changes to declarations, goods lines, approval rules, API keys and importers. For a tax number it says that it changed, never the number.
+  - Changes through the public API show the name of the key.
+  - Changes to users, ports, exchange rates, settings and webhooks are not in it. New deadlines that follow from a changed port or setting are.
 - Large data:
   - The 200,000 declarations share 189 invoice PDFs. The values always match the document, but about a thousand declarations have the same invoice.
   - Months without an exchange rate get the latest saved rate of that currency.
   - No emails are sent for them.
 - Speed with 200,000 declarations: the list, its filters and every sort order take less than 0.2 seconds for Admins and Declarants, also on the last pages. A Broker who has decided 130,000 of them waits about half a second.
+- With the same data, each report takes up to a second for all two years and less than 0.2 seconds for two months. A page of the audit history takes about 0.1 seconds. The export of all 200,000 declarations (75 MB) is ready in about 30 seconds.

@@ -12,9 +12,16 @@ const {
   approvalRules,
   apiKeys,
   webhooks,
+  reports,
+  audit,
+  exports: exportFiles, // "exports" is a reserved name in a module
 } = permissionConfig;
 
+// Everyone may export what they see in the list
+const exportPermissions = [exportFiles.view.key, exportFiles.create.key];
+
 const declarantPermissions = [
+  ...exportPermissions,
   importers.view.key,
   importers.create.key,
   importers.update.key,
@@ -27,7 +34,12 @@ const declarantPermissions = [
 
 const rolePermissions: Record<Role, string[]> = {
   DECLARANT: declarantPermissions,
-  BROKER: [sessions.view.key, declarations.view.key, declarations.decide.key],
+  BROKER: [
+    ...exportPermissions,
+    sessions.view.key,
+    declarations.view.key,
+    declarations.decide.key,
+  ],
   ADMIN: [
     ...declarantPermissions,
     declarations.decide.key, // only when a rule asks for them
@@ -44,6 +56,8 @@ const rolePermissions: Record<Role, string[]> = {
     webhooks.create.key,
     webhooks.update.key,
     webhooks.remove.key,
+    reports.view.key,
+    audit.view.key,
     ports.create.key,
     ports.update.key,
     exchangeRates.view.key,

@@ -90,6 +90,9 @@ const dispatch = async (req: Request, res: Response) => {
 
     const result = await handler(context);
 
+    // A large file, which the controller has already sent
+    if (res.headersSent) return;
+
     const responseData = result?.response ?? result;
 
     if (context.tokens) {
@@ -102,6 +105,9 @@ const dispatch = async (req: Request, res: Response) => {
       console.log("error", error);
     }
     const result = handleError(error);
+    // Too late for an error message. Cutting the connection shows the browser
+    // that the file is not complete.
+    if (res.headersSent) return res.destroy();
     return res.status(result.status).send(result);
   }
 };

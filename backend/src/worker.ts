@@ -3,8 +3,9 @@ import { Redis } from "ioredis";
 import { config } from "@/config";
 import logger from "@/config/log";
 import { prisma } from "@/db";
-import { closeQueue, EMAIL_QUEUE, INVOICE_READING_QUEUE, WEBHOOK_QUEUE } from "@/queue";
+import { closeQueue, EMAIL_QUEUE, EXPORT_QUEUE, INVOICE_READING_QUEUE, WEBHOOK_QUEUE } from "@/queue";
 import { EmailService } from "@/services/email";
+import { ExportService } from "@/services/export";
 import { InvoiceReadingService } from "@/services/invoice-reading";
 import { WebhookDeliveryService } from "@/services/webhook";
 
@@ -53,6 +54,23 @@ webhookWorker.on("failed", (job, error) => {
   logger.error(`Sending webhook delivery ${job?.data.deliveryId} failed`, error);
 });
 
+// One at a time: it reads many rows, and small jobs must not wait for memory
+const exportWorker = new Worker<{ exportId: number }>(
+  EXPORT_QUEUE,
+  async ({ data }) => ExportService.build(data.exportId),
+  { connection },
+);
+
+exportWorker.on("error", (error) => logger.error("Export worker failed", error));
+exportWorker.on("failed", (job, error) => {
+  logger.error(`Building export ${job?.data.exportId} failed`, error);
+  if (!job || job.attemptsMade < (job.opts.attempts ?? 1)) return;
+
+  ExportService.fail(job.data.exportId).catch((cause) =>
+    logger.error("Could not save the export failure", cause),
+  );
+});
+
 const sweep = () => {
   EmailService.queueUnsent()
     .then((count) => count && logger.info(`Queued ${count} unsent emails`))
@@ -61,6 +79,10 @@ const sweep = () => {
   WebhookDeliveryService.queueDue()
     .then((count) => count && logger.info(`Queued ${count} webhook events`))
     .catch((error) => logger.error("Could not queue webhook events", error));
+
+  ExportService.queueUnfinished()
+    .then((count) => count && logger.info(`Queued ${count} unfinished exports`))
+    .catch((error) => logger.error("Could not queue unfinished exports", error));
 
   InvoiceReadingService.queueUnread()
     .then((count) => count && logger.info(`Queued ${count} unread invoices`))
@@ -74,7 +96,13 @@ logger.info("Worker started");
 const stop = async () => {
   clearInterval(timer);
   // Waits for the invoices being read, and the emails and events being sent
-  await Promise.all([worker.close(), emailWorker.close(), webhookWorker.close()]);
+  await Promise.all([
+    worker.close(),
+    emailWorker.close(),
+    webhookWorker.close(),
+    // An export can take longer than Docker waits. It starts again later.
+    exportWorker.close(true),
+  ]);
   await closeQueue();
   connection.disconnect();
   await prisma.$disconnect();

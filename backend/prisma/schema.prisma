@@ -305,7 +305,9 @@ model Declaration {
   // Holds every filter of the list, so counting never reads the declarations
   @@index([organisationId, status, importerId, portId, arrivalDate], map: "declarations_filters_idx")
   @@index([organisationId, updatedAt])
-  @@index([organisationId, lodgedAt])
+  // Holds every column of the reports about lodgements, so they never read the declarations
+  @@index([organisationId, lodgedAt, portId, deadlineAt, originCountry, baseCurrency, baseValue, grossWeightKg], map: "declarations_lodgements_idx")
+  @@index([organisationId, clearedAt, createdAt]) // the report on hours to clearance
   @@index([organisationId, heldAt])
   @@index([readingStatus]) // the worker looks for unread invoices
   @@map("declarations")
@@ -325,7 +327,7 @@ model GoodsLine {
 
   declaration Declaration @relation(fields: [organisationId, declarationId], references: [organisationId, id], onDelete: Cascade)
 
-  @@index([organisationId, declarationId])
+  @@index([organisationId, declarationId, hsCode]) // the code is for the report on holds
   @@map("goods_lines")
 }
 
@@ -424,12 +426,15 @@ model Email {
   @@map("emails")
 }
 
+// A CSV of a filtered declaration list, built by the worker for one person
 model Export {
   id             Int       @id @default(autoincrement()) @db.UnsignedInt
   organisationId Int       @map("organisation_id") @db.UnsignedInt
   userId         Int       @map("user_id") @db.UnsignedInt
+  role           Role // of the user when they asked: another role may see less
   filters        Json
   status         JobStatus @default(PENDING)
+  rowCount       Int       @default(0) @map("row_count") @db.UnsignedInt // grows while it is built
   fileKey        String?   @map("file_key") @db.VarChar(512)
   createdAt      DateTime  @default(now()) @map("created_at")
   completedAt    DateTime? @map("completed_at")
@@ -438,6 +443,7 @@ model Export {
   user         User         @relation(fields: [userId], references: [id])
 
   @@index([organisationId, userId])
+  @@index([status]) // the worker looks for unfinished exports
   @@map("exports")
 }
 
@@ -459,5 +465,10 @@ model AuditLog {
 
   @@index([organisationId, entityType, entityId, createdAt])
   @@index([organisationId, declarationId, createdAt])
+  // The audit history shows the newest first, for everything or with one filter
+  @@index([organisationId, createdAt])
+  @@index([organisationId, entityType, createdAt])
+  @@index([userId, createdAt])
+  @@index([apiKeyId, createdAt])
   @@map("audit_logs")
 }

@@ -11,6 +11,9 @@ const endpoints = {
   approvalRule: () => import("@/system/api/endpoints/approval/approval-rule"),
   apiKey: () => import("@/system/api/endpoints/master/api-key"),
   webhook: () => import("@/system/api/endpoints/master/webhook"),
+  report: () => import("@/system/api/endpoints/insight/report"),
+  export: () => import("@/system/api/endpoints/declaration/export"),
+  audit: () => import("@/system/api/endpoints/insight/audit"),
 } as const;
 
 export type EndpointModule = keyof typeof endpoints;

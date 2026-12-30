@@ -11,6 +11,9 @@ const endpoints = {
   approvalRule: () => import("@/config/api/endpoints/approval-rule"),
   apiKey: () => import("@/config/api/endpoints/api-key"),
   webhook: () => import("@/config/api/endpoints/webhook"),
+  report: () => import("@/config/api/endpoints/report"),
+  export: () => import("@/config/api/endpoints/export"),
+  audit: () => import("@/config/api/endpoints/audit"),
   publicApi: () => import("@/config/api/public/endpoints"),
   openApiDocument: () => import("@/config/api/public/openapi-endpoints"),
 } as const;

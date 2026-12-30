@@ -11,6 +11,9 @@ const controllers = {
   approvalRule: () => import("@/controllers/approval-rule"),
   apiKey: () => import("@/controllers/api-key"),
   webhook: () => import("@/controllers/webhook"),
+  report: () => import("@/controllers/report"),
+  export: () => import("@/controllers/export"),
+  audit: () => import("@/controllers/audit"),
   publicApi: () => import("@/controllers/public-api"),
 } as const;
 

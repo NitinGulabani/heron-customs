@@ -30,6 +30,7 @@ type PublicDeclarationDetail = Prisma.DeclarationGetPayload<{ select: typeof pub
 
 type DeadlineGroupParams = {
   organisationId: number;
+  userId?: number; // who changed the setting or the port
   portId: number;
   arrivalDate: Date;
   deadlineAt: Date;

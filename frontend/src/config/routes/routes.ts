@@ -65,6 +65,8 @@ export const route = (role = "" as UserRole) => {
     approvalRules: userRoute("approval-rules"),
     apiKeys: userRoute("api-keys"),
     webhooks: userRoute("webhooks"),
+    reports: userRoute("reports"),
+    audit: userRoute("audit"),
     staff: userRoute("staff"),
     modules: userRoute("modules"),
     permissions: userRoute("permissions"),

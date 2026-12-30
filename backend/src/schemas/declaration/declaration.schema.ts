@@ -21,21 +21,29 @@ const SORT_KEYS = ["createdAt", "arrivalDate", "deadlineAt", "status", "importer
 
 const filterId = z.coerce.number().int().min(1).optional();
 
+const filterFields = {
+  status: z.enum(DeclarationStatus).optional(),
+  brokerId: filterId,
+  importerId: filterId,
+  portId: filterId,
+  arrivalFrom: daySchema.optional(),
+  arrivalTo: daySchema.optional(), // this day is included
+};
+
+type ArrivalDates = { arrivalFrom?: Date; arrivalTo?: Date };
+const isInOrder = ({ arrivalFrom, arrivalTo }: ArrivalDates) =>
+  !arrivalFrom || !arrivalTo || arrivalFrom <= arrivalTo;
+const orderError = { path: ["arrivalTo"], error: declarationMessages.filters.dates };
+
+const filtersSchema = z.object(filterFields).strict().refine(isInOrder, orderError);
+
 const listSchema = paginationSchema
   .extend({
-    status: z.enum(DeclarationStatus).optional(),
-    brokerId: filterId,
-    importerId: filterId,
-    portId: filterId,
-    arrivalFrom: daySchema.optional(),
-    arrivalTo: daySchema.optional(), // this day is included
+    ...filterFields,
     sortKey: z.enum(SORT_KEYS).default("createdAt"),
     sortOrder: z.enum(["asc", "desc"]).default("desc"),
   })
-  .refine(({ arrivalFrom, arrivalTo }) => !arrivalFrom || !arrivalTo || arrivalFrom <= arrivalTo, {
-    path: ["arrivalTo"],
-    error: declarationMessages.filters.dates,
-  });
+  .refine(isInOrder, orderError);
 
 // An empty box means that the value is missing
 const optional = <T extends z.ZodType>(schema: T) => {
@@ -157,6 +165,7 @@ const clearSchema = z
 
 export {
   createSchema,
+  filtersSchema,
   listSchema,
   updateSchema,
   submitSchema,

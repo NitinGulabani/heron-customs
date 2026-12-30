@@ -34,5 +34,7 @@ export {
 } from "./duration";
 
 export { calculateDeadline } from "./deadline";
+export { toDayRange } from "./day-range";
+export type { DayRange } from "./day-range";
 export { getDeadlineMark } from "./deadline-mark";
 export type { DeadlineMark } from "./deadline-mark";

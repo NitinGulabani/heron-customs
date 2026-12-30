@@ -21,7 +21,7 @@ import {
   DeclarationReviewForm,
   ReassignModal,
 } from "@/components/form";
-import { useAccess } from "@/components/toolkit";
+import { Button, useAccess } from "@/components/toolkit";
 
 import { useApi, useViewers } from "@/hooks";
 import { DeclarationStatus, Decision } from "@/enums/declaration";
@@ -82,7 +82,16 @@ const DeclarationViewPage = () => {
           { label: "Declarations", href: "declaration" },
           { label: String(declaration.id) },
         ]}
-      />
+      >
+        <Button
+          label="Audit history"
+          icon="clipboard"
+          variant="outline"
+          permission="audit.view"
+          href="audit"
+          linkProps={{ searchParams: { declaration: declaration.id } }}
+        />
+      </PageLayout.Header>
 
       <PageLayout.Content className="flex-col gap-4">
         <Viewers viewers={viewers} />
