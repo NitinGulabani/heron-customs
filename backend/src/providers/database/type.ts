@@ -25,16 +25,21 @@ type PreventOptions = {
 
 type ModelDelegate = {
   name: string;
-  create: (args: { data: unknown }) => Promise<unknown>;
+  create: (args: { data: unknown; select?: unknown }) => Promise<unknown>;
   createMany: (args: { data: unknown }) => Promise<unknown>;
   findFirst: (args: Record<string, unknown>) => Promise<unknown>;
   findMany: (args: Record<string, unknown>) => Promise<unknown[]>;
-  update: (args: { where: unknown; data: unknown }) => Promise<unknown>;
+  update: (args: {
+    where: unknown;
+    data: unknown;
+    select?: unknown;
+  }) => Promise<unknown>;
   updateMany: (args: { where: unknown; data: unknown }) => Promise<unknown>;
   upsert: (args: {
     where: unknown;
     update: unknown;
     create: unknown;
+    select?: unknown;
   }) => Promise<unknown>;
   delete: (args: { where: unknown }) => Promise<unknown>;
   deleteMany: (args: { where: unknown }) => Promise<unknown>;
@@ -44,6 +49,7 @@ type ModelDelegate = {
 type CreateParams = DatabaseOptions & {
   model: { name: string };
   data: object | object[];
+  select?: Record<string, unknown>;
   type?: string;
 };
 
@@ -64,6 +70,7 @@ type UpdateParams = DatabaseOptions & {
   model: { name: string };
   condition: object;
   data: object;
+  select?: Record<string, unknown>;
   type?: string;
   upsert?: boolean;
   prevent?: boolean | PreventOptions;
@@ -92,6 +99,7 @@ type CountParams = DatabaseOptions & {
 type FindByIdParams = DatabaseOptions & {
   model: { name: string };
   id: string | number;
+  condition?: object;
   select?: Record<string, unknown>;
   exclude?: Record<string, boolean>;
   include?: Record<string, unknown>;

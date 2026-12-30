@@ -5,6 +5,10 @@ const idSchema = z.object({
   id: z.coerce.number().int().min(1, "Id is required"),
 });
 
+const tokenHashSchema = z.object({
+  tokenHash: z.string().regex(/^[a-f0-9]{64}$/, "Invalid session"),
+});
+
 const idField = z.number().min(1, "Id is required");
 
 const passwordSchema = z
@@ -43,6 +47,7 @@ const querySchema = z
 
 export {
   idSchema,
+  tokenHashSchema,
   idField,
   passwordSchema,
   emailSchema,

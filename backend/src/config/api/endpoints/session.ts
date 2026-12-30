@@ -1,3 +1,4 @@
+import { schema } from "@/system/import";
 import { permissionConfig } from "@/config/permission";
 
 const { sessions } = permissionConfig;
@@ -12,6 +13,9 @@ const session = {
   remove: {
     method: "delete",
     path: "remove/:tokenHash",
+    validator: {
+      params: schema("shared.tokenHashSchema"),
+    },
     permission: sessions.remove.key,
   },
 };

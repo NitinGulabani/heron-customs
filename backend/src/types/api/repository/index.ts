@@ -10,6 +10,7 @@ type RepositoryOptions = {
 
 type CreateParams = RepositoryOptions & {
   data: object;
+  select?: Record<string, unknown>;
 };
 
 type CreateManyParams = RepositoryOptions & {
@@ -40,6 +41,7 @@ type FindByIdParams = RepositoryOptions & {
 type UpdateParams = RepositoryOptions & {
   id?: number;
   data: object;
+  select?: Record<string, unknown>;
   condition?: object;
   upsert?: boolean;
   prevent?: boolean;

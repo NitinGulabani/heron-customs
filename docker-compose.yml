@@ -12,7 +12,7 @@ x-backend: &backend
       condition: service_healthy
     redis:
       condition: service_healthy
-    localstack:
+    minio:
       condition: service_healthy
 
 x-api: &api
@@ -55,14 +55,19 @@ services:
       interval: 5s
       retries: 20
 
-  localstack:
-    # Keep this version: newer LocalStack images need an auth token
-    image: localstack/localstack:4.14.0
+  minio:
+    # MinIO no longer publishes its own images; Chainguard's free tier only has "latest"
+    image: cgr.dev/chainguard/minio:latest
+    command: ["server", "/data"]
     environment:
-      SERVICES: s3
+      MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID}
+      MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY}
+    volumes:
+      - minio-data:/data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      test: ["CMD", "mc", "ready", "local"]
       interval: 5s
+      timeout: 5s
       retries: 30
 
   mailpit:
@@ -79,7 +84,7 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
-      localstack:
+      minio:
         condition: service_healthy
 
   api1: *api
@@ -88,6 +93,16 @@ services:
   worker:
     <<: *backend
     command: ["node", "dist/worker.js"]
+
+  # Only runs with: docker compose run --rm test
+  # Uses its own database, so it never touches the app's data
+  test:
+    <<: *backend
+    profiles: ["test"]
+    restart: "no"
+    environment:
+      DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD}@mysql:3306/heron_test
+    command: ["sh", "-c", "npx prisma migrate deploy && npm test"]
 
   # nginx: serves the Vite app and balances /api across api1 and api2
   web:
@@ -107,3 +122,4 @@ services:
 
 volumes:
   mysql-data:
+  minio-data:

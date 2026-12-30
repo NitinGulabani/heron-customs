@@ -15,6 +15,7 @@ import {
 
 import { User } from "@/models";
 import { PageResult, UserType } from "@/types/user";
+import { userSelectQuery } from "./query";
 
 import {
   FindUserByEmailParams,
@@ -22,10 +23,17 @@ import {
   UpdateUsersStatusParams,
 } from "./type";
 
-const createUser = async ({ data, ...options }: CreateParams) => {
+// Every method leaves out passwordHash unless the caller selects it
+
+const createUser = async ({
+  data,
+  select = userSelectQuery,
+  ...options
+}: CreateParams) => {
   return create({
     model: User,
     data,
+    select,
     ...options,
   }) as Promise<UserType>;
 };
@@ -39,26 +47,41 @@ const createUsers = async ({ data, ...options }: CreateManyParams) => {
   });
 };
 
-const findUserById = async ({ id, ...options }: FindByIdParams) => {
+const findUserById = async ({
+  id,
+  select = userSelectQuery,
+  ...options
+}: FindByIdParams) => {
   return findById({
     model: User,
     id,
+    select,
     ...options,
   }) as Promise<UserType | null>;
 };
 
-const findUser = async ({ condition = {}, ...options }: FindParams) => {
+const findUser = async ({
+  condition = {},
+  select = userSelectQuery,
+  ...options
+}: FindParams) => {
   return find({
     model: User,
     condition,
+    select,
     ...options,
   }) as Promise<UserType | PageResult<UserType> | null>;
 };
 
-const findUsers = async ({ condition = {}, ...options }: FindParams) => {
+const findUsers = async ({
+  condition = {},
+  select = userSelectQuery,
+  ...options
+}: FindParams) => {
   return find({
     model: User,
     condition,
+    select,
     ...options,
     type: QueryType.MULTIPLE,
   }) as Promise<PageResult<UserType>>;
@@ -67,10 +90,12 @@ const findUsers = async ({ condition = {}, ...options }: FindParams) => {
 const findUserByEmail = async ({
   email,
   condition = {},
+  select = userSelectQuery,
   ...options
 }: FindUserByEmailParams) => {
   return find({
     model: User,
+    select,
     condition: {
       email,
       ...condition,
@@ -83,10 +108,12 @@ const updateUser = async ({
   id,
   data,
   condition = {},
+  select = userSelectQuery,
   ...options
 }: UpdateParams) => {
   return update({
     model: User,
+    select,
     condition: {
       id,
       ...condition,
@@ -118,6 +145,7 @@ const updateUserStatus = async ({
 }: UpdateUserStatusParams) => {
   return update({
     model: User,
+    select: userSelectQuery,
     condition: {
       id,
       ...condition,

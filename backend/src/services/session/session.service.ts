@@ -12,12 +12,15 @@ const list = async ({ query = {}, user }: ListType) => {
     throw new Unauthorized("Unauthorized user access");
   }
 
+  // The dispatcher adds organisationId, which sessions do not have
+  const { organisationId: _, ...filters } = query;
+
   return sessionRepo.find({
     condition: {
       userId: user.id,
     },
     query: {
-      ...query,
+      ...filters,
       sortKey: "createdAt",
     },
     type: QueryType.MULTIPLE,
@@ -52,11 +55,9 @@ const remove = async ({
     throw new NotFound(sessionMessages.remove.notFound);
   }
 
-  await sessionRepo.remove({
-    condition: {
-      tokenHash,
-      userId: user.id,
-    },
+  await sessionRepo.removeByLogin({
+    loginId: session.loginId,
+    userId: user.id,
   });
 
   return { tokenHash };

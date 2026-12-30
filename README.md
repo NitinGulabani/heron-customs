@@ -27,14 +27,24 @@ docker compose exec api1 node dist/seed.js
 ## Stop
 
 ```bash
-docker compose down       # keeps the database
-docker compose down -v    # deletes the database
+docker compose down       # keeps the database and uploaded files
+docker compose down -v    # deletes both
 ```
 
-## Large data, API keys, OpenAPI, tests
+## Tests
+
+With the app running:
+
+```bash
+docker compose run --rm test
+```
+
+They use a separate `heron_test` database.
+
+## Large data, API keys, OpenAPI
 
 TODO
 
 ## Notes
 
-- S3 storage is LocalStack. Uploaded files are lost when its container is removed.
+- S3 storage is MinIO, with files kept in a Docker volume.

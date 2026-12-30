@@ -1,5 +1,6 @@
 export {
   idSchema,
+  tokenHashSchema,
   passwordSchema,
   emailSchema,
   statusSchema,

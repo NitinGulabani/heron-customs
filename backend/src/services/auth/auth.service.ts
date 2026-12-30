@@ -14,7 +14,10 @@ import { LoginAuthType, LogoutType, MeType, RefreshAuthType } from "./type";
 const userRepo = UserRepository;
 const sessionRepo = SessionRepository;
 
-const issueTokens = async (user: ReturnType<typeof toAuthUser>) => {
+const issueTokens = async (
+  user: ReturnType<typeof toAuthUser>,
+  loginId = hashToken(generateToken()),
+) => {
   const today = new Date();
   const accessTokenCode = generateToken();
   const refreshTokenCode = generateToken();
@@ -24,6 +27,7 @@ const issueTokens = async (user: ReturnType<typeof toAuthUser>) => {
   await sessionRepo.create({
     data: {
       tokenHash: hashToken(accessTokenCode),
+      loginId,
       userId: user.id,
       expiresAt: accessExpiresAt,
     },
@@ -32,6 +36,7 @@ const issueTokens = async (user: ReturnType<typeof toAuthUser>) => {
   await sessionRepo.create({
     data: {
       tokenHash: hashToken(refreshTokenCode),
+      loginId,
       userId: user.id,
       expiresAt: refreshExpiresAt,
     },
@@ -120,11 +125,16 @@ const logout = async ({ auth }: LogoutType) => {
     throw new Unauthorized(authMessages.logout.unauthorized);
   }
 
-  await sessionRepo.remove({
-    condition: {
-      tokenHash: hashToken(auth.tokenCode),
-    },
+  const session = await sessionRepo.findByTokenHash({
+    tokenHash: hashToken(auth.tokenCode),
   });
+
+  if (session) {
+    await sessionRepo.removeByLogin({
+      loginId: session.loginId,
+      userId: session.userId,
+    });
+  }
 };
 
 const refreshToken = async ({ data }: RefreshAuthType) => {
@@ -174,7 +184,7 @@ const refreshToken = async ({ data }: RefreshAuthType) => {
     },
   });
 
-  return issueTokens(toAuthUser(user));
+  return issueTokens(toAuthUser(user), session.loginId);
 };
 
 const AuthService = {

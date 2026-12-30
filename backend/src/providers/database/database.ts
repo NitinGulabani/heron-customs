@@ -70,8 +70,9 @@ const normalizeValue = (value: unknown): unknown => {
     return Number(value);
   }
 
+  // Keep money and weights exact: JSON numbers would lose precision
   if (isDecimal(value)) {
-    return value.toNumber();
+    return value.toFixed();
   }
 
   if (value instanceof Date) {
@@ -121,7 +122,12 @@ const buildCondition = ({ condition = {} }: BuildConditionParams) => {
   };
 };
 
-const create = async ({ model, data, type = SINGLE }: CreateParams) => {
+const create = async ({
+  model,
+  data,
+  select,
+  type = SINGLE,
+}: CreateParams) => {
   const delegate = asDelegate(model);
 
   if (type === MULTIPLE) {
@@ -132,6 +138,7 @@ const create = async ({ model, data, type = SINGLE }: CreateParams) => {
 
   const result = await delegate.create({
     data: normalizeNestedData(data as Record<string, unknown>),
+    ...(select ? { select } : {}),
   });
 
   return normalizeValue(result);
@@ -295,10 +302,9 @@ const find = async ({
     ...filters
   } = queryRecord;
 
-  const where = {
-    ...buildCondition({
-      condition: asCondition(condition),
-    }),
+  // Combined with AND so that request filters can only narrow the condition
+  // (such as the organisation), never replace it
+  const filterWhere = {
     ...(filters as Record<string, unknown>),
     ...(typeof searchText === "string" && search.length > 0
       ? {
@@ -309,6 +315,10 @@ const find = async ({
           })),
         }
       : {}),
+  };
+
+  const where = {
+    AND: [buildCondition({ condition: asCondition(condition) }), filterWhere],
   };
 
   const nestedArgs = applyNestedSoftDelete(model.name, {
@@ -371,6 +381,7 @@ const update = async ({
   model,
   condition,
   data,
+  select,
   type = SINGLE,
   upsert = false,
   prevent = true,
@@ -389,6 +400,7 @@ const update = async ({
   }
 
   const normalizedData = normalizeNestedData(data as Record<string, unknown>);
+  const selectArgs = select ? { select } : {};
 
   if (upsert) {
     const result = await delegate.upsert({
@@ -398,6 +410,7 @@ const update = async ({
         ...condition,
         ...(data as Record<string, unknown>),
       }),
+      ...selectArgs,
     });
 
     return normalizeValue(result);
@@ -446,6 +459,7 @@ const update = async ({
   const result = await delegate.update({
     where: recordWhere(record, where as Record<string, unknown>),
     data: normalizedData,
+    ...selectArgs,
   });
 
   return normalizeValue(result);
@@ -554,6 +568,7 @@ const count = async ({ model, condition = {} }: CountParams) => {
 const findById = async <T = Record<string, unknown> | null>({
   model,
   id,
+  condition = {},
   select,
   include,
 }: FindByIdParams): Promise<T> => {
@@ -566,6 +581,7 @@ const findById = async <T = Record<string, unknown> | null>({
   const result = await delegate.findFirst({
     where: buildCondition({
       condition: {
+        ...asCondition(condition),
         id,
       },
     }),

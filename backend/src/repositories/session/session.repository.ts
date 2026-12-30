@@ -14,6 +14,7 @@ import { FindSessionByTokenHashParams } from "./type";
 
 type SessionRecord = {
   tokenHash: string;
+  loginId: string;
   userId: number;
   expiresAt: Date | string;
   createdAt: Date | string;
@@ -75,12 +76,29 @@ const removeSession = async ({ condition = {}, ...options }: RemoveParams) => {
   });
 };
 
+// Ends a sign-in: removes its access and refresh tokens together
+const removeSessionsByLogin = async ({
+  loginId,
+  userId,
+}: {
+  loginId: string;
+  userId: number;
+}) => {
+  return remove({
+    model: Session,
+    condition: { loginId, userId },
+    type: QueryType.MULTIPLE,
+    prevent: false,
+  });
+};
+
 const SessionRepository = {
   create: createSession,
   find: findSessions,
   findByTokenHash: findSessionByTokenHash,
   update: updateSession,
   remove: removeSession,
+  removeByLogin: removeSessionsByLogin,
 };
 
 export default SessionRepository;
