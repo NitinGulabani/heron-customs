@@ -12,6 +12,9 @@ Customs brokers upload commercial invoices, correct what was read, get approvals
     `customs.service.ts` takes an `actor` (a user or an API key) instead of a session, so the public API can use it.
   - `lib/datetime/deadline-mark.ts` decides Due soon and Late.
   - `seed.ts` is the seed command, and `seeds/` makes its declarations and PDFs.
+  - `load.ts` is the large load, and `seeds/load.ts` plans its rows. `seeds/bulk-insert.ts` sends a batch as one JSON parameter, because `createMany` is about four times slower.
+  - Public API: `config/api/public/` has its endpoints and the OpenAPI description, `middlewares/api-key/` checks the key, rate and access, and `services/public-api/` calls the same services as the app.
+  - `redis.ts` is the one connection for the queues and the rate limit.
   - `lib/approval/` matches rules. `services/approval-rule/` manages them.
   - `services/email/` saves emails in the `emails` table, and `mail.ts` sends them from the worker.
   - `prisma/migrations/`, `tests/` (`tests/fixtures/` holds the sample PDFs, `lib/file/text-pdf.ts` builds more).
@@ -23,6 +26,7 @@ Customs brokers upload commercial invoices, correct what was read, get approvals
 ```bash
 docker compose up -d --build                # build and start everything
 docker compose exec api1 node dist/seed.js  # demo data, safe to repeat
+docker compose exec api1 node dist/load.js  # 200,000 declarations, continues if it was stopped
 docker compose run --rm test                # type check and tests; rebuild first
 docker compose logs -f worker
 
@@ -46,6 +50,8 @@ After changing `schema.prisma`, add a migration folder and run `npx prisma gener
 - Create emails in the same transaction as the change, and queue them after it.
 - Seeded declarations are found by `externalReference` (`DEMO-01`), which is their place in the list. Add new ones at the end.
 - Docker has little memory. Never run a second copy of the stack, and keep tests at one file at a time: three at once made MySQL run out of memory.
+- An endpoint under `/api/v1` needs a read-write key unless its permission is `api.read`. Change `openapi.ts` together with the endpoint or the serializer: a test compares them.
+- The list finds the ids of a page first, then reads the rows. Keep it that way, and check a new filter or sort with 200,000 declarations. `declarations_filters_idx` holds every filter column.
 - Fields in `editedFields` were corrected by a user. The reader must not touch them.
 - Never delete files or database data without asking.
 
@@ -65,13 +71,14 @@ After changing `schema.prisma`, add a migration folder and run `npx prisma gener
 - List filters, sorting and pages (10)
 - Emails for approvals, returns, rejections and holds (14)
 - Seeded declarations in every state, with PDFs
+- The command that loads 200,000 declarations, and a list that stays fast with them
+- Public API with keys, rate limit and OpenAPI (12)
 
 ## Left
 
 - Live updates, who is viewing (11)
-- Public API, OpenAPI, webhooks (12, 13)
+- Webhooks (13)
 - Reports, CSV export, audit history screen (15, 16)
-- The command that loads 200,000 declarations into the first organisation, in under 10 minutes. Then check the speed of the list: sorting by deadline, importer or port has no index of its own.
 
 ## Invoice reader limits
 

@@ -10,6 +10,7 @@ const {
   settings,
   declarations,
   approvalRules,
+  apiKeys,
 } = permissionConfig;
 
 const declarantPermissions = [
@@ -35,6 +36,9 @@ const rolePermissions: Record<Role, string[]> = {
     approvalRules.create.key,
     approvalRules.update.key,
     approvalRules.remove.key,
+    apiKeys.view.key,
+    apiKeys.create.key,
+    apiKeys.revoke.key,
     ports.create.key,
     ports.update.key,
     exchangeRates.view.key,

@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { AuthToken, AuthUser } from "@/types/auth";
+import { AuthToken, AuthUser, PartnerKey } from "@/types/auth";
 
 type RequestContext = {
   moduleKey?: string;
@@ -12,6 +12,7 @@ type RequestContext = {
   platform: "web" | "app";
   user: AuthUser | null;
   auth?: AuthToken | null;
+  apiKey?: PartnerKey; // only under /api/v1
   token?: string;
   permission?: string;
   tokens?: { accessToken: string; refreshToken: string };

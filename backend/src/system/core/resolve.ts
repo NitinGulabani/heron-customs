@@ -134,6 +134,21 @@ const matchRoute = (pattern: string, path: string) => {
   return params;
 };
 
+type ModuleNode = {
+  endpoints?: Loader;
+  controller?: Loader;
+  middleware?: string | string[];
+  tenant?: boolean;
+  ignorePermission?: boolean;
+  root?: ModuleNode;
+};
+
+// Without this, /api/declarations/middleware would find the setting with that name
+const findModule = (parent: object, segment: string): ModuleNode | null => {
+  const found: unknown = Object.entries(parent).find(([name]) => name === segment)?.[1];
+  return found && typeof found === "object" && !Array.isArray(found) ? found : null;
+};
+
 const resolve = async (req: Request, modules: Record<string, any>) => {
   const method = req.method.toLowerCase();
 
@@ -145,7 +160,7 @@ const resolve = async (req: Request, modules: Record<string, any>) => {
 
   const moduleName: string = segments[0];
 
-  let currentModule = modules[moduleName];
+  let currentModule = findModule(modules, moduleName);
 
   if (!currentModule) {
     throw new NotFound(`Module '${moduleName}' not found`);
@@ -153,13 +168,19 @@ const resolve = async (req: Request, modules: Record<string, any>) => {
 
   let index = 1;
 
-  while (index < segments.length && currentModule?.[segments[index]]) {
-    currentModule = currentModule[segments[index]];
+  while (index < segments.length) {
+    const nested = findModule(currentModule, segments[index]);
+    if (!nested) break;
+    currentModule = nested;
     index++;
   }
 
   if (currentModule.root && !currentModule.endpoints) {
     currentModule = currentModule.root;
+  }
+
+  if (!currentModule.endpoints) {
+    throw new NotFound(`Module '${segments.join("/")}' not found`);
   }
 
   const modulePath = segments.slice(0, index).join(".");

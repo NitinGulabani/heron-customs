@@ -1,11 +1,14 @@
-import type { Prisma } from "@/generated/prisma/client";
-import { QueryType } from "@/enums/database";
-import { find, findById } from "@/providers/database";
-import { AuditLog, Declaration } from "@/models";
+import type { DeclarationStatus, Prisma } from "@/generated/prisma/client";
+import { findById } from "@/providers/database";
+import { AuditLog, Declaration, Importer, Port } from "@/models";
 import type { ListDeclarationsDto } from "@/schemas/declaration";
-import { PageResult } from "@/types/user";
-import { declarationDetailQuery, declarationListQuery } from "./query";
-import { DeadlineGroupParams, DeclarationDetail, DeclarationListItem } from "./type";
+import {
+  declarationDetailQuery,
+  declarationListQuery,
+  publicDeclarationQuery,
+  publicDetailQuery,
+} from "./query";
+import { DeadlineGroupParams, DeclarationDetail } from "./type";
 
 // `condition` must come from visibleDeclarations(user)
 type VisibleCondition = { condition: Prisma.DeclarationWhereInput };
@@ -16,27 +19,93 @@ const createDeclaration = async (data: Prisma.DeclarationUncheckedCreateInput) =
   return Declaration.create({ data, select: { id: true } });
 };
 
-const findDeclarations = async ({
-  condition,
-  page,
-  limit,
-  sortKey,
-  sortOrder,
-}: VisibleCondition & ListParams) => {
-  return find({
-    model: Declaration,
-    condition,
-    query: { page, limit },
-    select: declarationListQuery,
-    // The id keeps the order, and so the pages, the same when values are equal
-    sort: [
-      sortKey === "importer" || sortKey === "port"
-        ? { [sortKey]: { name: sortOrder } }
-        : { [sortKey]: sortOrder },
+type PageOfIds = { ids: number[]; total: number; page: number };
+
+// A page after the last one gives the last one
+const limitPage = (page: number, limit: number, total: number) => {
+  return Math.min(page, Math.max(Math.ceil(total / limit), 1));
+};
+
+const findPageByColumn = async (
+  { condition, page: wanted, limit, sortKey, sortOrder }: VisibleCondition & ListParams,
+): Promise<PageOfIds> => {
+  const total = await Declaration.count({ where: condition });
+  const page = limitPage(wanted, limit, total);
+
+  const rows = await Declaration.findMany({
+    where: condition,
+    select: { id: true },
+    // The date and id keep the order, and so the pages, the same when states are equal
+    orderBy: [
+      { [sortKey]: sortOrder },
+      ...(sortKey === "status" ? [{ createdAt: sortOrder }] : []),
       { id: sortOrder },
     ],
-    type: QueryType.MULTIPLE,
-  }) as Promise<PageResult<DeclarationListItem>>;
+    skip: (page - 1) * limit,
+    take: limit,
+  });
+  return { ids: rows.map(({ id }) => id), total, page };
+};
+
+// Sorting by the name of another table would sort every declaration for each
+// page. Instead, this counts the declarations of each importer or port, and
+// reads only from the ones that are on the page.
+const findPageByName = async (
+  { condition, page: wanted, limit, sortOrder }: VisibleCondition & ListParams,
+  field: "importerId" | "portId",
+): Promise<PageOfIds> => {
+  const groups = await Declaration.groupBy({ by: [field], where: condition, _count: true });
+  const counts = new Map(groups.map((group) => [group[field], group._count]));
+  const total = groups.reduce((sum, { _count }) => sum + _count, 0);
+  const page = limitPage(wanted, limit, total);
+
+  // The database sorts the names, so that they follow its language rules
+  const options = {
+    where: { id: { in: [...counts.keys()] } },
+    select: { id: true },
+    orderBy: [{ name: sortOrder }, { id: sortOrder }],
+  };
+  const owners = await (field === "importerId" ? Importer.findMany(options) : Port.findMany(options));
+
+  const ids: number[] = [];
+  let skip = (page - 1) * limit;
+  for (const { id: ownerId } of owners) {
+    const count = counts.get(ownerId) ?? 0;
+    if (skip >= count) {
+      skip -= count;
+      continue;
+    }
+
+    const rows = await Declaration.findMany({
+      where: { AND: [condition, { [field]: ownerId }] },
+      select: { id: true },
+      orderBy: [{ createdAt: sortOrder }, { id: sortOrder }],
+      skip,
+      take: limit - ids.length,
+    });
+    ids.push(...rows.map(({ id }) => id));
+    skip = 0;
+    if (ids.length >= limit) break;
+  }
+  return { ids, total, page };
+};
+
+// Finds the ids first, because an index can often answer that alone. Reading
+// whole rows only to skip them would make the last pages slow.
+const findDeclarations = async (params: VisibleCondition & ListParams) => {
+  const { condition, limit, sortKey } = params;
+  const { ids, total, page } =
+    sortKey === "importer" || sortKey === "port"
+      ? await findPageByName(params, sortKey === "importer" ? "importerId" : "portId")
+      : await findPageByColumn(params);
+
+  const rows = await Declaration.findMany({
+    where: { AND: [condition, { id: { in: ids } }] },
+    select: declarationListQuery,
+  });
+  const byId = new Map(rows.map((row) => [row.id, row]));
+
+  return { data: ids.flatMap((id) => byId.get(id) ?? []), total, page, limit };
 };
 
 const findDeclarationById = async ({ id, condition }: VisibleCondition & { id: number }) => {
@@ -52,6 +121,38 @@ const findDeclarationFile = async ({ id, condition }: VisibleCondition & { id: n
   return Declaration.findFirst({
     where: { AND: [condition, { id }] },
     select: { fileKey: true, fileName: true },
+  });
+};
+
+type PublicPageParams = VisibleCondition & {
+  status?: DeclarationStatus;
+  changedSince?: Date;
+  afterId?: number;
+  take: number;
+};
+
+// The ids come first, because an index alone can answer that. Reading whole
+// rows to find the page would be slow in an organisation with many.
+const findPublicPage = async (params: PublicPageParams) => {
+  const { condition, status, changedSince, afterId, take } = params;
+  const page = await Declaration.findMany({
+    where: { AND: [condition, { status, updatedAt: { gte: changedSince }, id: { gt: afterId } }] },
+    select: { id: true },
+    orderBy: { id: "asc" },
+    take,
+  });
+
+  return Declaration.findMany({
+    where: { AND: [condition, { id: { in: page.map(({ id }) => id) } }] },
+    select: publicDeclarationQuery,
+    orderBy: { id: "asc" },
+  });
+};
+
+const findPublicById = async ({ id, condition }: VisibleCondition & { id: number }) => {
+  return Declaration.findFirst({
+    where: { AND: [condition, { id }] },
+    select: publicDetailQuery,
   });
 };
 
@@ -83,6 +184,7 @@ const findStatusHistory = async (organisationId: number, declarationId: number) 
       changes: true,
       createdAt: true,
       user: { select: { name: true } },
+      apiKey: { select: { name: true } },
     },
     orderBy: { id: "asc" },
   });
@@ -119,6 +221,8 @@ const DeclarationRepository = {
   find: findDeclarations,
   findById: findDeclarationById,
   findFile: findDeclarationFile,
+  findPublicPage,
+  findPublicById,
   findStatusHistory,
   findDeadlineGroups,
   updateDeadlines,

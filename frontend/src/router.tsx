@@ -13,6 +13,7 @@ import ImportersPage from "@/app/user/[role]/importers/page";
 import PortsPage from "@/app/user/[role]/ports/page";
 import ExchangeRatesPage from "@/app/user/[role]/exchange-rates/page";
 import ApprovalRulesPage from "@/app/user/[role]/approval-rules/page";
+import ApiKeysPage from "@/app/user/[role]/api-keys/page";
 import SettingsPage from "@/app/user/[role]/settings/page";
 import UserErrorPage from "@/app/user/[role]/error";
 import NotFoundPage from "@/app/user/[role]/not-found";
@@ -46,6 +47,7 @@ const AppRouter = () => {
           <Route path="ports" element={<PortsPage />} />
           <Route path="exchange-rates" element={<ExchangeRatesPage />} />
           <Route path="approval-rules" element={<ApprovalRulesPage />} />
+          <Route path="api-keys" element={<ApiKeysPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
 

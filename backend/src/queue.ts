@@ -1,25 +1,17 @@
 import { Queue } from "bullmq";
-import { Redis } from "ioredis";
-import { config } from "./config.js";
 import logger from "./config/log";
+import { closeRedis, getRedis } from "./redis";
 
 const INVOICE_READING_QUEUE = "invoice-reading";
 const EMAIL_QUEUE = "email";
 
-let connection: Redis | null = null;
 const queues = new Map<string, Queue>();
 
 const getQueue = (name: string) => {
   const existing = queues.get(name);
   if (existing) return existing;
 
-  if (!connection) {
-    // Fail fast when Redis is down, so an upload does not hang
-    connection = new Redis(config.redisUrl, { maxRetriesPerRequest: 1 });
-    connection.on("error", (error) => logger.error("Queue connection failed", error));
-  }
-
-  const queue = new Queue(name, { connection });
+  const queue = new Queue(name, { connection: getRedis() });
   queue.on("error", (error) => logger.error("Queue failed", error));
   queues.set(name, queue);
 
@@ -55,9 +47,8 @@ const queueEmail = async (emailId: number) => {
 
 const closeQueue = async () => {
   await Promise.all([...queues.values()].map((queue) => queue.close()));
-  connection?.disconnect();
   queues.clear();
-  connection = null;
+  closeRedis();
 };
 
 export {

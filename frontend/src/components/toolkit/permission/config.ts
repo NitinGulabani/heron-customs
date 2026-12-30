@@ -28,6 +28,7 @@ const permissionMap = {
   exchangeRate: { prefix: "exchange_rates" },
   declaration: { prefix: "declarations" },
   approvalRule: { prefix: "approval_rules" },
+  apiKey: { prefix: "api_keys" },
 
   /* Plan & subscription */
   plan: { prefix: "plans" },

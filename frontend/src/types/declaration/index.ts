@@ -67,6 +67,8 @@ type StatusHistoryType = {
 
 type DeclarationDetailType = Omit<DeclarationType, "importer" | "port"> & {
   version: number;
+  /** What a partner system calls it. */
+  externalReference: string | null;
   fileName: string;
   readingError: string | null;
   invoiceDate: string | null;

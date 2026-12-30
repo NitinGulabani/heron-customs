@@ -73,4 +73,54 @@ const declarationDetailQuery = {
   },
 } satisfies Prisma.DeclarationSelect;
 
-export { declarationListQuery, declarationDetailQuery };
+// For partners. The service decides how each value looks.
+const publicDeclarationQuery = {
+  id: true,
+  externalReference: true,
+  status: true,
+  importer: { select: { id: true, name: true } },
+  port: { select: { id: true, name: true } },
+  arrivalDate: true,
+  deadlineAt: true,
+  fileName: true,
+  readingStatus: true,
+  exporterName: true,
+  invoiceNumber: true,
+  invoiceDate: true,
+  currency: true,
+  totalValue: true,
+  grossWeightKg: true,
+  originCountry: true,
+  category: true,
+  rejectReason: true,
+  lodgementNumber: true,
+  lodgedAt: true,
+  holdReason: true,
+  heldAt: true,
+  clearanceReference: true,
+  clearedAt: true,
+  createdAt: true,
+  updatedAt: true,
+} satisfies Prisma.DeclarationSelect;
+
+const publicDetailQuery = {
+  ...publicDeclarationQuery,
+  lines: {
+    select: {
+      position: true,
+      description: true,
+      hsCode: true,
+      quantity: true,
+      netWeightKg: true,
+      confirmed: true,
+    },
+    orderBy: { position: "asc" },
+  },
+} satisfies Prisma.DeclarationSelect;
+
+export {
+  declarationListQuery,
+  declarationDetailQuery,
+  publicDeclarationQuery,
+  publicDetailQuery,
+};

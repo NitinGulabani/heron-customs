@@ -31,6 +31,19 @@ const findPortOptions = async (organisationId: number) => {
   });
 };
 
+// Only the ports that a new declaration can use
+const findPublicPage = async (
+  organisationId: number,
+  { afterId, take }: { afterId?: number; take: number },
+) => {
+  return Port.findMany({
+    where: { organisationId, isActive: true, id: { gt: afterId } },
+    select: { id: true, name: true, timezone: true, cutOffTime: true },
+    orderBy: { id: "asc" },
+    take,
+  });
+};
+
 const updatePort = async ({ id, condition, data }: UpdateParams) => {
   return update({
     model: Port,
@@ -45,6 +58,7 @@ const PortRepository = {
   find: findPorts,
   findById: findPortById,
   findOptions: findPortOptions,
+  findPublicPage,
   update: updatePort,
 };
 

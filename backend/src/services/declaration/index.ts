@@ -1,4 +1,5 @@
 export { default as DeclarationService } from "./declaration.service";
+export type { UploadedInvoice } from "./declaration.service";
 export { default as DeclarationReviewService } from "./review.service";
 export { default as DeclarationSubmitService } from "./submit.service";
 export { default as DeclarationDecisionService } from "./decision.service";

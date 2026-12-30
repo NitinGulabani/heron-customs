@@ -1,4 +1,4 @@
-import { Role } from "@/generated/prisma/client";
+import { ApiAccess, Role } from "@/generated/prisma/client";
 
 type AuthUser = {
   id: number;
@@ -21,4 +21,12 @@ type AuthToken = {
   tokenType: "access" | "refresh";
 };
 
-export type { AuthUser, AuthToken };
+// A partner system that signed in with an API key
+type PartnerKey = {
+  id: number;
+  organisationId: number;
+  name: string;
+  access: ApiAccess;
+};
+
+export type { AuthUser, AuthToken, PartnerKey };

@@ -138,6 +138,23 @@ const permissionConfig = {
       description: "Allows lodging declarations and recording holds and clearances.",
     },
   },
+  apiKeys: {
+    view: {
+      key: "api_keys.view",
+      name: "View",
+      description: "Allows viewing API keys, but never the keys themselves.",
+    },
+    create: {
+      key: "api_keys.create",
+      name: "Create",
+      description: "Allows creating API keys.",
+    },
+    revoke: {
+      key: "api_keys.revoke",
+      name: "Revoke",
+      description: "Allows revoking API keys.",
+    },
+  },
   approvalRules: {
     view: {
       key: "approval_rules.view",

@@ -1,4 +1,5 @@
 import { textPdf } from "@/lib/file";
+import { multiply } from "@/lib/invoice/decimal";
 
 type DemoInvoice = {
   prefix: string;
@@ -105,6 +106,27 @@ const demoInvoices = {
 
 type InvoiceKey = keyof typeof demoInvoices;
 
+// Multiplies the number in "1,890.0 kg" and keeps how it is written
+const scaleText = (text: string, factor: number) => {
+  return text.replace(/^[\d,]+(?:\.(\d+))?/, (number, decimals: string | undefined) => {
+    const product = multiply(number.replace(/,/g, ""), String(factor), decimals?.length ?? 0);
+    return decimals ? product.replace(/\B(?=(\d{3})+\.)/g, ",") : product;
+  });
+};
+
+const scaleInvoice = (invoice: DemoInvoice, factor: number): DemoInvoice => ({
+  ...invoice,
+  lines: invoice.lines.map(([description, hsCode, quantity, netWeight, value]) => [
+    description,
+    hsCode,
+    scaleText(quantity, factor),
+    scaleText(netWeight, factor),
+    scaleText(value, factor),
+  ]),
+  total: scaleText(invoice.total, factor),
+  gross: scaleText(invoice.gross, factor),
+});
+
 type InvoicePdfParams = { invoice: DemoInvoice; number: string; date: string };
 
 // The same layout as the example invoices
@@ -132,5 +154,5 @@ Gross weight                                       ${gross}
 `);
 };
 
-export { demoInvoices, invoicePdf };
+export { demoInvoices, invoicePdf, scaleInvoice };
 export type { InvoiceKey };

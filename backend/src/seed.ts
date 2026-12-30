@@ -10,6 +10,8 @@ const organisations = [
   { key: "beta" as const, name: "Beta Customs", timezone: "Europe/Amsterdam", baseCurrency: "EUR" },
 ];
 
+const FIRST_ORGANISATION = organisations[0].name;
+
 const importers = {
   alpha: [
     { name: "Malabar Home Furnishings", country: "IN", taxNumber: "DEMO-IN-10001" },
@@ -213,4 +215,4 @@ if (require.main === module) {
     });
 }
 
-export { seed, seedMasterData, seedRules };
+export { FIRST_ORGANISATION, seed, seedMasterData, seedRules };

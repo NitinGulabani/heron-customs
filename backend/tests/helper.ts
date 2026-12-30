@@ -20,20 +20,20 @@ const startApi = async () => {
   const call = async (
     method: string,
     path: string,
-    { token, body, form }: { token?: string; body?: object; form?: FormData } = {},
+    { token, body, form, text }: { token?: string; body?: object; form?: FormData; text?: string } = {},
   ) => {
     const res = await fetch(`http://127.0.0.1:${port}/api/${path}`, {
       method,
       headers: {
-        ...(body ? { "content-type": "application/json" } : {}),
+        ...(body || text ? { "content-type": "application/json" } : {}),
         ...(token ? { authorization: `Bearer ${token}` } : {}),
       },
-      body: form ?? (body && JSON.stringify(body)),
+      body: form ?? text ?? (body && JSON.stringify(body)),
     });
     const bytes = Buffer.from(await res.arrayBuffer());
-    const text = bytes.toString();
+    const answer = bytes.toString();
     const isJson = res.headers.get("content-type")?.includes("json");
-    return { status: res.status, headers: res.headers, bytes, text, json: isJson ? JSON.parse(text) : null };
+    return { status: res.status, headers: res.headers, bytes, text: answer, json: isJson ? JSON.parse(answer) : null };
   };
 
   const login = async (email: string) => {

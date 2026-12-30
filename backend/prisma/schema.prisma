@@ -301,6 +301,9 @@ model Declaration {
   @@index([organisationId, importerId, createdAt])
   @@index([organisationId, portId, createdAt])
   @@index([organisationId, arrivalDate])
+  @@index([organisationId, deadlineAt])
+  // Holds every filter of the list, so counting never reads the declarations
+  @@index([organisationId, status, importerId, portId, arrivalDate], map: "declarations_filters_idx")
   @@index([organisationId, updatedAt])
   @@index([organisationId, lodgedAt])
   @@index([organisationId, heldAt])

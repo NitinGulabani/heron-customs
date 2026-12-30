@@ -63,6 +63,7 @@ export const route = (role = "" as UserRole) => {
     ports: userRoute("ports"),
     exchangeRates: userRoute("exchange-rates"),
     approvalRules: userRoute("approval-rules"),
+    apiKeys: userRoute("api-keys"),
     staff: userRoute("staff"),
     modules: userRoute("modules"),
     permissions: userRoute("permissions"),

@@ -9,6 +9,9 @@ const endpoints = {
   setting: () => import("@/config/api/endpoints/setting"),
   declaration: () => import("@/config/api/endpoints/declaration"),
   approvalRule: () => import("@/config/api/endpoints/approval-rule"),
+  apiKey: () => import("@/config/api/endpoints/api-key"),
+  publicApi: () => import("@/config/api/public/endpoints"),
+  openApiDocument: () => import("@/config/api/public/openapi-endpoints"),
 } as const;
 
 export const endpoint = <T extends keyof typeof endpoints>(key: T) =>

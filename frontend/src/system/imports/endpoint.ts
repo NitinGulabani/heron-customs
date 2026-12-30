@@ -9,6 +9,7 @@ const endpoints = {
   setting: () => import("@/system/api/endpoints/master/setting"),
   declaration: () => import("@/system/api/endpoints/declaration/declaration"),
   approvalRule: () => import("@/system/api/endpoints/approval/approval-rule"),
+  apiKey: () => import("@/system/api/endpoints/master/api-key"),
 } as const;
 
 export type EndpointModule = keyof typeof endpoints;

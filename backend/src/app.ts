@@ -1,4 +1,4 @@
-import express from "express";
+import express, { NextFunction, Request, Response } from "express";
 import dotenv from "dotenv";
 dotenv.config();
 import logger from "./config/log";
@@ -12,6 +12,8 @@ import { Redis } from "ioredis";
 import { prisma } from "./db";
 import { s3 } from "./storage";
 import { config } from "./config";
+import { BadRequest, PayloadTooLarge } from "./exceptions";
+import { handleError } from "./system/errors";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -69,5 +71,21 @@ app.get("/health/ready", async (_req, res) => {
 });
 
 app.use("/api", dispatch);
+
+// A body that cannot be read fails before it reaches an endpoint
+app.use((error: unknown, _req: Request, res: Response, next: NextFunction) => {
+  if (res.headersSent) return next(error);
+
+  const isTooLarge = error instanceof Error && "status" in error && error.status === 413;
+  const isUnreadable = error instanceof Error && "status" in error && error.status === 400;
+  const result = handleError(
+    isTooLarge
+      ? new PayloadTooLarge("The request is too large")
+      : isUnreadable
+        ? new BadRequest("The request could not be read")
+        : error,
+  );
+  res.status(result.status).json(result);
+});
 
 export default app;

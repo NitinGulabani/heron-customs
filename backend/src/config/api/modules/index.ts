@@ -68,6 +68,24 @@ const modules = {
     middleware: ["auth", "permission"],
     tenant: true,
   },
+
+  "api-keys": {
+    endpoints: endpoint("apiKey"),
+    controller: controller("apiKey"),
+    middleware: ["auth", "permission"],
+    tenant: true,
+  },
+
+  // For partners, with an API key instead of a session
+  v1: {
+    endpoints: endpoint("publicApi"),
+    controller: controller("publicApi"),
+    middleware: ["apiKey"],
+    "openapi.json": {
+      endpoints: endpoint("openApiDocument"),
+      controller: controller("publicApi"),
+    },
+  },
 };
 
 export { modules };

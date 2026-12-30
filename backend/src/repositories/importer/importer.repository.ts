@@ -48,6 +48,18 @@ const findImporterOptions = async (organisationId: number) => {
   });
 };
 
+const findPublicPage = async (
+  organisationId: number,
+  { afterId, take }: { afterId?: number; take: number },
+) => {
+  return Importer.findMany({
+    where: { organisationId, id: { gt: afterId } },
+    select: { id: true, name: true, country: true },
+    orderBy: { id: "asc" },
+    take,
+  });
+};
+
 const updateImporter = async ({
   id,
   condition,
@@ -67,6 +79,7 @@ const ImporterRepository = {
   find: findImporters,
   findById: findImporterById,
   findOptions: findImporterOptions,
+  findPublicPage,
   update: updateImporter,
 };
 

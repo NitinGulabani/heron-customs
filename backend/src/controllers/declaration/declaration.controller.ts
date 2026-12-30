@@ -24,7 +24,8 @@ import {
 } from "@/services/declaration";
 
 const create = async ({ req, data, user }: CreateContext<CreateDeclarationDto>) => {
-  const result = await DeclarationService.create({ data, file: req.file, user });
+  const id = await DeclarationService.create({ data, file: req.file, actor: requireUser(user) });
+  const result = await DeclarationService.detail({ id, user });
 
   return response({ data: result, message: declarationMessages.create, status: 201 });
 };

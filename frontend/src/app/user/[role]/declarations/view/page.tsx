@@ -93,6 +93,9 @@ const DeclarationViewPage = () => {
               }
             />
             <Detail label="Received" value={formatInZone(declaration.createdAt, zone)} />
+            {declaration.externalReference && (
+              <Detail label="External reference" value={declaration.externalReference} />
+            )}
           </div>
         </Section>
 

@@ -45,9 +45,37 @@ docker compose run --rm test
 
 They use a separate `heron_test` database, and run one file at a time to need less memory.
 
-## Large data, API keys, OpenAPI
+## Large data
 
-TODO
+After the seed:
+
+```bash
+docker compose exec api1 node dist/load.js
+```
+
+It adds 200,000 declarations to Alpha Brokerage, received over the last two years, in every state, with goods lines, approvals and history. It took 92 seconds on a laptop where Docker has 2 GB of memory. If it is stopped, run it again: it continues where it was. A number after the command loads fewer, for example `node dist/load.js 20000`.
+
+## Public API
+
+Partner systems use the API under http://localhost:8080/api/v1 with an API key.
+
+- **Get a key for each organisation:** sign in as its Admin (admin@alpha.test or admin@beta.test), open **API Keys**, and choose **Add**. Copy the key at once, because it is only shown then. The same page revokes keys.
+- **OpenAPI description:** http://localhost:8080/api/v1/openapi.json, which needs no key.
+- **Rate limit:** 120 requests every 60 seconds for each key, counted over all API containers. Past it the answer is 429, and `Retry-After` says how many seconds to wait.
+
+```bash
+KEY=hrn_...   # your key
+
+curl -H "Authorization: Bearer $KEY" "http://localhost:8080/api/v1/importers"
+curl -H "Authorization: Bearer $KEY" "http://localhost:8080/api/v1/ports"
+curl -H "Authorization: Bearer $KEY" "http://localhost:8080/api/v1/declarations?status=LODGED&limit=20"
+
+# With a read-write key, and ids from the first two
+curl -H "Authorization: Bearer $KEY" -F importerId=1 -F portId=1 -F arrivalDate=2027-01-15 \
+  -F externalReference=ORDER-1 -F "file=@invoice.pdf" http://localhost:8080/api/v1/declarations
+curl -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"reason":"Inspection"}' http://localhost:8080/api/v1/declarations/13/hold
+```
 
 ## Notes
 
@@ -89,3 +117,14 @@ TODO
   - Deadlines are always on working days. If you seed on a weekend, there may be nothing Due soon until the day before the next deadline.
   - No emails are sent for them.
 - Emails are saved with the change they are about and sent by the worker. If the mail server is down, it tries again every minute for about an hour.
+- Public API:
+  - Only a hash of each key is saved. A lost key cannot be shown again, so revoke it and create a new one.
+  - Pages follow the id, so a declaration that changes while a partner reads the pages is not repeated or skipped. To keep in sync, the partner sends the time of its last visit as `changedSince`.
+  - A hold or clearance needs no version number. The state decides if it is still possible.
+  - Refused requests count towards the rate limit too. If Redis is down, requests are not counted, so that partners can keep working.
+  - The external reference does not have to be unique, so sending the same upload twice creates two declarations.
+- Large data:
+  - The 200,000 declarations share 189 invoice PDFs. The values always match the document, but about a thousand declarations have the same invoice.
+  - Months without an exchange rate get the latest saved rate of that currency.
+  - No emails are sent for them.
+- Speed with 200,000 declarations: the list, its filters and every sort order take less than 0.2 seconds for Admins and Declarants, also on the last pages. A Broker who has decided 130,000 of them waits about half a second.

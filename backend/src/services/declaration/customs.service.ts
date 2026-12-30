@@ -14,7 +14,9 @@ const { customs: messages } = declarationMessages;
 // An Admin or an API key. The caller has already checked that they may do this.
 type CustomsActor = AuditActor & { name: string };
 
-type CustomsParams = { id: number; version: number; actor: CustomsActor };
+// People send the version that they were looking at. Partners have no version:
+// the state decides if a hold or clearance is still possible.
+type CustomsParams = { id: number; version?: number; actor: CustomsActor };
 
 const customsQuery = { importer: { select: { name: true } } } satisfies Prisma.DeclarationInclude;
 
@@ -40,7 +42,7 @@ const takeStep = async (
   if (!saved) throw new NotFound(declarationMessages.notFound);
 
   const { action, data, changes } = toStep(saved);
-  if (saved.version !== version) throw new Conflict(declarationMessages.changed);
+  if (version !== undefined && saved.version !== version) throw new Conflict(declarationMessages.changed);
 
   await Declaration.update({ where: { id }, data: { ...data, version: { increment: 1 } } });
   await AuditService.record({

@@ -45,6 +45,11 @@ const modules: ModuleConfigType = {
     endpoints: endpoint("approvalRule"),
     authenticate: true,
   },
+  apiKey: {
+    prefix: "api-keys",
+    endpoints: endpoint("apiKey"),
+    authenticate: true,
+  },
   declaration: {
     prefix: "declarations",
     endpoints: endpoint("declaration"),

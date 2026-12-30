@@ -1,5 +1,10 @@
 import type { Prisma } from "@/generated/prisma/client";
-import { declarationDetailQuery, declarationListQuery } from "./query";
+import {
+  declarationDetailQuery,
+  declarationListQuery,
+  publicDeclarationQuery,
+  publicDetailQuery,
+} from "./query";
 
 // The database provider returns decimals as exact text
 type WithTextDecimals<T> = T extends Prisma.Decimal
@@ -20,6 +25,9 @@ type DeclarationDetail = WithTextDecimals<
   Prisma.DeclarationGetPayload<{ select: typeof declarationDetailQuery }>
 >;
 
+type PublicDeclaration = Prisma.DeclarationGetPayload<{ select: typeof publicDeclarationQuery }>;
+type PublicDeclarationDetail = Prisma.DeclarationGetPayload<{ select: typeof publicDetailQuery }>;
+
 type DeadlineGroupParams = {
   organisationId: number;
   portId: number;
@@ -27,4 +35,10 @@ type DeadlineGroupParams = {
   deadlineAt: Date;
 };
 
-export type { DeclarationListItem, DeclarationDetail, DeadlineGroupParams };
+export type {
+  DeclarationListItem,
+  DeclarationDetail,
+  DeadlineGroupParams,
+  PublicDeclaration,
+  PublicDeclarationDetail,
+};

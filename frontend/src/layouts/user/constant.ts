@@ -38,6 +38,12 @@ const MENU_ITEMS: MenuItem[] = [
     permission: "approvalRule.view",
   },
   {
+    label: "API Keys",
+    icon: "connect",
+    href: "apiKeys",
+    permission: "apiKey.view",
+  },
+  {
     label: "Settings",
     icon: "settings",
     href: "settings",

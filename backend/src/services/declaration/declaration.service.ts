@@ -16,7 +16,7 @@ import { OrganisationRepository } from "@/repositories/organisation";
 import { PortRepository } from "@/repositories/port";
 import { CreateDeclarationDto, ListDeclarationsDto } from "@/schemas/declaration";
 import { Importer, Port, User } from "@/models";
-import { AuditService } from "@/services/audit";
+import { AuditActor, AuditService } from "@/services/audit";
 import { getFile, putFile, removeFile } from "@/storage";
 import { BaseType } from "@/types/api/service";
 import { reviewedBy, visibleDeclarations } from "./visibility";
@@ -25,8 +25,9 @@ const declarationRepo = DeclarationRepository;
 
 type UploadedInvoice = { buffer: Buffer; originalname: string };
 
-type CreateDeclarationType = BaseType & {
-  data: CreateDeclarationDto;
+type CreateDeclarationType = {
+  data: CreateDeclarationDto & { externalReference?: string };
+  actor: AuditActor; // an Admin or Declarant, or an API key
   file?: UploadedInvoice;
 };
 
@@ -47,13 +48,13 @@ const newValue = (changes: Prisma.JsonValue, field: string) => {
 const statusHistory = async (organisationId: number, id: number) => {
   const entries = await declarationRepo.findStatusHistory(organisationId, id);
 
-  return entries.map(({ changes, user, ...entry }) => ({
+  return entries.map(({ changes, user, apiKey, ...entry }) => ({
     ...entry,
     status: entry.action === "created" ? "RECEIVED" : newValue(changes, "status"),
     comment: newValue(changes, "comment") ?? newValue(changes, "holdReason"),
     reference: newValue(changes, "lodgementNumber") ?? newValue(changes, "clearanceReference"),
     approver: newValue(changes, "approver"),
-    userName: user?.name ?? null,
+    userName: user?.name ?? (apiKey ? `API key ${apiKey.name}` : null),
   }));
 };
 
@@ -75,10 +76,10 @@ const detail = async ({ id, user }: BaseType & { id: number }) => {
   };
 };
 
-const create = async ({ data, file, user }: CreateDeclarationType) => {
-  const actor = requireUser(user);
+// Returns the id. The caller has already checked that the actor may do this.
+const create = async ({ data, file, actor }: CreateDeclarationType) => {
   const { organisationId } = actor;
-  const { importerId, portId, arrivalDate } = data;
+  const { importerId, portId, arrivalDate, externalReference } = data;
   const condition = { organisationId };
 
   if (!file) {
@@ -134,6 +135,7 @@ const create = async ({ data, file, user }: CreateDeclarationType) => {
         importerId,
         portId,
         arrivalDate,
+        externalReference,
         fileKey,
         fileName,
         deadlineAt: calculateDeadline({
@@ -155,6 +157,7 @@ const create = async ({ data, file, user }: CreateDeclarationType) => {
           importerId: [null, importerId],
           portId: [null, portId],
           arrivalDate: [null, arrivalDate.toISOString().slice(0, 10)],
+          ...(externalReference ? { externalReference: [null, externalReference] } : {}),
         },
       });
 
@@ -172,7 +175,7 @@ const create = async ({ data, file, user }: CreateDeclarationType) => {
     logger.error(`Could not queue invoice reading for declaration ${id}`, cause),
   );
 
-  return detail({ id, user });
+  return id;
 };
 
 const list = async ({ query, user }: BaseType & { query: ListDeclarationsDto }) => {
@@ -253,3 +256,4 @@ const file = async ({ id, user }: BaseType & { id: number }) => {
 const DeclarationService = { create, list, filters, detail, file };
 
 export default DeclarationService;
+export type { UploadedInvoice };

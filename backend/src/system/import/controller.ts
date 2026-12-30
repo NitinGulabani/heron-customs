@@ -9,6 +9,8 @@ const controllers = {
   setting: () => import("@/controllers/setting"),
   declaration: () => import("@/controllers/declaration"),
   approvalRule: () => import("@/controllers/approval-rule"),
+  apiKey: () => import("@/controllers/api-key"),
+  publicApi: () => import("@/controllers/public-api"),
 } as const;
 
 const controller = <T extends keyof typeof controllers>(key: T) =>
