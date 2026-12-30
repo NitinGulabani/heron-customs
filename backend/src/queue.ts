@@ -29,6 +29,8 @@ const queueInvoiceReading = async (declarationId: number) => {
       attempts: 3,
       backoff: { type: "exponential", delay: 5000 },
       removeOnComplete: true,
+      // The result is in the database. A kept job would block its id from being used again.
+      removeOnFail: true,
     },
   );
 };

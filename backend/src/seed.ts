@@ -34,8 +34,7 @@ const ports = {
   ],
 };
 
-// Invented rates. The samples use USD; the Italian one prints no currency, so
-// EUR is there for a declarant who enters it.
+// Invented rates for the currencies in the samples: USD, and EUR on the Italian one
 const exchangeRates = {
   alpha: [
     { currency: "USD", month: "2026-10", rate: "88.10" },

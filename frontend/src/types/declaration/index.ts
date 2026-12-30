@@ -1,4 +1,4 @@
-import { DeclarationStatus, ReadingStatus } from "@/enums/declaration";
+import { DeclarationStatus, GoodsCategory, ReadingStatus } from "@/enums/declaration";
 
 type NamedType = {
   id: number;
@@ -19,6 +19,9 @@ type DeclarationType = {
   port: NamedType;
 };
 
+/** How sure the reader was of each value, from 0 to 1. */
+type ConfidenceType = Record<string, number>;
+
 type GoodsLineType = {
   id: number;
   position: number;
@@ -27,20 +30,25 @@ type GoodsLineType = {
   quantity: string | null;
   netWeightKg: string | null;
   confirmed: boolean;
+  confidence: ConfidenceType | null;
 };
 
 type DeclarationDetailType = Omit<DeclarationType, "importer" | "port"> & {
+  version: number;
   fileName: string;
   readingError: string | null;
   invoiceDate: string | null;
   currency: string | null;
   totalValue: string | null;
   grossWeightKg: string | null;
+  grossWeightUnit: string | null;
   originCountry: string | null;
-  category: string | null;
+  category: GoodsCategory | null;
+  confidence: ConfidenceType | null;
+  editedFields: string[] | null;
   importer: NamedType & { country: string };
   port: NamedType & { timezone: string; cutOffTime: string };
   lines: GoodsLineType[];
 };
 
-export type { DeclarationType, DeclarationDetailType, GoodsLineType };
+export type { ConfidenceType, DeclarationType, DeclarationDetailType, GoodsLineType };

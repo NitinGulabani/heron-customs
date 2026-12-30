@@ -1,2 +1,2 @@
-export { createSchema, listSchema } from "./declaration.schema";
-export type { CreateDeclarationDto } from "./dto";
+export { createSchema, listSchema, updateSchema } from "./declaration.schema";
+export type { CreateDeclarationDto, UpdateDeclarationDto } from "./dto";

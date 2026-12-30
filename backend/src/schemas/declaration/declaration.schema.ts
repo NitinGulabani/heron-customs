@@ -1,5 +1,7 @@
 import { z } from "zod";
-import { paginationSchema } from "@/schemas/shared";
+import { GoodsCategory } from "@/generated/prisma/enums";
+import declarationMessages from "@/messages/declaration";
+import { countrySchema, currencySchema, paginationSchema } from "@/schemas/shared";
 
 // Sent as form fields next to the invoice file
 const createSchema = z
@@ -15,4 +17,70 @@ const createSchema = z
 
 const listSchema = paginationSchema;
 
-export { createSchema, listSchema };
+// An empty box means that the value is missing
+const optional = <T extends z.ZodType>(schema: T) => {
+  return z.preprocess(
+    (value) => (typeof value === "string" && !value.trim() ? null : value),
+    schema.nullable(),
+  );
+};
+
+// Decimals travel as text, so that they stay exact
+const decimal = (integerDigits: number, places: number) => {
+  return z
+    .string()
+    .trim()
+    .regex(
+      new RegExp(`^\\d{1,${integerDigits}}(\\.\\d{1,${places}})?$`),
+      `Use a number with up to ${places} decimal places`,
+    );
+};
+
+const hsCodeSchema = z
+  .string()
+  .regex(/^[\d. ]+$/, "Use only digits and dots")
+  .transform((value) => value.replace(/\D/g, ""))
+  .refine((value) => /^\d{6,10}$/.test(value), "An HS code has 6 to 10 digits");
+
+const lineSchema = z
+  .object({
+    id: z.number().int().min(1).optional(), // left out for a new line
+    description: z.string().trim().min(1, "Description is required").max(500),
+    hsCode: optional(hsCodeSchema),
+    quantity: optional(decimal(11, 3)),
+    netWeightKg: optional(decimal(11, 3)),
+    confirmed: z.boolean(),
+  })
+  .strict()
+  .refine(({ confirmed, hsCode }) => !confirmed || hsCode, {
+    path: ["hsCode"],
+    error: declarationMessages.line.codeNeeded,
+  });
+
+// The whole form is sent. Lines that are left out are removed.
+const updateSchema = z
+  .object({
+    version: z.number().int().min(1),
+    exporterName: optional(z.string().trim().max(255)),
+    invoiceNumber: optional(z.string().trim().max(100)),
+    invoiceDate: optional(
+      z.iso
+        .date("Enter a valid date")
+        .refine((value) => value >= "2000-01-01" && value < "2100-01-01", "Check the year"),
+    ),
+    currency: optional(currencySchema),
+    totalValue: optional(decimal(16, 2)),
+    grossWeightKg: optional(decimal(11, 3)),
+    originCountry: optional(countrySchema),
+    category: optional(z.enum(GoodsCategory)),
+    lines: z.array(lineSchema).max(500, "A declaration can have up to 500 goods lines"),
+  })
+  .strict()
+  .superRefine(({ lines }, context) => {
+    const ids = lines.flatMap(({ id }) => id ?? []);
+    if (new Set(ids).size !== ids.length) {
+      context.addIssue({ code: "custom", path: ["lines"], message: "A goods line is repeated" });
+    }
+  });
+
+export { createSchema, listSchema, updateSchema };

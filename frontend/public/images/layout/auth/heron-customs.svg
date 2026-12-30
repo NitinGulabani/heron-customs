@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1100" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3440"/><stop offset="1" stop-color="#1b7a86"/></linearGradient>
+  </defs>
+  <rect width="900" height="1100" fill="url(#sky)"/>
+  <circle cx="660" cy="430" r="110" fill="#f2b544" opacity=".9"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#fff">
+    <text x="110" y="180" font-size="58" font-weight="700">Heron Customs</text>
+    <text x="110" y="232" font-size="26" opacity=".85">Import declarations, ready before the cut-off</text>
+  </g>
+  <g stroke="#0b3440" stroke-width="12" fill="none"><path d="M190 790V480h330M230 790V480M190 560h40M190 640h40M190 720h40M230 480l-40 80M460 480v120"/></g>
+  <rect x="405" y="600" width="110" height="56" fill="#f2b544"/>
+  <g>
+    <rect x="330" y="734" width="120" height="56" fill="#e4572e"/><rect x="456" y="734" width="120" height="56" fill="#f4f1de"/><rect x="582" y="734" width="120" height="56" fill="#3d9a8b"/>
+    <rect x="393" y="672" width="120" height="56" fill="#3d9a8b"/><rect x="519" y="672" width="120" height="56" fill="#e4572e"/>
+  </g>
+  <path d="M130 790h680l-60 100H200z" fill="#092a33"/>
+  <path d="M0 880c150-30 300 30 450 0s300 30 450 0v220H0z" fill="#0f4c5c"/>
+  <path d="M0 950c150-25 300 25 450 0s300 25 450 0v150H0z" fill="#0b3440"/>
+</svg>

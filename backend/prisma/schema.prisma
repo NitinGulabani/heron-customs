@@ -255,6 +255,7 @@ model Declaration {
   originCountry   String?        @map("origin_country") @db.Char(2)
   category        GoodsCategory?
   confidence      Json? // { "exporterName": 0.97, ... }
+  editedFields    Json?          @map("edited_fields") // corrected by a user, so the reader must not touch them: ["currency", "lines"]
 
   // Set on submit
   submittedById     Int?      @map("submitted_by_id") @db.UnsignedInt
@@ -301,6 +302,7 @@ model Declaration {
   @@index([organisationId, updatedAt])
   @@index([organisationId, lodgedAt])
   @@index([organisationId, heldAt])
+  @@index([readingStatus]) // the worker looks for unread invoices
   @@map("declarations")
 }
 

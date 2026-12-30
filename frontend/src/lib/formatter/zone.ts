@@ -28,4 +28,7 @@ const formatHsCode = (code?: string | null): string => {
   return [code.slice(0, 4), ...(code.slice(4).match(/.{1,2}/g) ?? [])].join(".");
 };
 
-export { formatInZone, formatDay, formatHsCode };
+/** For editing: empty stays empty. */
+const toHsCodeText = (code?: string | null): string => (code ? formatHsCode(code) : "");
+
+export { formatInZone, formatDay, formatHsCode, toHsCodeText };

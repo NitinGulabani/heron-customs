@@ -12,4 +12,50 @@ const uploadSchema = z.object({
   arrivalDate: z.date({ error: "Choose the arrival date" }),
 });
 
-export { uploadSchema };
+const optionalDecimal = (places: number) =>
+  z
+    .string()
+    .trim()
+    .regex(
+      new RegExp(`^(\\d+(\\.\\d{1,${places}})?)?$`),
+      `Use a number with up to ${places} decimal places`,
+    );
+
+const reviewLineSchema = z
+  .object({
+    id: z.number().optional(),
+    description: z.string().trim().min(1, "Description is required").max(500),
+    hsCode: z
+      .string()
+      .trim()
+      .regex(/^[\d. ]*$/, "Use only digits and dots")
+      .refine(
+        (value) => /^(\d{6,10})?$/.test(value.replace(/\D/g, "")),
+        "An HS code has 6 to 10 digits",
+      ),
+    quantity: optionalDecimal(3),
+    netWeightKg: optionalDecimal(3),
+    confirmed: z.boolean(),
+  })
+  .refine(({ confirmed, hsCode }) => !confirmed || hsCode, {
+    path: ["hsCode"],
+    error: "Enter the HS code before you confirm this line",
+  });
+
+// Numbers stay text, so that they reach the server exactly as typed
+const reviewSchema = z.object({
+  exporterName: z.string().trim().max(255),
+  invoiceNumber: z.string().trim().max(100),
+  invoiceDate: z.string(),
+  currency: z.string(),
+  totalValue: optionalDecimal(2),
+  grossWeightKg: optionalDecimal(3),
+  originCountry: z.string(),
+  category: z.string(),
+  lines: z.array(reviewLineSchema).max(500, "A declaration can have up to 500 goods lines"),
+});
+
+type ReviewValues = z.infer<typeof reviewSchema>;
+
+export { uploadSchema, reviewSchema };
+export type { ReviewValues };

@@ -9,7 +9,7 @@ import { useTheme } from "../theme";
 
 import type { ThemeStatus } from "../theme";
 
-import Logo from "@/assets/svg/logo/logo.svg";
+import Logo from "@/assets/svg/logo/heron.svg";
 
 type InternalToast = ToastType & {
   id: string;

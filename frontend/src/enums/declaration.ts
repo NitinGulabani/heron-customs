@@ -16,4 +16,13 @@ enum ReadingStatus {
   FAILED = "FAILED",
 }
 
-export { DeclarationStatus, ReadingStatus };
+enum GoodsCategory {
+  ELECTRONICS = "ELECTRONICS",
+  APPAREL = "APPAREL",
+  MACHINERY = "MACHINERY",
+  FOODSTUFFS = "FOODSTUFFS",
+  FURNITURE = "FURNITURE",
+  OTHER = "OTHER",
+}
+
+export { DeclarationStatus, ReadingStatus, GoodsCategory };

@@ -13,12 +13,12 @@ const hero = {
 };
 
 const auth = {
-  dark: "/images/layout/auth/sun_it_solutions_brand.png",
-  light: "/images/layout/auth/sun_it_solutions_brand.png",
+  dark: "/images/layout/auth/heron-customs.svg",
+  light: "/images/layout/auth/heron-customs.svg",
 };
 
 const logo = {
-  main: "/images/logo/logo.png",
+  main: "/images/logo/heron.svg",
 };
 
 const images = {

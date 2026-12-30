@@ -32,6 +32,16 @@ const declaration = {
     permission: declarations.view.key,
   },
 
+  update: {
+    method: "put",
+    path: "update/:id",
+    validator: {
+      params: schema("shared.idSchema"),
+      body: schema("declaration.updateSchema"),
+    },
+    permission: declarations.update.key,
+  },
+
   file: {
     method: "get",
     path: "file/:id",

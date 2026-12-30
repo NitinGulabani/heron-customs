@@ -12,7 +12,7 @@
     "start": "node dist/server.js",
     "start:prod": "npm run build && node dist/server.js",
     "seed": "node dist/seed.js",
-    "test": "tsc -p tsconfig.test.json && node --import tsx --test tests/*.test.ts"
+    "test": "tsc -p tsconfig.test.json && node --import tsx --test --test-concurrency=3 tests/*.test.ts"
   },
   "keywords": [],
   "author": "",
@@ -34,6 +34,7 @@
     "module-alias": "^2.3.4",
     "morgan": "^1.11.0",
     "multer": "^2.5.0",
+    "pdfjs-dist": "^6.5.438",
     "prisma": "^7.9.1",
     "winston": "^3.19.0",
     "zod": "^4.4.3"
