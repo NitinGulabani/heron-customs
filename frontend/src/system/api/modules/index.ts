@@ -40,6 +40,11 @@ const modules: ModuleConfigType = {
     endpoints: endpoint("setting"),
     authenticate: true,
   },
+  approvalRule: {
+    prefix: "approval-rules",
+    endpoints: endpoint("approvalRule"),
+    authenticate: true,
+  },
   declaration: {
     prefix: "declarations",
     endpoints: endpoint("declaration"),

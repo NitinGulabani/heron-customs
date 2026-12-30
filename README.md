@@ -17,14 +17,14 @@ docker compose exec api1 node dist/seed.js
 - Liveness: http://localhost:8080/health/live
 - Readiness: http://localhost:8080/health/ready
 
-The seed adds both organisations with users, importers, ports and October to December 2026 exchange rates. It is safe to run again.
+The seed adds both organisations with users, importers, ports, approval rules and October to December 2026 exchange rates. It is safe to run again.
 
 ## Demo logins (password `Password123!`)
 
-| Organisation | Admin | Broker | Declarant |
+| Organisation | Admin | Brokers | Declarant |
 |---|---|---|---|
-| Alpha Brokerage | admin@alpha.test | broker@alpha.test | declarant@alpha.test |
-| Beta Customs | admin@beta.test | broker@beta.test | declarant@beta.test |
+| Alpha Brokerage | admin@alpha.test | broker@alpha.test, broker2@alpha.test | declarant@alpha.test |
+| Beta Customs | admin@beta.test | broker@beta.test, broker2@beta.test | declarant@beta.test |
 
 ## Stop
 
@@ -63,3 +63,13 @@ TODO
 - Confidence below 70% is marked for checking. Unclear values, such as 05/10/2026 (read day first) or a plain "$" (read as USD), always score below that.
 - Values that a user corrected are never replaced by the reader. The worker also looks every minute for uploads that were never read.
 - A goods line needs an HS code before it can be confirmed.
+- To submit, every value except the category and the quantities must be filled. Each line needs a net weight, because the total cannot be checked without it.
+- Approval rules:
+  - A tariff chapter condition matches when any goods line has the chapter. "Does not equal" is the exact opposite: no line has it.
+  - "Greater than" and "less than" are only offered for value, gross weight and tariff chapter.
+  - Named users must be Brokers or Admins.
+  - Everyone in the group is asked, and the first N approvals count. Submitting is refused when fewer than N people could approve.
+- Nobody can decide on a declaration that they submitted in this or an earlier round.
+- An Admin can reassign a pending approval only to the kind of approver that the rule asked for. If that person was already asked, the first person is just removed, as long as enough people are left.
+- If two people decide at the same time, the first is saved and the second is told to reload.
+- Emails are saved with the change they are about and sent by the worker. If the mail server is down, it tries again every minute for about an hour.

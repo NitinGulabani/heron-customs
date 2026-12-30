@@ -83,4 +83,44 @@ const updateSchema = z
     }
   });
 
-export { createSchema, listSchema, updateSchema };
+// The version that the user was looking at
+const version = z.number().int().min(1);
+
+const submitSchema = z.object({ version }).strict();
+
+const approveSchema = z
+  .object({ version, comment: optional(z.string().trim().max(2000)).default(null) })
+  .strict();
+
+const returnSchema = z
+  .object({
+    version,
+    comment: z.string().trim().min(1, declarationMessages.review.commentNeeded).max(2000),
+  })
+  .strict();
+
+const rejectSchema = z
+  .object({
+    version,
+    reason: z.string().trim().min(1, declarationMessages.review.reasonNeeded).max(2000),
+  })
+  .strict();
+
+const reassignSchema = z
+  .object({
+    version,
+    fromUserId: z.number().int().min(1),
+    toUserId: z.number().int().min(1, "Choose who should review it instead"),
+  })
+  .strict();
+
+export {
+  createSchema,
+  listSchema,
+  updateSchema,
+  submitSchema,
+  approveSchema,
+  returnSchema,
+  rejectSchema,
+  reassignSchema,
+};

@@ -8,6 +8,7 @@ const schemas = {
   exchangeRate: () => import("@/schemas/exchange-rate"),
   setting: () => import("@/schemas/setting"),
   declaration: () => import("@/schemas/declaration"),
+  approvalRule: () => import("@/schemas/approval-rule"),
 } as const;
 
 type SchemaModule = keyof typeof schemas;

@@ -110,6 +110,7 @@ model Organisation {
   webhooks      Webhook[]
   exports       Export[]
   auditLogs     AuditLog[]
+  emails        Email[]
 
   @@map("organisations")
 }
@@ -258,17 +259,18 @@ model Declaration {
   editedFields    Json?          @map("edited_fields") // corrected by a user, so the reader must not touch them: ["currency", "lines"]
 
   // Set on submit
-  submittedById     Int?      @map("submitted_by_id") @db.UnsignedInt
-  submittedAt       DateTime? @map("submitted_at")
-  baseCurrency      String?   @map("base_currency") @db.Char(3)
-  exchangeRate      Decimal?  @map("exchange_rate") @db.Decimal(18, 8)
-  baseValue         Decimal?  @map("base_value") @db.Decimal(18, 2)
-  ruleId            Int?      @map("rule_id") @db.UnsignedInt
-  ruleName          String?   @map("rule_name") @db.VarChar(255) // kept if rule is deleted
-  requiredApprovals Int?      @map("required_approvals") @db.UnsignedTinyInt
+  submittedById     Int?           @map("submitted_by_id") @db.UnsignedInt
+  submittedAt       DateTime?      @map("submitted_at")
+  baseCurrency      String?        @map("base_currency") @db.Char(3)
+  exchangeRate      Decimal?       @map("exchange_rate") @db.Decimal(18, 8)
+  baseValue         Decimal?       @map("base_value") @db.Decimal(18, 2)
+  ruleId            Int?           @map("rule_id") @db.UnsignedInt
+  ruleName          String?        @map("rule_name") @db.VarChar(255) // kept if rule is deleted
+  requiredApprovals Int?           @map("required_approvals") @db.UnsignedTinyInt
+  approverGroup     ApproverGroup? @map("approver_group") // kept, because the rule can change later
   priority          Priority?
-  reviewRound       Int       @default(0) @map("review_round")
-  rejectReason      String?   @map("reject_reason") @db.Text
+  reviewRound       Int            @default(0) @map("review_round")
+  rejectReason      String?        @map("reject_reason") @db.Text
 
   // Customs
   deadlineAt         DateTime  @map("deadline_at") // UTC; recalculate unlodged ones if date, port, cut-off or lead days change
@@ -393,6 +395,27 @@ model WebhookDelivery {
 
   @@index([webhookId, createdAt])
   @@map("webhook_deliveries")
+}
+
+// Written in the same transaction as the change it is about, then sent by the worker
+model Email {
+  id             Int       @id @default(autoincrement()) @db.UnsignedInt
+  organisationId Int       @map("organisation_id") @db.UnsignedInt
+  declarationId  Int       @map("declaration_id") @db.UnsignedInt
+  recipient      String    @db.VarChar(191)
+  subject        String    @db.VarChar(255)
+  body           String    @db.Text
+  status         JobStatus @default(PENDING)
+  attempts       Int       @default(0) @db.UnsignedTinyInt
+  lastError      String?   @map("last_error") @db.Text
+  createdAt      DateTime  @default(now()) @map("created_at")
+  sentAt         DateTime? @map("sent_at")
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+
+  @@index([status]) // the worker looks for unsent emails
+  @@index([organisationId, declarationId])
+  @@map("emails")
 }
 
 model Export {

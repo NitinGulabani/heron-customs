@@ -3,7 +3,8 @@ import { Redis } from "ioredis";
 import { config } from "@/config";
 import logger from "@/config/log";
 import { prisma } from "@/db";
-import { closeQueue, INVOICE_READING_QUEUE } from "@/queue";
+import { closeQueue, EMAIL_QUEUE, INVOICE_READING_QUEUE } from "@/queue";
+import { EmailService } from "@/services/email";
 import { InvoiceReadingService } from "@/services/invoice-reading";
 
 const SWEEP_INTERVAL = 60_000;
@@ -29,7 +30,22 @@ worker.on("failed", (job, error) => {
   ).catch((cause) => logger.error("Could not save the reading failure", cause));
 });
 
+const emailWorker = new Worker<{ emailId: number }>(
+  EMAIL_QUEUE,
+  async ({ data }) => EmailService.send(data.emailId),
+  { connection, concurrency: 5 },
+);
+
+emailWorker.on("error", (error) => logger.error("Email worker failed", error));
+emailWorker.on("failed", (job, error) => {
+  logger.error(`Sending email ${job?.data.emailId} failed`, error);
+});
+
 const sweep = () => {
+  EmailService.queueUnsent()
+    .then((count) => count && logger.info(`Queued ${count} unsent emails`))
+    .catch((error) => logger.error("Could not queue unsent emails", error));
+
   InvoiceReadingService.queueUnread()
     .then((count) => count && logger.info(`Queued ${count} unread invoices`))
     .catch((error) => logger.error("Could not queue unread invoices", error));
@@ -41,7 +57,8 @@ logger.info("Worker started");
 
 const stop = async () => {
   clearInterval(timer);
-  await worker.close(); // waits for the invoices being read
+  // Waits for the invoices being read and the emails being sent
+  await Promise.all([worker.close(), emailWorker.close()]);
   await closeQueue();
   connection.disconnect();
   await prisma.$disconnect();

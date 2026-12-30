@@ -32,6 +32,12 @@ const MENU_ITEMS: MenuItem[] = [
     permission: "exchangeRate.view",
   },
   {
+    label: "Approval Rules",
+    icon: "clipboardCheck",
+    href: "approvalRules",
+    permission: "approvalRule.view",
+  },
+  {
     label: "Settings",
     icon: "settings",
     href: "settings",

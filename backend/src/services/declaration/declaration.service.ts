@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { Prisma } from "@/generated/prisma/client";
 import logger from "@/config/log";
 import { requireUser } from "@/lib/helper/user.helper";
 import { NotFound, Validation } from "@/exceptions";
@@ -35,17 +36,37 @@ const cleanFileName = (name: string) => {
   return characters.slice(-255).join("") || "invoice.pdf";
 };
 
+// [old, new] in the audit log
+const newValue = (changes: Prisma.JsonValue, field: string) => {
+  if (!changes || typeof changes !== "object" || Array.isArray(changes)) return null;
+  const change = changes[field];
+  return Array.isArray(change) && typeof change[1] === "string" ? change[1] : null;
+};
+
+const statusHistory = async (organisationId: number, id: number) => {
+  const entries = await declarationRepo.findStatusHistory(organisationId, id);
+
+  return entries.map(({ changes, user, ...entry }) => ({
+    ...entry,
+    status: entry.action === "created" ? "RECEIVED" : newValue(changes, "status"),
+    comment: newValue(changes, "comment"),
+    approver: newValue(changes, "approver"),
+    userName: user?.name ?? null,
+  }));
+};
+
 const detail = async ({ id, user }: BaseType & { id: number }) => {
+  const actor = requireUser(user);
   const declaration = await declarationRepo.findById({
     id,
-    condition: visibleDeclarations(requireUser(user)),
+    condition: visibleDeclarations(actor),
   });
 
   if (!declaration) {
     throw new NotFound(declarationMessages.notFound);
   }
 
-  return declaration;
+  return { ...declaration, history: await statusHistory(actor.organisationId, id) };
 };
 
 const create = async ({ data, file, user }: CreateDeclarationType) => {

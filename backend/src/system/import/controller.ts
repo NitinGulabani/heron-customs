@@ -8,6 +8,7 @@ const controllers = {
   exchangeRate: () => import("@/controllers/exchange-rate"),
   setting: () => import("@/controllers/setting"),
   declaration: () => import("@/controllers/declaration"),
+  approvalRule: () => import("@/controllers/approval-rule"),
 } as const;
 
 const controller = <T extends keyof typeof controllers>(key: T) =>

@@ -27,6 +27,7 @@ const permissionMap = {
   port: { prefix: "ports" },
   exchangeRate: { prefix: "exchange_rates" },
   declaration: { prefix: "declarations" },
+  approvalRule: { prefix: "approval_rules" },
 
   /* Plan & subscription */
   plan: { prefix: "plans" },

@@ -1,4 +1,5 @@
-import { DeclarationStatus, GoodsCategory, ReadingStatus } from "@/enums/declaration";
+import { ApproverGroup, Priority } from "@/enums/approval-rule";
+import { DeclarationStatus, Decision, GoodsCategory, ReadingStatus } from "@/enums/declaration";
 
 type NamedType = {
   id: number;
@@ -33,6 +34,27 @@ type GoodsLineType = {
   confidence: ConfidenceType | null;
 };
 
+type ReviewType = {
+  id: number;
+  round: number;
+  decision: Decision;
+  comment: string | null;
+  decidedAt: string | null;
+  user: NamedType & { role: string };
+};
+
+type StatusHistoryType = {
+  id: number;
+  action: string;
+  /** Only when the step changed the state. */
+  status: DeclarationStatus | null;
+  comment: string | null;
+  /** Who took over, when an approval was reassigned. */
+  approver: string | null;
+  userName: string | null;
+  createdAt: string;
+};
+
 type DeclarationDetailType = Omit<DeclarationType, "importer" | "port"> & {
   version: number;
   fileName: string;
@@ -49,6 +71,27 @@ type DeclarationDetailType = Omit<DeclarationType, "importer" | "port"> & {
   importer: NamedType & { country: string };
   port: NamedType & { timezone: string; cutOffTime: string };
   lines: GoodsLineType[];
+
+  submittedAt: string | null;
+  submittedBy: NamedType | null;
+  baseCurrency: string | null;
+  exchangeRate: string | null;
+  baseValue: string | null;
+  ruleName: string | null;
+  requiredApprovals: number | null;
+  approverGroup: ApproverGroup | null;
+  priority: Priority | null;
+  reviewRound: number;
+  rejectReason: string | null;
+  reviews: ReviewType[];
+  history: StatusHistoryType[];
 };
 
-export type { ConfidenceType, DeclarationType, DeclarationDetailType, GoodsLineType };
+export type {
+  ConfidenceType,
+  DeclarationType,
+  DeclarationDetailType,
+  GoodsLineType,
+  ReviewType,
+  StatusHistoryType,
+};

@@ -9,6 +9,7 @@ import { InputVariant } from "@/ui/input/base/enum";
 
 import { Confidence, ReadingStatusBadge } from "@/components/declaration";
 import { isReading } from "@/components/declaration/reading";
+import { Button as PermissionButton } from "@/components/toolkit";
 import { GoodsCategory, ReadingStatus } from "@/enums/declaration";
 import { useApiMutation, useToast } from "@/hooks";
 import { countryOptions, currencyOptions, toHsCodeText, toOptions } from "@/lib/formatter";
@@ -58,6 +59,7 @@ const DeclarationReviewForm = ({ declaration }: { declaration: DeclarationDetail
   // What the form was filled from. Its version is sent back when saving.
   const [opened, setOpened] = useState(declaration);
   const [conflict, setConflict] = useState<string | null>(null);
+  const [problems, setProblems] = useState<string[]>([]);
 
   const countries = useMemo(() => [NOT_SET, ...countryOptions()], []);
   const currencies = useMemo(() => [NOT_SET, ...currencyOptions()], []);
@@ -74,6 +76,7 @@ const DeclarationReviewForm = ({ declaration }: { declaration: DeclarationDetail
   const show = (latest: DeclarationDetailType) => {
     setOpened(latest);
     setConflict(null);
+    setProblems([]);
     reset(toValues(latest));
   };
 
@@ -96,6 +99,18 @@ const DeclarationReviewForm = ({ declaration }: { declaration: DeclarationDetail
         return;
       }
       handleServerError({ error, handler: showMessage, setError });
+    },
+  });
+
+  const { mutate: send, isPending: isSending } = useApiMutation({
+    success: ({ data }) => show(data),
+    error: (error) => {
+      if (error.status === 409) {
+        setProblems([error.message]);
+        return;
+      }
+      // Without a status, it is a message for each field that is not ready
+      setProblems(error.status ? [error.message] : Object.values(error).map(String));
     },
   });
 
@@ -256,8 +271,36 @@ const DeclarationReviewForm = ({ declaration }: { declaration: DeclarationDetail
         {errors.lines?.message && <p className="text-sm text-danger">{errors.lines.message}</p>}
       </Section>
 
-      <div className="flex justify-end">
+      {problems.length > 0 && (
+        <div role="alert" className="rounded-md border border-danger p-3 text-sm">
+          <p className="font-medium">This declaration was not submitted:</p>
+          <ul className="list-disc pl-5">
+            {problems.map((problem) => (
+              <li key={problem}>{problem}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        {isDirty && (
+          <span className="text-sm text-muted-foreground">Save your changes before you submit.</span>
+        )}
         <Button type="submit" icon="save" label="Save" loading={isPending} disabled={!isDirty} />
+        <PermissionButton
+          icon="send"
+          label="Submit for review"
+          permission="declaration.submit"
+          loading={isSending}
+          disabled={isDirty || conflict !== null}
+          onClick={() =>
+            send({
+              endpoint: "declaration.submit",
+              params: { id: opened.id },
+              data: { version: opened.version },
+            })
+          }
+        />
       </div>
     </form>
   );

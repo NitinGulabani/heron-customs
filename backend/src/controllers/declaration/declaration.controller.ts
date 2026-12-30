@@ -1,8 +1,21 @@
 import { CreateContext, DetailContext, ListContext, UpdateContext } from "@/types/api/controller";
 import { response } from "@/lib/response";
 import declarationMessages from "@/messages/declaration";
-import { CreateDeclarationDto, UpdateDeclarationDto } from "@/schemas/declaration";
-import { DeclarationReviewService, DeclarationService } from "@/services/declaration";
+import {
+  ApproveDeclarationDto,
+  CreateDeclarationDto,
+  ReassignDeclarationDto,
+  RejectDeclarationDto,
+  ReturnDeclarationDto,
+  SubmitDeclarationDto,
+  UpdateDeclarationDto,
+} from "@/schemas/declaration";
+import {
+  DeclarationDecisionService,
+  DeclarationReviewService,
+  DeclarationService,
+  DeclarationSubmitService,
+} from "@/services/declaration";
 
 const create = async ({ req, data, user }: CreateContext<CreateDeclarationDto>) => {
   const result = await DeclarationService.create({ data, file: req.file, user });
@@ -28,6 +41,59 @@ const update = async ({ params, data, user }: UpdateContext<UpdateDeclarationDto
   return response({ data: result, message: declarationMessages.update });
 };
 
+const submit = async ({ params, data, user }: UpdateContext<SubmitDeclarationDto>) => {
+  const { version } = data;
+  const result = await DeclarationSubmitService.submit({ id: params.id, version, user });
+  const { done, autoRejected } = declarationMessages.submit;
+
+  return response({ data: result, message: result.status === "REJECTED" ? autoRejected : done });
+};
+
+const approve = async ({ params, data, user }: UpdateContext<ApproveDeclarationDto>) => {
+  const { version, comment } = data;
+  const result = await DeclarationDecisionService.approve({ id: params.id, version, comment, user });
+
+  return response({ data: result, message: declarationMessages.review.approve });
+};
+
+const returnToSender = async ({ params, data, user }: UpdateContext<ReturnDeclarationDto>) => {
+  const { version, comment } = data;
+  const result = await DeclarationDecisionService.returnToSender({
+    id: params.id,
+    version,
+    comment,
+    user,
+  });
+
+  return response({ data: result, message: declarationMessages.review.returned });
+};
+
+const reject = async ({ params, data, user }: UpdateContext<RejectDeclarationDto>) => {
+  const { version, reason } = data;
+  const result = await DeclarationDecisionService.reject({ id: params.id, version, reason, user });
+
+  return response({ data: result, message: declarationMessages.review.reject });
+};
+
+const approvers = async ({ params, user }: DetailContext) => {
+  const result = await DeclarationDecisionService.approvers({ id: params.id, user });
+
+  return response({ data: result, message: declarationMessages.review.approvers });
+};
+
+const reassign = async ({ params, data, user }: UpdateContext<ReassignDeclarationDto>) => {
+  const { version, fromUserId, toUserId } = data;
+  const result = await DeclarationDecisionService.reassign({
+    id: params.id,
+    version,
+    fromUserId,
+    toUserId,
+    user,
+  });
+
+  return response({ data: result, message: declarationMessages.review.reassign });
+};
+
 // Sends the PDF itself instead of JSON
 const file = async ({ params, user, res }: DetailContext) => {
   const { content, fileName } = await DeclarationService.file({ id: params.id, user });
@@ -42,6 +108,18 @@ const file = async ({ params, user, res }: DetailContext) => {
   return { response: content, status: 200 };
 };
 
-const DeclarationController = { create, list, detail, update, file };
+const DeclarationController = {
+  create,
+  list,
+  detail,
+  update,
+  submit,
+  approve,
+  returnToSender,
+  reject,
+  approvers,
+  reassign,
+  file,
+};
 
 export default DeclarationController;

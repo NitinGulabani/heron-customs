@@ -55,6 +55,13 @@ const modules = {
     tenant: true,
   },
 
+  "approval-rules": {
+    endpoints: endpoint("approvalRule"),
+    controller: controller("approvalRule"),
+    middleware: ["auth", "permission"],
+    tenant: true,
+  },
+
   declarations: {
     endpoints: endpoint("declaration"),
     controller: controller("declaration"),

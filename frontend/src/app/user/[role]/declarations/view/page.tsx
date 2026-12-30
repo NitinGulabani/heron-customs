@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { Detail, Loader, PageLayout, Section } from "@/ui";
@@ -6,17 +7,19 @@ import {
   DeclarationStatusBadge,
   InvoiceDetails,
   InvoicePreview,
+  ReviewDetails,
+  StatusHistory,
   refreshWhileReading,
 } from "@/components/declaration";
 import { Error } from "@/components/error";
-import { DeclarationReviewForm } from "@/components/form";
+import { DecisionActions, DeclarationReviewForm, ReassignModal } from "@/components/form";
 import { useAccess } from "@/components/toolkit";
 
 import { useApi } from "@/hooks";
-import { DeclarationStatus } from "@/enums/declaration";
+import { DeclarationStatus, Decision } from "@/enums/declaration";
 import { formatDay, formatInZone } from "@/lib/formatter";
 import { useUser } from "@/stores/user";
-import { DeclarationDetailType } from "@/types/declaration";
+import { DeclarationDetailType, ReviewType } from "@/types/declaration";
 
 const EDITABLE = [DeclarationStatus.RECEIVED, DeclarationStatus.RETURNED];
 
@@ -24,6 +27,7 @@ const DeclarationViewPage = () => {
   const { id = "" } = useParams();
   const { user } = useUser();
   const { can } = useAccess();
+  const [reassigning, setReassigning] = useState<ReviewType | null>(null);
   const { data, isLoading, status } = useApi({
     endpoint: "declaration.detail",
     params: { id },
@@ -42,6 +46,15 @@ const DeclarationViewPage = () => {
 
   const { importer, port } = declaration;
   const canEdit = can("declaration.update") && EDITABLE.includes(declaration.status);
+  const canDecide =
+    can("declaration.decide") &&
+    declaration.status === DeclarationStatus.IN_REVIEW &&
+    declaration.reviews.some(
+      (review) =>
+        review.round === declaration.reviewRound &&
+        review.decision === Decision.PENDING &&
+        review.user.id === user?.id,
+    );
   const zone = user?.organisation?.timezone;
 
   return (
@@ -68,6 +81,10 @@ const DeclarationViewPage = () => {
           </div>
         </Section>
 
+        {canDecide && <DecisionActions declaration={declaration} />}
+
+        <ReviewDetails declaration={declaration} zone={zone} onReassign={setReassigning} />
+
         {canEdit ? (
           <DeclarationReviewForm key={declaration.id} declaration={declaration} />
         ) : (
@@ -77,7 +94,14 @@ const DeclarationViewPage = () => {
         <Section title="Document">
           <InvoicePreview id={id} fileName={declaration.fileName} />
         </Section>
+        <StatusHistory history={declaration.history} zone={zone} />
       </PageLayout.Content>
+
+      <ReassignModal
+        declaration={declaration}
+        review={reassigning}
+        close={() => setReassigning(null)}
+      />
     </PageLayout>
   );
 };

@@ -42,6 +42,65 @@ const declaration = {
     permission: declarations.update.key,
   },
 
+  submit: {
+    method: "post",
+    path: "submit/:id",
+    validator: {
+      params: schema("shared.idSchema"),
+      body: schema("declaration.submitSchema"),
+    },
+    permission: declarations.submit.key,
+  },
+
+  approve: {
+    method: "post",
+    path: "approve/:id",
+    validator: {
+      params: schema("shared.idSchema"),
+      body: schema("declaration.approveSchema"),
+    },
+    permission: declarations.decide.key,
+  },
+
+  returnToSender: {
+    method: "post",
+    path: "return/:id",
+    validator: {
+      params: schema("shared.idSchema"),
+      body: schema("declaration.returnSchema"),
+    },
+    permission: declarations.decide.key,
+  },
+
+  reject: {
+    method: "post",
+    path: "reject/:id",
+    validator: {
+      params: schema("shared.idSchema"),
+      body: schema("declaration.rejectSchema"),
+    },
+    permission: declarations.decide.key,
+  },
+
+  approvers: {
+    method: "get",
+    path: "approvers/:id",
+    validator: {
+      params: schema("shared.idSchema"),
+    },
+    permission: declarations.reassign.key,
+  },
+
+  reassign: {
+    method: "post",
+    path: "reassign/:id",
+    validator: {
+      params: schema("shared.idSchema"),
+      body: schema("declaration.reassignSchema"),
+    },
+    permission: declarations.reassign.key,
+  },
+
   file: {
     method: "get",
     path: "file/:id",

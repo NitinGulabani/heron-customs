@@ -16,4 +16,5 @@ export const ApiKey = model(prisma.apiKey, "apiKey");
 export const Webhook = model(prisma.webhook, "webhook");
 export const WebhookDelivery = model(prisma.webhookDelivery, "webhookDelivery");
 export const Export = model(prisma.export, "export");
+export const Email = model(prisma.email, "email");
 export const AuditLog = model(prisma.auditLog, "auditLog");

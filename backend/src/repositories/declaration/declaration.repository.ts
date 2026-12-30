@@ -1,7 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { QueryType } from "@/enums/database";
 import { find, findById } from "@/providers/database";
-import { Declaration } from "@/models";
+import { AuditLog, Declaration } from "@/models";
 import { PageResult } from "@/types/user";
 import { declarationDetailQuery, declarationListQuery } from "./query";
 import { DeadlineGroupParams, DeclarationDetail, DeclarationListItem } from "./type";
@@ -43,6 +43,36 @@ const findDeclarationFile = async ({ id, condition }: VisibleCondition & { id: n
   });
 };
 
+const STATUS_ACTIONS = [
+  "created",
+  "submitted",
+  "auto_rejected",
+  "approved",
+  "returned",
+  "rejected",
+  "reassigned",
+];
+
+// The steps of the workflow only. The full audit history is for Admins.
+const findStatusHistory = async (organisationId: number, declarationId: number) => {
+  return AuditLog.findMany({
+    where: {
+      organisationId,
+      declarationId,
+      entityType: "DECLARATION",
+      action: { in: STATUS_ACTIONS },
+    },
+    select: {
+      id: true,
+      action: true,
+      changes: true,
+      createdAt: true,
+      user: { select: { name: true } },
+    },
+    orderBy: { id: "asc" },
+  });
+};
+
 // Unlodged declarations with the same port and arrival date share a deadline
 const findDeadlineGroups = async (organisationId: number, portId?: number) => {
   return Declaration.groupBy({
@@ -74,6 +104,7 @@ const DeclarationRepository = {
   find: findDeclarations,
   findById: findDeclarationById,
   findFile: findDeclarationFile,
+  findStatusHistory,
   findDeadlineGroups,
   updateDeadlines,
 };

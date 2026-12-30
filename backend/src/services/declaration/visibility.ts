@@ -25,4 +25,15 @@ const visibleDeclarations = (user: AuthUser): Prisma.DeclarationWhereInput => {
   };
 };
 
-export { visibleDeclarations };
+// Someone who was asked to decide may still act on a declaration that a
+// colleague has just decided, so that they are told what happened
+const decidableDeclarations = (user: AuthUser): Prisma.DeclarationWhereInput => {
+  const { id: userId, organisationId } = user;
+
+  return {
+    organisationId,
+    OR: [visibleDeclarations(user), { reviews: { some: { userId } } }],
+  };
+};
+
+export { visibleDeclarations, decidableDeclarations };

@@ -57,5 +57,15 @@ const reviewSchema = z.object({
 
 type ReviewValues = z.infer<typeof reviewSchema>;
 
-export { uploadSchema, reviewSchema };
+const commentSchema = z.object({ comment: z.string().trim().max(2000) });
+
+const requiredCommentSchema = z.object({
+  comment: z.string().trim().min(1, "This cannot be empty").max(2000),
+});
+
+const reassignSchema = z.object({
+  toUserId: z.number({ error: "Choose who should review it instead" }),
+});
+
+export { uploadSchema, reviewSchema, commentSchema, requiredCommentSchema, reassignSchema };
 export type { ReviewValues };

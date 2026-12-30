@@ -1,6 +1,7 @@
 import { Badge } from "@/ui";
 import { titleCase } from "@/lib/formatter";
-import { DeclarationStatus, ReadingStatus } from "@/enums/declaration";
+import { Priority } from "@/enums/approval-rule";
+import { DeclarationStatus, Decision, ReadingStatus } from "@/enums/declaration";
 
 const statusVariant = {
   [DeclarationStatus.RECEIVED]: "info",
@@ -20,6 +21,20 @@ const readingVariant = {
   [ReadingStatus.FAILED]: "error",
 } as const;
 
+const priorityVariant = {
+  [Priority.LOW]: "default",
+  [Priority.NORMAL]: "info",
+  [Priority.HIGH]: "warning",
+  [Priority.URGENT]: "error",
+} as const;
+
+const decisionVariant = {
+  [Decision.PENDING]: "default",
+  [Decision.APPROVED]: "success",
+  [Decision.RETURNED]: "warning",
+  [Decision.REJECTED]: "error",
+} as const;
+
 const DeclarationStatusBadge = ({ value }: { value: DeclarationStatus }) => (
   <Badge label={titleCase(value)} variant={statusVariant[value]} />
 );
@@ -28,4 +43,12 @@ const ReadingStatusBadge = ({ value }: { value: ReadingStatus }) => (
   <Badge label={titleCase(value)} variant={readingVariant[value]} />
 );
 
-export { DeclarationStatusBadge, ReadingStatusBadge };
+const PriorityBadge = ({ value }: { value: Priority }) => (
+  <Badge label={titleCase(value)} variant={priorityVariant[value]} />
+);
+
+const DecisionBadge = ({ value }: { value: Decision }) => (
+  <Badge label={titleCase(value)} variant={decisionVariant[value]} />
+);
+
+export { DeclarationStatusBadge, DecisionBadge, PriorityBadge, ReadingStatusBadge };

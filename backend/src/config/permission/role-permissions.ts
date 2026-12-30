@@ -9,6 +9,7 @@ const {
   exchangeRates,
   settings,
   declarations,
+  approvalRules,
 } = permissionConfig;
 
 const declarantPermissions = [
@@ -19,13 +20,20 @@ const declarantPermissions = [
   declarations.view.key,
   declarations.create.key,
   declarations.update.key,
+  declarations.submit.key,
 ];
 
 const rolePermissions: Record<Role, string[]> = {
   DECLARANT: declarantPermissions,
-  BROKER: [sessions.view.key, declarations.view.key],
+  BROKER: [sessions.view.key, declarations.view.key, declarations.decide.key],
   ADMIN: [
     ...declarantPermissions,
+    declarations.decide.key, // only when a rule asks for them
+    declarations.reassign.key,
+    approvalRules.view.key,
+    approvalRules.create.key,
+    approvalRules.update.key,
+    approvalRules.remove.key,
     ports.create.key,
     ports.update.key,
     exchangeRates.view.key,

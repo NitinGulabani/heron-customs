@@ -117,6 +117,43 @@ const permissionConfig = {
       name: "Update",
       description: "Allows correcting declarations and their goods lines.",
     },
+    submit: {
+      key: "declarations.submit",
+      name: "Submit",
+      description: "Allows sending declarations for review.",
+    },
+    decide: {
+      key: "declarations.decide",
+      name: "Decide",
+      description: "Allows approving, returning and rejecting declarations.",
+    },
+    reassign: {
+      key: "declarations.reassign",
+      name: "Reassign",
+      description: "Allows giving a pending approval to someone else.",
+    },
+  },
+  approvalRules: {
+    view: {
+      key: "approval_rules.view",
+      name: "View",
+      description: "Allows viewing approval rules and their history.",
+    },
+    create: {
+      key: "approval_rules.create",
+      name: "Create",
+      description: "Allows creating approval rules.",
+    },
+    update: {
+      key: "approval_rules.update",
+      name: "Update",
+      description: "Allows editing, reordering and turning off approval rules.",
+    },
+    remove: {
+      key: "approval_rules.remove",
+      name: "Remove",
+      description: "Allows deleting approval rules.",
+    },
   },
 };
 

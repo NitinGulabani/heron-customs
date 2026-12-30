@@ -8,6 +8,7 @@ const endpoints = {
   exchangeRate: () => import("@/config/api/endpoints/exchange-rate"),
   setting: () => import("@/config/api/endpoints/setting"),
   declaration: () => import("@/config/api/endpoints/declaration"),
+  approvalRule: () => import("@/config/api/endpoints/approval-rule"),
 } as const;
 
 export const endpoint = <T extends keyof typeof endpoints>(key: T) =>

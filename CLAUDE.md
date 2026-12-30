@@ -8,6 +8,9 @@ Customs brokers upload commercial invoices, correct what was read, get approvals
   - Request path: `config/api` (routes, permissions) → `schemas` (zod) → `controllers` → `services` → `repositories` → `models`.
   - `lib/invoice/` reads PDFs. It has no database or network access. `services/invoice-reading/` saves the result.
   - `services/declaration/visibility.ts` is the only place that decides who sees which declaration.
+  - `services/declaration/`: `submit.service.ts` checks and submits, `decision.service.ts` approves, returns, rejects and reassigns, `approvers.ts` decides who may approve.
+  - `lib/approval/` matches rules. `services/approval-rule/` manages them.
+  - `services/email/` saves emails in the `emails` table, and `mail.ts` sends them from the worker.
   - `prisma/migrations/`, `tests/` (`tests/fixtures/` holds the sample PDFs, `tests/pdf.ts` builds more).
 - `frontend/` React, Vite, Tailwind. Pages in `src/app`, forms in `src/components/form`, shared controls in `src/ui`.
 - `nginx/` serves the frontend and balances `/api`. `samples/` holds the example invoices.
@@ -35,7 +38,9 @@ After changing `schema.prisma`, add a migration folder and run `npx prisma gener
 - No `any` in new code (older code has some), and no `@ts-ignore`.
 - Money and weights are decimals and travel as text. Never use floats. Weights are kilograms with 3 decimals.
 - Every change to a declaration or its lines increases `version` and writes an `AuditLog` in the same transaction.
-- Lock the organisation before the declaration (`lockRow`), to avoid deadlocks.
+- Lock the organisation before the declaration (`changeDeclaration` or `lockRow`), to avoid deadlocks. Rule changes lock the organisation for update.
+- Delete rows by id, not by `declarationId`. MySQL locks the gaps, and two submissions at once then deadlock.
+- Create emails in the same transaction as the change, and queue them after it.
 - Fields in `editedFields` were corrected by a user. The reader must not touch them.
 - Never delete files or database data without asking.
 
@@ -50,15 +55,18 @@ After changing `schema.prisma`, add a migration folder and run `npx prisma gener
 - Sign-in, users, sessions, roles and permissions
 - Importers, ports, exchange rates, organisation settings, lodgement deadlines
 - Invoice upload, storage, reading in the worker, and the review screen
+- Submit with currency conversion, approval rules with history, approve, return, reject, reassign (6, 7, 8)
+- Emails for approvals, returns and rejections (part of 14)
+- Seeded second brokers and approval rules
 
 ## Left
 
-- Submit, approval rules, broker decisions, reassigning, currency conversion (6, 7, 8)
 - Lodge, hold and clear, with Late and Due soon marks (6, 9)
 - List filters and sorting, live updates, who is viewing (10, 11)
-- Public API, OpenAPI, webhooks, emails (12, 13, 14)
+- Public API, OpenAPI, webhooks (12, 13)
+- Email to Admins when customs holds a declaration (14)
 - Reports, CSV export, audit history screen (15, 16)
-- Seeded declarations and rules, and the 200,000 declaration command
+- Seeded declarations, and the 200,000 declaration command
 
 ## Invoice reader limits
 

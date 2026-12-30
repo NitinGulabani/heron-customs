@@ -105,4 +105,60 @@ const createPort = async (organisationId: number) => {
   });
 };
 
-export { PASSWORD, TAX_NUMBER, startApi, createOrganisation, createUser, createImporter, createPort };
+type LineInput = { hsCode?: string | null; netWeightKg?: string | null; confirmed?: boolean };
+
+type DeclarationInput = {
+  organisationId: number;
+  importerId: number;
+  portId: number;
+  currency?: string | null;
+  totalValue?: string;
+  grossWeightKg?: string;
+  originCountry?: string;
+  lines?: LineInput[];
+};
+
+// A read and checked declaration, ready to submit
+const createDeclaration = async ({ organisationId, lines = [{}], ...data }: DeclarationInput) => {
+  return prisma.declaration.create({
+    data: {
+      organisationId,
+      arrivalDate: new Date("2026-12-07T00:00:00.000Z"),
+      deadlineAt: new Date("2026-12-04T15:00:00.000Z"),
+      fileKey: `${organisationId}/invoices/test.pdf`,
+      fileName: "test.pdf",
+      readingStatus: "DONE",
+      exporterName: "Test exporter",
+      invoiceNumber: "T-1",
+      invoiceDate: new Date("2026-10-05T00:00:00.000Z"),
+      currency: "EUR",
+      totalValue: "1000",
+      grossWeightKg: "100",
+      originCountry: "CN",
+      ...data,
+      lines: {
+        create: lines.map((line, index) => ({
+          position: index + 1,
+          description: `Line ${index + 1}`,
+          hsCode: "940360",
+          quantity: "1",
+          netWeightKg: "10",
+          confirmed: true,
+          ...line,
+        })),
+      },
+    },
+    select: { id: true, version: true },
+  });
+};
+
+export {
+  PASSWORD,
+  TAX_NUMBER,
+  startApi,
+  createOrganisation,
+  createUser,
+  createImporter,
+  createPort,
+  createDeclaration,
+};

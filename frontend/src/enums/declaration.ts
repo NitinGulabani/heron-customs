@@ -25,4 +25,11 @@ enum GoodsCategory {
   OTHER = "OTHER",
 }
 
-export { DeclarationStatus, ReadingStatus, GoodsCategory };
+enum Decision {
+  PENDING = "PENDING",
+  APPROVED = "APPROVED",
+  RETURNED = "RETURNED",
+  REJECTED = "REJECTED",
+}
+
+export { DeclarationStatus, ReadingStatus, GoodsCategory, Decision };

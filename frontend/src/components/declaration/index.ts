@@ -1,4 +1,11 @@
-export { DeclarationStatusBadge, ReadingStatusBadge } from "./status";
+export {
+  DeclarationStatusBadge,
+  DecisionBadge,
+  PriorityBadge,
+  ReadingStatusBadge,
+} from "./status";
+export { ReviewDetails } from "./review-details";
+export { StatusHistory } from "./status-history";
 export { Confidence } from "./confidence";
 export { refreshWhileReading } from "./reading";
 export { InvoiceDetails } from "./invoice-details";

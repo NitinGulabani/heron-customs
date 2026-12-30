@@ -51,6 +51,55 @@ const exchangeRates = {
   ],
 };
 
+const chapterIn = (value: string[]) => ({ field: "TARIFF_CHAPTER", operator: "ONE_OF", value });
+const originIs = (value: string) => ({ field: "ORIGIN_COUNTRY", operator: "EQUALS", value });
+const valueOver = (value: string) => ({ field: "VALUE", operator: "GREATER_THAN", value });
+const heavierThan = (value: string) => ({ field: "GROSS_WEIGHT", operator: "GREATER_THAN", value });
+
+// In the order in which they are checked. The first match decides.
+const approvalRules = (highValue: string, apparelValue: string) => [
+  {
+    name: "Embargoed origin",
+    matchType: "AND" as const,
+    conditions: [originIs("KP")],
+    outcome: "AUTO_REJECT" as const,
+    rejectReason: "Goods from this country cannot be imported",
+  },
+  {
+    name: "High value",
+    matchType: "AND" as const,
+    conditions: [valueOver(highValue)],
+    outcome: "REQUIRE_APPROVALS" as const,
+    requiredApprovals: 2,
+    approverGroup: "ALL_BROKERS" as const,
+    priority: "HIGH" as const,
+  },
+  {
+    name: "Bangladeshi apparel over the limit",
+    matchType: "AND" as const,
+    conditions: [chapterIn(["61", "62"]), originIs("BD"), valueOver(apparelValue)],
+    outcome: "REQUIRE_APPROVALS" as const,
+    requiredApprovals: 1,
+    approverGroup: "ALL_ADMINS" as const,
+    priority: "NORMAL" as const,
+  },
+  {
+    name: "Machinery or heavy shipment",
+    matchType: "OR" as const,
+    conditions: [chapterIn(["84", "85"]), heavierThan("10000")],
+    outcome: "REQUIRE_APPROVALS" as const,
+    requiredApprovals: 1,
+    approverGroup: "ALL_BROKERS" as const,
+    priority: "URGENT" as const,
+  },
+];
+
+// Limits are in the base currency: INR for Alpha and EUR for Beta
+const rules = {
+  alpha: approvalRules("5000000", "1000000"),
+  beta: approvalRules("50000", "10000"),
+};
+
 // Safe to run again: it only adds what is missing
 async function seedMasterData(key: "alpha" | "beta", organisationId: number) {
   for (const importer of importers[key]) {
@@ -71,6 +120,27 @@ async function seedMasterData(key: "alpha" | "beta", organisationId: number) {
   });
 }
 
+async function seedRules(key: "alpha" | "beta", organisationId: number) {
+  for (const rule of rules[key]) {
+    if (await prisma.approvalRule.findFirst({ where: { organisationId, name: rule.name } })) continue;
+
+    const last = await prisma.approvalRule.aggregate({
+      where: { organisationId },
+      _max: { position: true },
+    });
+    await prisma.approvalRule.create({
+      data: { ...rule, organisationId, position: (last._max.position ?? 0) + 1 },
+    });
+  }
+}
+
+const people = [
+  { login: "admin", role: "ADMIN" },
+  { login: "broker", role: "BROKER" },
+  { login: "broker2", role: "BROKER" },
+  { login: "declarant", role: "DECLARANT" },
+] as const;
+
 async function main() {
   const passwordHash = await hashPassword(PASSWORD);
 
@@ -80,16 +150,17 @@ async function main() {
       (await prisma.organisation.create({ data }));
 
     await seedMasterData(key, organisation.id);
+    await seedRules(key, organisation.id);
 
-    for (const role of ["ADMIN", "BROKER", "DECLARANT"] as const) {
-      const email = `${role.toLowerCase()}@${key}.test`;
+    for (const { login, role } of people) {
+      const email = `${login}@${key}.test`;
       await prisma.user.upsert({
         where: { email },
         update: {},
         create: {
           email,
           role,
-          name: `${data.name} ${role.toLowerCase()}`,
+          name: `${data.name} ${login}`,
           timezone: data.timezone,
           organisationId: organisation.id,
           passwordHash,

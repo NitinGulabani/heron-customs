@@ -51,6 +51,11 @@ const add = (values: string[], scale: number) => {
   return format(total, scale);
 };
 
+const multiply = (a: string, b: string, scale: number) => {
+  const [first, second] = [split(a), split(b)];
+  return format(rescale(first.units * second.units, first.scale + second.scale, scale), scale);
+};
+
 const compare = (a: string, b: string) => {
   const scale = Math.max(split(a).scale, split(b).scale);
   const difference = split(toScale(a, scale)).units - split(toScale(b, scale)).units;
@@ -110,5 +115,5 @@ const detectNumberStyle = (text: string): NumberStyle => {
   return commas > dots ? "comma" : "dot";
 };
 
-export { add, compare, detectNumberStyle, fitsColumn, parseNumber, toKilograms, toScale };
+export { add, compare, detectNumberStyle, fitsColumn, multiply, parseNumber, toKilograms, toScale };
 export type { NumberStyle, WeightUnit };

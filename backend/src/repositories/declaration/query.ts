@@ -29,6 +29,17 @@ const declarationDetailQuery = {
   category: true,
   confidence: true,
   editedFields: true,
+  submittedAt: true,
+  submittedBy: { select: { id: true, name: true } },
+  baseCurrency: true,
+  exchangeRate: true,
+  baseValue: true,
+  ruleName: true,
+  requiredApprovals: true,
+  approverGroup: true,
+  priority: true,
+  reviewRound: true,
+  rejectReason: true,
   importer: { select: { id: true, name: true, country: true } },
   port: { select: { id: true, name: true, timezone: true, cutOffTime: true } },
   lines: {
@@ -43,6 +54,17 @@ const declarationDetailQuery = {
       confidence: true,
     },
     orderBy: { position: "asc" },
+  },
+  reviews: {
+    select: {
+      id: true,
+      round: true,
+      decision: true,
+      comment: true,
+      decidedAt: true,
+      user: { select: { id: true, name: true, role: true } },
+    },
+    orderBy: [{ round: "asc" }, { id: "asc" }],
   },
 } satisfies Prisma.DeclarationSelect;
 
