@@ -10,6 +10,7 @@ const schemas = {
   declaration: () => import("@/schemas/declaration"),
   approvalRule: () => import("@/schemas/approval-rule"),
   apiKey: () => import("@/schemas/api-key"),
+  webhook: () => import("@/schemas/webhook"),
   publicApi: () => import("@/schemas/public-api"),
 } as const;
 

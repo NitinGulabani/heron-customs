@@ -28,6 +28,7 @@ services:
   
   mysql:
     image: mysql:8.4.13
+    restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: heron
@@ -50,6 +51,7 @@ services:
 
   redis:
     image: redis:7.4.12-alpine
+    restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -58,6 +60,7 @@ services:
   minio:
     # MinIO removed its own images from Docker Hub and quay.io. This is a maintained fork.
     image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    restart: unless-stopped
     command: ["server", "/data"]
     environment:
       MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID}

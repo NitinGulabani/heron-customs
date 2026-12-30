@@ -11,6 +11,7 @@ import {
   InvoicePreview,
   ReviewDetails,
   StatusHistory,
+  Viewers,
   refreshWhileReading,
 } from "@/components/declaration";
 import { Error } from "@/components/error";
@@ -22,7 +23,7 @@ import {
 } from "@/components/form";
 import { useAccess } from "@/components/toolkit";
 
-import { useApi } from "@/hooks";
+import { useApi, useViewers } from "@/hooks";
 import { DeclarationStatus, Decision } from "@/enums/declaration";
 import { formatDay, formatInZone } from "@/lib/formatter";
 import { useUser } from "@/stores/user";
@@ -35,7 +36,11 @@ const DeclarationViewPage = () => {
   const { user } = useUser();
   const { can } = useAccess();
   const [reassigning, setReassigning] = useState<ReviewType | null>(null);
-  const { data, isLoading, status } = useApi({
+  // What someone is typing stays on the page, whatever others change
+  const [isEditing, setIsEditing] = useState(false);
+  const [isDeciding, setIsDeciding] = useState(false);
+  const viewers = useViewers(Number(id) || null);
+  const { data, isLoading, status, error } = useApi({
     endpoint: "declaration.detail",
     params: { id },
     refresh: refreshWhileReading,
@@ -47,8 +52,11 @@ const DeclarationViewPage = () => {
     return <Loader />;
   }
 
-  if (!declaration) {
-    return <Error status={status} />;
+  // A Broker loses sight of a declaration when a colleague decides on it
+  const isGone = error?.status === 404 && !isDeciding;
+
+  if (!declaration || isGone) {
+    return <Error status={error?.status ?? status} />;
   }
 
   const { importer, port } = declaration;
@@ -77,6 +85,8 @@ const DeclarationViewPage = () => {
       />
 
       <PageLayout.Content className="flex-col gap-4">
+        <Viewers viewers={viewers} />
+
         <Section title="Shipment">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <Detail label="State" value={<DeclarationStatusBadge value={declaration.status} />} />
@@ -99,15 +109,23 @@ const DeclarationViewPage = () => {
           </div>
         </Section>
 
-        {canDecide && <DecisionActions declaration={declaration} />}
+        <DecisionActions
+          declaration={declaration}
+          canDecide={canDecide}
+          onTyping={setIsDeciding}
+        />
         {can("declaration.customs") && <CustomsActions declaration={declaration} />}
 
         <CustomsDetails declaration={declaration} zone={zone} />
 
         <ReviewDetails declaration={declaration} zone={zone} onReassign={setReassigning} />
 
-        {canEdit ? (
-          <DeclarationReviewForm key={declaration.id} declaration={declaration} />
+        {canEdit || isEditing ? (
+          <DeclarationReviewForm
+            key={declaration.id}
+            declaration={declaration}
+            onTyping={setIsEditing}
+          />
         ) : (
           <InvoiceDetails declaration={declaration} />
         )}

@@ -14,11 +14,14 @@ Customs brokers upload commercial invoices, correct what was read, get approvals
   - `seed.ts` is the seed command, and `seeds/` makes its declarations and PDFs.
   - `load.ts` is the large load, and `seeds/load.ts` plans its rows. `seeds/bulk-insert.ts` sends a batch as one JSON parameter, because `createMany` is about four times slower.
   - Public API: `config/api/public/` has its endpoints and the OpenAPI description, `middlewares/api-key/` checks the key, rate and access, and `services/public-api/` calls the same services as the app.
-  - `redis.ts` is the one connection for the queues and the rate limit.
+  - `redis.ts` is the one connection for the queues, the rate limit and publishing. The live gateway has its own, because a subscribed connection can do nothing else.
   - `lib/approval/` matches rules. `services/approval-rule/` manages them.
+  - `services/declaration/change.ts` wraps every change of a saved declaration. It locks, compares the state before and after, saves webhook events, and tells open pages after the commit.
+  - `services/webhook/`: `webhook.service.ts` manages webhooks, `delivery.service.ts` saves, sends and retries events. `lib/webhook/` signs, sends and blocks private addresses.
+  - `services/live/`: `gateway.ts` holds the WebSockets of one API copy (`/api/live`), `events.ts` publishes through Redis, `viewers.ts` keeps who is viewing.
   - `services/email/` saves emails in the `emails` table, and `mail.ts` sends them from the worker.
   - `prisma/migrations/`, `tests/` (`tests/fixtures/` holds the sample PDFs, `lib/file/text-pdf.ts` builds more).
-- `frontend/` React, Vite, Tailwind. Pages in `src/app`, forms in `src/components/form`, shared controls in `src/ui`.
+- `frontend/` React, Vite, Tailwind. Pages in `src/app`, forms in `src/components/form`, shared controls in `src/ui`. `src/system/live` connects, and `src/hooks/live` refreshes the queries.
 - `nginx/` serves the frontend and balances `/api`. `samples/` holds the example invoices.
 
 ## Commands
@@ -45,7 +48,12 @@ After changing `schema.prisma`, add a migration folder and run `npx prisma gener
 - No `any` in new code (older code has some), and no `@ts-ignore`.
 - Money and weights are decimals and travel as text. Never use floats. Weights are kilograms with 3 decimals.
 - Every change to a declaration or its lines increases `version` and writes an `AuditLog` in the same transaction.
-- Lock the organisation before the declaration (`changeDeclaration` or `lockRow`), to avoid deadlocks. Rule changes lock the organisation for update.
+- Change a saved declaration only inside `changeDeclaration`, or webhooks and open pages miss it. Changes of many at once (deadlines) publish a `refresh` instead.
+- Lock the organisation before the declaration (`changeDeclaration` or `lockRow`), to avoid deadlocks. Rule and webhook changes lock the organisation for update.
+- `reviewedBy` and `findBrokersWhoSee` in `visibility.ts` say the same thing in two directions. Change them together: a test compares them.
+- Live messages carry ids only, never values.
+- Redis pub/sub ignores the database number, so the channel name includes it. Otherwise the tests would reach the running app.
+- Never send to a webhook URL except through `lib/webhook/post.ts`, which checks the address while connecting.
 - Delete rows by id, not by `declarationId`. MySQL locks the gaps, and two submissions at once then deadlock.
 - Create emails in the same transaction as the change, and queue them after it.
 - Seeded declarations are found by `externalReference` (`DEMO-01`), which is their place in the list. Add new ones at the end.
@@ -73,11 +81,11 @@ After changing `schema.prisma`, add a migration folder and run `npx prisma gener
 - Seeded declarations in every state, with PDFs
 - The command that loads 200,000 declarations, and a list that stays fast with them
 - Public API with keys, rate limit and OpenAPI (12)
+- Live updates and who is viewing (11)
+- Webhooks (13)
 
 ## Left
 
-- Live updates, who is viewing (11)
-- Webhooks (13)
 - Reports, CSV export, audit history screen (15, 16)
 
 ## Invoice reader limits

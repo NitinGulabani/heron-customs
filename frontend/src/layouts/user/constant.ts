@@ -44,6 +44,12 @@ const MENU_ITEMS: MenuItem[] = [
     permission: "apiKey.view",
   },
   {
+    label: "Webhooks",
+    icon: "link",
+    href: "webhooks",
+    permission: "webhook.view",
+  },
+  {
     label: "Settings",
     icon: "settings",
     href: "settings",

@@ -155,6 +155,28 @@ const permissionConfig = {
       description: "Allows revoking API keys.",
     },
   },
+  webhooks: {
+    view: {
+      key: "webhooks.view",
+      name: "View",
+      description: "Allows viewing webhooks, but never their secrets.",
+    },
+    create: {
+      key: "webhooks.create",
+      name: "Create",
+      description: "Allows adding webhooks.",
+    },
+    update: {
+      key: "webhooks.update",
+      name: "Update",
+      description: "Allows turning webhooks on and off.",
+    },
+    remove: {
+      key: "webhooks.remove",
+      name: "Remove",
+      description: "Allows deleting webhooks.",
+    },
+  },
   approvalRules: {
     view: {
       key: "approval_rules.view",

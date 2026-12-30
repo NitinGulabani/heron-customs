@@ -4,7 +4,7 @@ import { Modal } from "@/ui/modal";
 
 import { NewApiKeyType } from "@/types/api-key";
 
-import { CreatedKey } from "./created";
+import { SecretOnce } from "./created";
 import ApiKeyForm from "./form";
 import { ApiKeyFormModalProps } from "./type";
 
@@ -21,7 +21,12 @@ const ApiKeyFormModal = ({ open, close }: ApiKeyFormModalProps) => {
     <Modal open={open} onClose={created ? undefined : finish}>
       <Modal.Form title={created ? "Your new API key" : "Add API Key"} close={finish} size="lg">
         {created ? (
-          <CreatedKey apiKey={created} close={finish} />
+          <SecretOnce
+            name="key"
+            value={created.key}
+            hint="If it gets lost, revoke it and create a new one."
+            close={finish}
+          />
         ) : (
           <ApiKeyForm onCreated={setCreated} />
         )}

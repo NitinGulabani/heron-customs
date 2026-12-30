@@ -17,6 +17,7 @@ import { PortRepository } from "@/repositories/port";
 import { CreateDeclarationDto, ListDeclarationsDto } from "@/schemas/declaration";
 import { Importer, Port, User } from "@/models";
 import { AuditActor, AuditService } from "@/services/audit";
+import { publishLive } from "@/services/live";
 import { getFile, putFile, removeFile } from "@/storage";
 import { BaseType } from "@/types/api/service";
 import { reviewedBy, visibleDeclarations } from "./visibility";
@@ -174,6 +175,8 @@ const create = async ({ data, file, actor }: CreateDeclarationType) => {
   await queueInvoiceReading(id).catch((cause) =>
     logger.error(`Could not queue invoice reading for declaration ${id}`, cause),
   );
+  // No Broker sees a declaration before it is submitted
+  await publishLive({ type: "changed", organisationId, declarationId: id, brokerIds: [] });
 
   return id;
 };

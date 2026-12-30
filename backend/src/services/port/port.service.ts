@@ -5,6 +5,7 @@ import { isUniqueError, lockRow, transaction } from "@/providers/database";
 import { PortRepository } from "@/repositories/port";
 import { CreatePortDto, UpdatePortDto } from "@/schemas/port";
 import { DeadlineService } from "@/services/declaration";
+import { publishLive } from "@/services/live";
 import { BaseType, ListType } from "@/types/api/service";
 
 const portRepo = PortRepository;
@@ -61,8 +62,10 @@ const update = async ({
 }: BaseType & { id: number; data: UpdatePortDto }) => {
   const { organisationId } = requireUser(user);
 
+  let hasNewDeadlines = false;
+
   try {
-    return await transaction(async () => {
+    const saved = await transaction(async () => {
       await lockRow({
         table: "organisations",
         id: organisationId,
@@ -93,10 +96,15 @@ const update = async ({
         port.cutOffTime !== current.cutOffTime
       ) {
         await DeadlineService.recalculate(organisationId, id);
+        hasNewDeadlines = true;
       }
 
       return port;
     }, DeadlineService.TRANSACTION_OPTIONS);
+
+    if (hasNewDeadlines) await publishLive({ type: "refresh", organisationId });
+
+    return saved;
   } catch (error) {
     throw nameTaken(error);
   }

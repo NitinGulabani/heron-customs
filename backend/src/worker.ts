@@ -3,9 +3,10 @@ import { Redis } from "ioredis";
 import { config } from "@/config";
 import logger from "@/config/log";
 import { prisma } from "@/db";
-import { closeQueue, EMAIL_QUEUE, INVOICE_READING_QUEUE } from "@/queue";
+import { closeQueue, EMAIL_QUEUE, INVOICE_READING_QUEUE, WEBHOOK_QUEUE } from "@/queue";
 import { EmailService } from "@/services/email";
 import { InvoiceReadingService } from "@/services/invoice-reading";
+import { WebhookDeliveryService } from "@/services/webhook";
 
 const SWEEP_INTERVAL = 60_000;
 
@@ -41,10 +42,25 @@ emailWorker.on("failed", (job, error) => {
   logger.error(`Sending email ${job?.data.emailId} failed`, error);
 });
 
+const webhookWorker = new Worker<{ deliveryId: number }>(
+  WEBHOOK_QUEUE,
+  async ({ data }) => WebhookDeliveryService.send(data.deliveryId),
+  { connection, concurrency: 10 }, // some partners answer slowly
+);
+
+webhookWorker.on("error", (error) => logger.error("Webhook worker failed", error));
+webhookWorker.on("failed", (job, error) => {
+  logger.error(`Sending webhook delivery ${job?.data.deliveryId} failed`, error);
+});
+
 const sweep = () => {
   EmailService.queueUnsent()
     .then((count) => count && logger.info(`Queued ${count} unsent emails`))
     .catch((error) => logger.error("Could not queue unsent emails", error));
+
+  WebhookDeliveryService.queueDue()
+    .then((count) => count && logger.info(`Queued ${count} webhook events`))
+    .catch((error) => logger.error("Could not queue webhook events", error));
 
   InvoiceReadingService.queueUnread()
     .then((count) => count && logger.info(`Queued ${count} unread invoices`))
@@ -57,8 +73,8 @@ logger.info("Worker started");
 
 const stop = async () => {
   clearInterval(timer);
-  // Waits for the invoices being read and the emails being sent
-  await Promise.all([worker.close(), emailWorker.close()]);
+  // Waits for the invoices being read, and the emails and events being sent
+  await Promise.all([worker.close(), emailWorker.close(), webhookWorker.close()]);
   await closeQueue();
   connection.disconnect();
   await prisma.$disconnect();

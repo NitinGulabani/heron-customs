@@ -13,3 +13,4 @@ export { useDownload } from "./download";
 export { useBranch } from "./branch";
 export type { DownloadOptions, DownloadType } from "./download";
 export { useSession } from "./session";
+export { useLiveUpdates, useViewers } from "./live";

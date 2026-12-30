@@ -10,6 +10,7 @@ const controllers = {
   declaration: () => import("@/controllers/declaration"),
   approvalRule: () => import("@/controllers/approval-rule"),
   apiKey: () => import("@/controllers/api-key"),
+  webhook: () => import("@/controllers/webhook"),
   publicApi: () => import("@/controllers/public-api"),
 } as const;
 

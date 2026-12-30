@@ -29,6 +29,7 @@ const permissionMap = {
   declaration: { prefix: "declarations" },
   approvalRule: { prefix: "approval_rules" },
   apiKey: { prefix: "api_keys" },
+  webhook: { prefix: "webhooks" },
 
   /* Plan & subscription */
   plan: { prefix: "plans" },

@@ -5,6 +5,7 @@ import app from "@/app";
 import { closeQueue } from "@/queue";
 import { prisma } from "@/db";
 import { hashPassword } from "@/lib/generator";
+import { startLive } from "@/services/live/gateway";
 
 if (!new URL(process.env.DATABASE_URL ?? "").pathname.endsWith("_test")) {
   throw new Error("Tests write data: DATABASE_URL must name a *_test database");
@@ -16,6 +17,7 @@ const startApi = async () => {
   const server = app.listen(0);
   await new Promise((resolve) => server.once("listening", resolve));
   const { port } = server.address() as AddressInfo;
+  const live = startLive(server);
 
   const call = async (
     method: string,
@@ -44,6 +46,7 @@ const startApi = async () => {
   };
 
   const stop = async () => {
+    await live.stop();
     await new Promise((resolve) => {
       server.close(resolve);
       server.closeAllConnections();
@@ -52,7 +55,7 @@ const startApi = async () => {
     await prisma.$disconnect();
   };
 
-  return { call, login, stop };
+  return { call, login, stop, live, port };
 };
 
 const createOrganisation = async () => {

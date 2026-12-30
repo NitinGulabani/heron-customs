@@ -14,6 +14,7 @@ import PortsPage from "@/app/user/[role]/ports/page";
 import ExchangeRatesPage from "@/app/user/[role]/exchange-rates/page";
 import ApprovalRulesPage from "@/app/user/[role]/approval-rules/page";
 import ApiKeysPage from "@/app/user/[role]/api-keys/page";
+import WebhooksPage from "@/app/user/[role]/webhooks/page";
 import SettingsPage from "@/app/user/[role]/settings/page";
 import UserErrorPage from "@/app/user/[role]/error";
 import NotFoundPage from "@/app/user/[role]/not-found";
@@ -48,6 +49,7 @@ const AppRouter = () => {
           <Route path="exchange-rates" element={<ExchangeRatesPage />} />
           <Route path="approval-rules" element={<ApprovalRulesPage />} />
           <Route path="api-keys" element={<ApiKeysPage />} />
+          <Route path="webhooks" element={<WebhooksPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
 

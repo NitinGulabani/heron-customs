@@ -10,6 +10,7 @@ const endpoints = {
   declaration: () => import("@/config/api/endpoints/declaration"),
   approvalRule: () => import("@/config/api/endpoints/approval-rule"),
   apiKey: () => import("@/config/api/endpoints/api-key"),
+  webhook: () => import("@/config/api/endpoints/webhook"),
   publicApi: () => import("@/config/api/public/endpoints"),
   openApiDocument: () => import("@/config/api/public/openapi-endpoints"),
 } as const;

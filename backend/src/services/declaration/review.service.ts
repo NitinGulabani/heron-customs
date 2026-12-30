@@ -3,11 +3,11 @@ import { requireUser } from "@/lib/helper/user.helper";
 import { Conflict, NotFound, Validation } from "@/exceptions";
 import declarationMessages from "@/messages/declaration";
 import { Declaration, GoodsLine } from "@/models";
-import { lockRow, transaction } from "@/providers/database";
 import { UpdateDeclarationDto } from "@/schemas/declaration";
 import { AuditService, Changes } from "@/services/audit";
 import { AuthUser } from "@/types/auth";
 import { BaseType } from "@/types/api/service";
+import { changeDeclaration } from "./change";
 import DeclarationService from "./declaration.service";
 import { isEditable, toConfidence, toEditedFields } from "./editing";
 import { visibleDeclarations } from "./visibility";
@@ -142,57 +142,51 @@ const update = async ({
   const actor = requireUser(user);
   const { organisationId } = actor;
 
-  await transaction(
-    async () => {
-      await lockRow({ table: "organisations", id: organisationId, organisationId, mode: "share" });
-      await lockRow({ table: "declarations", id, organisationId, mode: "update" });
+  await changeDeclaration(id, organisationId, async () => {
+    const saved = await Declaration.findFirst({
+      where: { AND: [visibleDeclarations(actor), { id }] },
+      include: { lines: true },
+    });
 
-      const saved = await Declaration.findFirst({
-        where: { AND: [visibleDeclarations(actor), { id }] },
-        include: { lines: true },
+    if (!saved) throw new NotFound(declarationMessages.notFound);
+    if (saved.version !== data.version) throw new Conflict(declarationMessages.changed);
+    if (!isEditable(saved.status)) throw new Conflict(declarationMessages.locked);
+
+    const values = newValues(data);
+    const changes = compare(savedValues(saved), values);
+    const changedFields = Object.keys(changes);
+    const hasNewLines = await saveLines({ saved, lines: data.lines, user: actor });
+
+    if (!changedFields.length && !hasNewLines) return;
+
+    const editedFields = new Set([
+      ...toEditedFields(saved.editedFields),
+      ...changedFields,
+      ...(hasNewLines ? ["lines"] : []),
+    ]);
+
+    await Declaration.update({
+      where: { id },
+      data: {
+        ...values,
+        invoiceDate: values.invoiceDate && new Date(`${values.invoiceDate}T00:00:00.000Z`),
+        confidence: without(toConfidence(saved.confidence), changes),
+        editedFields: [...editedFields],
+        version: { increment: 1 },
+      },
+    });
+
+    if (changedFields.length) {
+      await AuditService.record({
+        user: actor,
+        entityType: "DECLARATION",
+        entityId: id,
+        declarationId: id,
+        action: "updated",
+        changes,
       });
-
-      if (!saved) throw new NotFound(declarationMessages.notFound);
-      if (saved.version !== data.version) throw new Conflict(declarationMessages.changed);
-      if (!isEditable(saved.status)) throw new Conflict(declarationMessages.locked);
-
-      const values = newValues(data);
-      const changes = compare(savedValues(saved), values);
-      const changedFields = Object.keys(changes);
-      const hasNewLines = await saveLines({ saved, lines: data.lines, user: actor });
-
-      if (!changedFields.length && !hasNewLines) return;
-
-      const editedFields = new Set([
-        ...toEditedFields(saved.editedFields),
-        ...changedFields,
-        ...(hasNewLines ? ["lines"] : []),
-      ]);
-
-      await Declaration.update({
-        where: { id },
-        data: {
-          ...values,
-          invoiceDate: values.invoiceDate && new Date(`${values.invoiceDate}T00:00:00.000Z`),
-          confidence: without(toConfidence(saved.confidence), changes),
-          editedFields: [...editedFields],
-          version: { increment: 1 },
-        },
-      });
-
-      if (changedFields.length) {
-        await AuditService.record({
-          user: actor,
-          entityType: "DECLARATION",
-          entityId: id,
-          declarationId: id,
-          action: "updated",
-          changes,
-        });
-      }
-    },
-    { timeout: 30_000 },
-  );
+    }
+  });
 
   return DeclarationService.detail({ id, user });
 };

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -94,10 +94,26 @@ const DecisionForm = ({ decision, declaration, close }: DecisionFormProps) => {
   );
 };
 
+type DecisionActionsProps = {
+  declaration: DeclarationDetailType;
+  canDecide: boolean;
+  onTyping: (isTyping: boolean) => void;
+};
+
 /** For someone whose approval is pending. */
-const DecisionActions = ({ declaration }: { declaration: DeclarationDetailType }) => {
+const DecisionActions = ({ declaration, canDecide, onTyping }: DecisionActionsProps) => {
   const [decision, setDecision] = useState<DecisionKey | null>(null);
   const close = () => setDecision(null);
+  const isOpen = decision !== null;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    onTyping(true);
+    return () => onTyping(false);
+  }, [isOpen, onTyping]);
+
+  // An open comment stays when a colleague decides first. Sending it explains why it is too late.
+  if (!canDecide && !isOpen) return null;
 
   return (
     <Section title="Your decision">
@@ -107,7 +123,7 @@ const DecisionActions = ({ declaration }: { declaration: DeclarationDetailType }
         <Button label="Reject" icon="ban" status="danger" onClick={() => setDecision("reject")} />
       </div>
 
-      <Modal open={decision !== null} onClose={close}>
+      <Modal open={isOpen} onClose={close}>
         {decision && (
           <Modal.Form title={DECISIONS[decision].title} close={close} size="lg">
             <DecisionForm decision={decision} declaration={declaration} close={close} />

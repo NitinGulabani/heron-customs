@@ -77,6 +77,39 @@ curl -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
   -d '{"reason":"Inspection"}' http://localhost:8080/api/v1/declarations/13/hold
 ```
 
+## Webhooks
+
+An Admin adds them in the app, under **Webhooks**: a URL, and which of these events to send.
+
+| Event | When |
+|---|---|
+| `declaration.status_changed` | The state changes. Lodging and clearing send this one too. |
+| `declaration.lodged` | It is lodged with customs |
+| `declaration.cleared` | Customs has released the goods |
+
+The secret of a webhook is shown once, when it is added. Every message is a `POST` with JSON:
+
+```json
+{
+  "id": "0b8e4c1e-...",
+  "event": "declaration.lodged",
+  "createdAt": "2026-12-31T10:00:00.000Z",
+  "data": { "previousStatus": "APPROVED", "declaration": { "id": 13, "status": "LODGED" } }
+}
+```
+
+`declaration` has the same fields as in the list of the public API. The `Heron-Signature` header is `t=<seconds>,v1=<signature>`. To check it in Node.js, with the body exactly as it was received:
+
+```js
+const [, time, signature] = /^t=(\d+),v1=(\w+)$/.exec(header);
+const expected = crypto.createHmac("sha256", secret).update(`${time}.${body}`).digest("hex");
+const isValid = signature.length === expected.length &&
+  crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected)) &&
+  Date.now() / 1000 - Number(time) < 300;
+```
+
+Any 2xx answer within 10 seconds counts as received. Anything else is tried again after 1, 5 and 15 minutes, then 1, 3, 6 and 12 hours. To try it out, use a public HTTPS address, for example from a request catcher, because local addresses are refused.
+
 ## Notes
 
 - S3 storage is MinIO, with files kept in a Docker volume. MinIO no longer publishes its own images, so this uses the `pgsty/minio` fork.
@@ -107,7 +140,7 @@ curl -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
   - Lodgement numbers are compared without looking at upper or lower case.
   - A Held declaration can be held again with a new reason. The page shows the last hold, and the history shows them all.
   - Every active Admin is emailed about every hold, including the Admin who recorded it.
-- Marks are worked out when a page is loaded, so an open page does not change by itself. A declaration is still Due soon at the exact moment of its deadline, and Late after it.
+- Due soon and Late are worked out when values are loaded. An open page gets a new mark the next time that its values are read, not at the exact moment. A declaration is still Due soon at the exact moment of its deadline, and Late after it.
 - Declaration list:
   - The Broker filter shows what that Broker would see: declarations waiting for them, and ones they have decided.
   - Brokers have no Broker filter, and can only choose importers and ports from declarations that they can see.
@@ -123,6 +156,20 @@ curl -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
   - A hold or clearance needs no version number. The state decides if it is still possible.
   - Refused requests count towards the rate limit too. If Redis is down, requests are not counted, so that partners can keep working.
   - The external reference does not have to be unique, so sending the same upload twice creates two declarations.
+- Webhooks:
+  - Events are saved with the change they are about and sent by the worker, also for changes through the public API. A new declaration sends none, because its state has not changed.
+  - A message can come twice, and messages can come in another order. The partner should compare `id` and the declaration's `updatedAt`.
+  - Only HTTPS URLs are accepted. Local names, Docker services and private addresses are refused when the URL is added. The address is checked again on every try, at the moment of connecting, so changing DNS later does not help. Redirects are not followed.
+  - Secrets are encrypted in the database with `ENCRYPT_KEY`. If that key changes, add the webhooks again.
+  - An event that is due while its webhook is off is not sent later. Deleting a webhook also deletes its messages.
+  - An organisation can have 10 webhooks. The page shows the last message of each.
+- Live updates:
+  - The list and the detail page change by themselves, also after changes by the worker or a partner. They use one WebSocket for each open tab, and Redis brings the message to every API container.
+  - A message only has the id of the declaration. The page then reads the values through the API, which checks what the user may see. Brokers only get messages about declarations they can see, and one last message when they lose one.
+  - Unsaved corrections and open comments are never replaced. The page says that the declaration changed and offers to reload.
+  - The detail page shows who else has it open. If an API container crashes, its viewers disappear after about a minute and a half.
+  - When the connection is lost, the page connects again and reads everything on the screen again.
+  - Renaming an importer or a port does not update open pages.
 - Large data:
   - The 200,000 declarations share 189 invoice PDFs. The values always match the document, but about a thousand declarations have the same invoice.
   - Months without an exchange rate get the latest saved rate of that currency.

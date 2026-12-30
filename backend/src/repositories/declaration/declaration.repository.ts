@@ -156,6 +156,14 @@ const findPublicById = async ({ id, condition }: VisibleCondition & { id: number
   });
 };
 
+// What a webhook event says about a declaration
+const findPublicSummary = async ({ id, organisationId }: { id: number; organisationId: number }) => {
+  return Declaration.findFirstOrThrow({
+    where: { id, organisationId },
+    select: publicDeclarationQuery,
+  });
+};
+
 const STATUS_ACTIONS = [
   "created",
   "submitted",
@@ -223,6 +231,7 @@ const DeclarationRepository = {
   findFile: findDeclarationFile,
   findPublicPage,
   findPublicById,
+  findPublicSummary,
   findStatusHistory,
   findDeadlineGroups,
   updateDeadlines,

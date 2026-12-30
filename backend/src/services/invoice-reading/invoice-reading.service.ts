@@ -1,9 +1,9 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { Invoice, readInvoice, UnreadableInvoice } from "@/lib/invoice";
 import { Declaration, GoodsLine } from "@/models";
-import { lockRow, transaction } from "@/providers/database";
 import { queueInvoiceReading } from "@/queue";
 import { AuditService, Changes } from "@/services/audit";
+import { changeDeclaration } from "@/services/declaration/change";
 import { isEditable, toConfidence, toEditedFields } from "@/services/declaration/editing";
 import { getFile } from "@/storage";
 
@@ -24,38 +24,35 @@ const whileUnread = async <T>(
   if (!owner) return null;
   const { organisationId } = owner;
 
-  return transaction(
-    async () => {
-      await lockRow({ table: "organisations", id: organisationId, organisationId, mode: "share" });
-      await lockRow({ table: "declarations", id, organisationId, mode: "update" });
+  return changeDeclaration(id, organisationId, async () => {
+    const declaration = await Declaration.findUniqueOrThrow({
+      where: { id },
+      include: { _count: { select: { lines: true } } },
+    });
+    const isUnread = ["PENDING", "PROCESSING"].includes(declaration.readingStatus);
 
-      const declaration = await Declaration.findUniqueOrThrow({
-        where: { id },
-        include: { _count: { select: { lines: true } } },
-      });
-      const isUnread = ["PENDING", "PROCESSING"].includes(declaration.readingStatus);
+    return isUnread ? change(declaration) : null;
+  });
+};
 
-      return isUnread ? change(declaration) : null;
-    },
-    { timeout: 30_000 },
-  );
+// Call in a locked change
+const saveFailure = async ({ id, organisationId }: LockedDeclaration, reason: string) => {
+  await Declaration.update({
+    where: { id },
+    data: { readingStatus: "FAILED", readingError: reason, version: { increment: 1 } },
+  });
+  await AuditService.record({
+    user: { organisationId },
+    entityType: "DECLARATION",
+    entityId: id,
+    declarationId: id,
+    action: "invoice_reading_failed",
+    changes: { readingError: [null, reason] },
+  });
 };
 
 const fail = async (id: number, reason: string) => {
-  await whileUnread(id, async ({ organisationId }) => {
-    await Declaration.update({
-      where: { id },
-      data: { readingStatus: "FAILED", readingError: reason, version: { increment: 1 } },
-    });
-    await AuditService.record({
-      user: { organisationId },
-      entityType: "DECLARATION",
-      entityId: id,
-      declarationId: id,
-      action: "invoice_reading_failed",
-      changes: { readingError: [null, reason] },
-    });
-  });
+  await whileUnread(id, (declaration) => saveFailure(declaration, reason));
 };
 
 // Returns the file to read, or null when there is nothing to do
@@ -76,7 +73,7 @@ const save = async (id: number, { values, confidence, lines }: Invoice) => {
     const { organisationId } = declaration;
 
     if (!isEditable(declaration.status)) {
-      await fail(id, MOVED_ON);
+      await saveFailure(declaration, MOVED_ON);
       return;
     }
 

@@ -11,6 +11,7 @@ const {
   declarations,
   approvalRules,
   apiKeys,
+  webhooks,
 } = permissionConfig;
 
 const declarantPermissions = [
@@ -39,6 +40,10 @@ const rolePermissions: Record<Role, string[]> = {
     apiKeys.view.key,
     apiKeys.create.key,
     apiKeys.revoke.key,
+    webhooks.view.key,
+    webhooks.create.key,
+    webhooks.update.key,
+    webhooks.remove.key,
     ports.create.key,
     ports.update.key,
     exchangeRates.view.key,

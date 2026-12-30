@@ -371,7 +371,7 @@ const seedDeclaration = async (demo: DemoCase, index: number, context: Context) 
     });
 
     return true;
-  });
+  }, { timeout: 30_000 }); // the default of 5 seconds is short for a busy machine
 };
 
 // Safe to run again: it only adds what is missing. Returns how many it added.

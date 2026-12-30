@@ -50,6 +50,11 @@ const modules: ModuleConfigType = {
     endpoints: endpoint("apiKey"),
     authenticate: true,
   },
+  webhook: {
+    prefix: "webhooks",
+    endpoints: endpoint("webhook"),
+    authenticate: true,
+  },
   declaration: {
     prefix: "declarations",
     endpoints: endpoint("declaration"),

@@ -4,7 +4,7 @@ import logger from "./config/log";
 
 let connection: Redis | null = null;
 
-// One connection for the queues and the rate limit
+// One connection for the queues, the rate limit and sending live updates
 const getRedis = () => {
   if (!connection) {
     // Fail fast when Redis is down, so a request does not hang

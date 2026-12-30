@@ -6,6 +6,7 @@ import { ExchangeRateRepository } from "@/repositories/exchange-rate";
 import { OrganisationRepository } from "@/repositories/organisation";
 import { UpdateSettingDto } from "@/schemas/setting";
 import { DeadlineService } from "@/services/declaration";
+import { publishLive } from "@/services/live";
 import { BaseType } from "@/types/api/service";
 
 const detail = async ({ user }: BaseType) => {
@@ -15,7 +16,9 @@ const detail = async ({ user }: BaseType) => {
 const update = async ({ data, user }: BaseType & { data: UpdateSettingDto }) => {
   const { organisationId } = requireUser(user);
 
-  return transaction(async () => {
+  let hasNewDeadlines = false;
+
+  const saved = await transaction(async () => {
     await lockRow({
       table: "organisations",
       id: organisationId,
@@ -43,10 +46,15 @@ const update = async ({ data, user }: BaseType & { data: UpdateSettingDto }) => 
 
     if (settings.lodgementLeadDays !== current.lodgementLeadDays) {
       await DeadlineService.recalculate(organisationId);
+      hasNewDeadlines = true;
     }
 
     return settings;
   }, DeadlineService.TRANSACTION_OPTIONS);
+
+  if (hasNewDeadlines) await publishLive({ type: "refresh", organisationId });
+
+  return saved;
 };
 
 const SettingService = { detail, update };

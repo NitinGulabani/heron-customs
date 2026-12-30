@@ -116,7 +116,8 @@ const CustomsActions = ({ declaration }: { declaration: DeclarationDetailType })
   const { status } = declaration;
   const canLodge = status === DeclarationStatus.APPROVED;
   const isAtCustoms = status === DeclarationStatus.LODGED || status === DeclarationStatus.HELD;
-  if (!canLodge && !isAtCustoms) return null;
+  // An open form stays when someone else is first. Sending it explains why it is too late.
+  if (!canLodge && !isAtCustoms && step === null) return null;
 
   return (
     <Section title="Customs steps">

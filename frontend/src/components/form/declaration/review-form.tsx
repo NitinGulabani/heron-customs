@@ -55,7 +55,12 @@ const Field = ({ children, confidence }: FieldProps) => (
   </div>
 );
 
-const DeclarationReviewForm = ({ declaration }: { declaration: DeclarationDetailType }) => {
+type ReviewFormProps = {
+  declaration: DeclarationDetailType;
+  onTyping: (isTyping: boolean) => void;
+};
+
+const DeclarationReviewForm = ({ declaration, onTyping }: ReviewFormProps) => {
   // What the form was filled from. Its version is sent back when saving.
   const [opened, setOpened] = useState(declaration);
   const [conflict, setConflict] = useState<string | null>(null);
@@ -79,17 +84,6 @@ const DeclarationReviewForm = ({ declaration }: { declaration: DeclarationDetail
     setProblems([]);
     reset(toValues(latest));
   };
-
-  // New values appear by themselves, unless that would undo what was typed
-  useEffect(() => {
-    if (declaration.version <= opened.version) return;
-
-    if (isDirty) {
-      setConflict("This declaration changed while you were editing it.");
-    } else {
-      show(declaration);
-    }
-  }, [declaration, opened.version, isDirty]);
 
   const { mutate, isPending } = useApiMutation({
     success: ({ data }) => show(data),
@@ -126,6 +120,25 @@ const DeclarationReviewForm = ({ declaration }: { declaration: DeclarationDetail
       data: { ...values, version: opened.version },
     });
   });
+
+  // New values appear by themselves, unless that would undo what was typed
+  useEffect(() => {
+    if (declaration.version <= opened.version) return;
+    // The live update of the user's own change can arrive before its answer
+    if (isPending || isSending) return;
+
+    if (isDirty) {
+      setConflict("This declaration changed while you were editing it.");
+    } else {
+      show(declaration);
+    }
+  }, [declaration, opened.version, isDirty, isPending, isSending]);
+
+  // Keeps the form on the page when the new state no longer allows corrections
+  useEffect(() => {
+    onTyping(isDirty);
+    return () => onTyping(false);
+  }, [isDirty, onTyping]);
 
   const isDone = opened.readingStatus === ReadingStatus.DONE;
 

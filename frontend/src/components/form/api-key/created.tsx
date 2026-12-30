@@ -2,33 +2,30 @@ import { useState } from "react";
 
 import { Button } from "@/ui/button";
 
-import { NewApiKeyType } from "@/types/api-key";
+type SecretOnceProps = { name: "key" | "secret"; value: string; hint: string; close: () => void };
 
-type CreatedKeyProps = { apiKey: NewApiKeyType; close: () => void };
-
-/** The only time that the key can be seen. */
-const CreatedKey = ({ apiKey, close }: CreatedKeyProps) => {
+/** The only time that a key or secret can be seen. */
+const SecretOnce = ({ name, value, hint, close }: SecretOnceProps) => {
   const [message, setMessage] = useState("");
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(apiKey.key);
+      await navigator.clipboard.writeText(value);
       setMessage("Copied");
     } catch {
       // Browsers only allow copying over HTTPS or on localhost
-      setMessage("Select the key and copy it yourself");
+      setMessage(`Select the ${name} and copy it yourself`);
     }
   };
 
   return (
     <div className="space-y-4 w-full p-2">
       <p className="text-sm">
-        Copy this key now and keep it safe. It is not shown again. If it gets lost, revoke it and
-        create a new one.
+        Copy this {name} now and keep it safe. It is not shown again. {hint}
       </p>
 
       <code className="block select-all break-all rounded border border-border bg-muted p-3 text-sm">
-        {apiKey.key}
+        {value}
       </code>
 
       <div className="flex items-center justify-end gap-2">
@@ -42,4 +39,4 @@ const CreatedKey = ({ apiKey, close }: CreatedKeyProps) => {
   );
 };
 
-export { CreatedKey };
+export { SecretOnce };

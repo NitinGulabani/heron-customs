@@ -76,6 +76,13 @@ const modules = {
     tenant: true,
   },
 
+  webhooks: {
+    endpoints: endpoint("webhook"),
+    controller: controller("webhook"),
+    middleware: ["auth", "permission"],
+    tenant: true,
+  },
+
   // For partners, with an API key instead of a session
   v1: {
     endpoints: endpoint("publicApi"),

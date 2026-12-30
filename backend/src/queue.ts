@@ -4,6 +4,7 @@ import { closeRedis, getRedis } from "./redis";
 
 const INVOICE_READING_QUEUE = "invoice-reading";
 const EMAIL_QUEUE = "email";
+const WEBHOOK_QUEUE = "webhook";
 
 const queues = new Map<string, Queue>();
 
@@ -20,6 +21,7 @@ const getQueue = (name: string) => {
 
 const invoiceReadingQueue = () => getQueue(INVOICE_READING_QUEUE);
 const emailQueue = () => getQueue(EMAIL_QUEUE);
+const webhookQueue = () => getQueue(WEBHOOK_QUEUE);
 
 const queueInvoiceReading = async (declarationId: number) => {
   await invoiceReadingQueue().add(
@@ -45,6 +47,15 @@ const queueEmail = async (emailId: number) => {
   );
 };
 
+// Tried once: the database says when to try again, and the worker looks every minute
+const queueWebhook = async (deliveryId: number) => {
+  await webhookQueue().add(
+    "send",
+    { deliveryId },
+    { jobId: `webhook-${deliveryId}`, removeOnComplete: true, removeOnFail: true },
+  );
+};
+
 const closeQueue = async () => {
   await Promise.all([...queues.values()].map((queue) => queue.close()));
   queues.clear();
@@ -54,9 +65,12 @@ const closeQueue = async () => {
 export {
   INVOICE_READING_QUEUE,
   EMAIL_QUEUE,
+  WEBHOOK_QUEUE,
   invoiceReadingQueue,
   emailQueue,
+  webhookQueue,
   queueInvoiceReading,
   queueEmail,
+  queueWebhook,
   closeQueue,
 };

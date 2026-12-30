@@ -3,6 +3,7 @@ import {
   GoodsCategory,
   JobStatus,
 } from "@/generated/prisma/enums";
+import { WEBHOOK_EVENTS } from "@/schemas/webhook";
 import { LIMIT, WINDOW_SECONDS } from "@/services/api-key/rate-limit";
 
 // Written by hand, next to the endpoints. A test checks that both have the same
@@ -87,6 +88,15 @@ const schemas: Record<string, Schema> = {
     netWeightKg: nullable(text("2480.000", "Kilograms, a decimal as text")),
     confirmed: { type: "boolean", description: "A person has checked this line" },
   }),
+  WebhookEvent: object({
+    id: { type: "string", format: "uuid", description: "The same when an event is sent again" },
+    event: { type: "string", enum: [...WEBHOOK_EVENTS] },
+    createdAt: { ...time, description: "When the declaration changed, in UTC" },
+    data: object({
+      previousStatus: ref("DeclarationStatus"),
+      declaration: ref("Declaration"),
+    }),
+  }),
   Importer: object({ id, name: text("Maas Interieur"), country: text("NL") }),
   Port: object({
     id,
@@ -166,6 +176,25 @@ const reasonBody = (name: string, maxLength: number, example: string) => ({
     properties: { [name]: { type: "string", minLength: 1, maxLength, examples: [example] } },
     required: [name],
   }),
+});
+
+const webhook = (operationId: string, summary: string) => ({
+  post: {
+    operationId,
+    summary,
+    description: [
+      "An Admin adds your URL in the app, under Webhooks, and gives you the secret.",
+      "**Check the signature:** `Heron-Signature` is `t=<seconds>,v1=<signature>`. The signature is the HMAC-SHA256, in hexadecimal, of `<seconds>.<body>`, with the secret as the key and the body exactly as it was received. Refuse a message with an old time.",
+      "**Answer** with any 2xx status within 10 seconds. Anything else, also a redirect, is tried again up to 7 times over about 22 hours. The same event can come twice, and events can come in another order, so compare `id` and `updatedAt`.",
+    ].join("\n\n"),
+    security: [],
+    parameters: [
+      { name: "Heron-Signature", in: "header", required: true, schema: { type: "string" } },
+      { name: "Heron-Event", in: "header", required: true, schema: { type: "string" } },
+    ],
+    requestBody: { required: true, content: json(ref("WebhookEvent")) },
+    responses: { "2XX": { description: "Received" } },
+  },
 });
 
 const openApi = {
@@ -305,6 +334,11 @@ const openApi = {
         },
       },
     },
+  },
+  webhooks: {
+    "declaration.status_changed": webhook("onStatusChanged", "A declaration got another state"),
+    "declaration.lodged": webhook("onLodged", "A declaration was lodged with customs"),
+    "declaration.cleared": webhook("onCleared", "Customs released the goods"),
   },
   components: {
     securitySchemes: { apiKey: { type: "http", scheme: "bearer" } },

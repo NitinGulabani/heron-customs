@@ -3,6 +3,7 @@ import {
   useApi,
   useApiEffect,
   useApiMutation,
+  useLiveUpdates,
   useRedirect,
   useResponsiveSidebar,
 } from "@/hooks";
@@ -20,6 +21,7 @@ const UserLayout = ({ children }: { children: React.ReactNode }) => {
   const { user, setUser, clearUser } = useUser();
 
   const { redirect } = useRedirect();
+  useLiveUpdates();
 
   const userQuery = useApi({
     endpoint: "auth.me",
