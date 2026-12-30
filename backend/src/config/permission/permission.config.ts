@@ -112,6 +112,11 @@ const permissionConfig = {
       name: "Create",
       description: "Allows creating declarations.",
     },
+    update: {
+      key: "declarations.update",
+      name: "Update",
+      description: "Allows correcting declarations and their goods lines.",
+    },
   },
 };
 

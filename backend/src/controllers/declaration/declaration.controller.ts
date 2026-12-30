@@ -1,8 +1,8 @@
-import { CreateContext, DetailContext, ListContext } from "@/types/api/controller";
+import { CreateContext, DetailContext, ListContext, UpdateContext } from "@/types/api/controller";
 import { response } from "@/lib/response";
 import declarationMessages from "@/messages/declaration";
-import { CreateDeclarationDto } from "@/schemas/declaration";
-import { DeclarationService } from "@/services/declaration";
+import { CreateDeclarationDto, UpdateDeclarationDto } from "@/schemas/declaration";
+import { DeclarationReviewService, DeclarationService } from "@/services/declaration";
 
 const create = async ({ req, data, user }: CreateContext<CreateDeclarationDto>) => {
   const result = await DeclarationService.create({ data, file: req.file, user });
@@ -22,6 +22,12 @@ const detail = async ({ params, user }: DetailContext) => {
   return response({ data: result, message: declarationMessages.detail });
 };
 
+const update = async ({ params, data, user }: UpdateContext<UpdateDeclarationDto>) => {
+  const result = await DeclarationReviewService.update({ id: params.id, data, user });
+
+  return response({ data: result, message: declarationMessages.update });
+};
+
 // Sends the PDF itself instead of JSON
 const file = async ({ params, user, res }: DetailContext) => {
   const { content, fileName } = await DeclarationService.file({ id: params.id, user });
@@ -36,6 +42,6 @@ const file = async ({ params, user, res }: DetailContext) => {
   return { response: content, status: 200 };
 };
 
-const DeclarationController = { create, list, detail, file };
+const DeclarationController = { create, list, detail, update, file };
 
 export default DeclarationController;

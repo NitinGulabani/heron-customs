@@ -18,6 +18,7 @@ const declarantPermissions = [
   ports.view.key,
   declarations.view.key,
   declarations.create.key,
+  declarations.update.key,
 ];
 
 const rolePermissions: Record<Role, string[]> = {

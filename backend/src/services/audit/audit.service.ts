@@ -4,8 +4,11 @@ import { AuthUser } from "@/types/auth";
 
 type Changes = Record<string, [Prisma.InputJsonValue | null, Prisma.InputJsonValue | null]>;
 
+// The worker changes declarations without a user
+type Actor = Pick<AuthUser, "organisationId"> & { id?: number };
+
 type RecordParams = {
-  user: AuthUser;
+  user: Actor;
   entityType: AuditEntity;
   entityId: number;
   declarationId?: number;

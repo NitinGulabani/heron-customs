@@ -626,7 +626,8 @@ const transaction = async <T>(
   }, options);
 };
 
-// Holds a row until the transaction ends. Lock an organisation before its ports.
+// Holds a row until the transaction ends. Lock an organisation before its
+// ports and declarations: writing an audit entry also locks the organisation.
 const lockRow = async ({ table, id, organisationId, mode }: LockRowParams) => {
   const client = getTransaction();
 

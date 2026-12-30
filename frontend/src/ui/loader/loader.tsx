@@ -1,5 +1,5 @@
 
-import Logo from "@/assets/svg/logo/sun_it_round_logo_white.svg";
+import Logo from "@/assets/svg/logo/heron.svg";
 
 import { useTheme } from "../theme";
 import { LoaderVariant } from "./enum";

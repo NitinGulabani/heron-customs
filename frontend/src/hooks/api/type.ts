@@ -101,6 +101,8 @@ type ApiQueryProps = {
   retry?: boolean;
   staleTime?: number;
   deviceInfo?: boolean;
+  /** Milliseconds until the next refresh, or false to stop. Gets the latest `data`. */
+  refresh?: (data: unknown) => number | false;
 };
 
 /*

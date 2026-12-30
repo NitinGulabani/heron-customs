@@ -3,7 +3,11 @@ import DataGrid from "@/ui/datagrid";
 import { DataGridType } from "@/ui/enum";
 import { ColumnType, EntityAction } from "@/ui/type";
 
-import { DeclarationStatusBadge, ReadingStatusBadge } from "@/components/declaration";
+import {
+  DeclarationStatusBadge,
+  ReadingStatusBadge,
+  refreshWhileReading,
+} from "@/components/declaration";
 import { DeclarationUploadModal } from "@/components/form";
 import { Button, PermissionActions } from "@/components/toolkit";
 import { Error } from "@/components/error";
@@ -27,7 +31,7 @@ const DeclarationsPage = () => {
     isError,
     status,
     meta: { total },
-  } = useApi({ endpoint: "declaration.list", query });
+  } = useApi({ endpoint: "declaration.list", query, refresh: refreshWhileReading });
 
   const actions: EntityAction<DeclarationType>[] = [
     {

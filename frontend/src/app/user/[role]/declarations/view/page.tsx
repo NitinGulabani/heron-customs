@@ -4,28 +4,30 @@ import { Detail, Loader, PageLayout, Section } from "@/ui";
 
 import {
   DeclarationStatusBadge,
+  InvoiceDetails,
   InvoicePreview,
-  ReadingStatusBadge,
+  refreshWhileReading,
 } from "@/components/declaration";
 import { Error } from "@/components/error";
+import { DeclarationReviewForm } from "@/components/form";
+import { useAccess } from "@/components/toolkit";
 
 import { useApi } from "@/hooks";
-import {
-  formatCountryCode,
-  formatDay,
-  formatHsCode,
-  formatInZone,
-  titleCase,
-} from "@/lib/formatter";
+import { DeclarationStatus } from "@/enums/declaration";
+import { formatDay, formatInZone } from "@/lib/formatter";
 import { useUser } from "@/stores/user";
 import { DeclarationDetailType } from "@/types/declaration";
+
+const EDITABLE = [DeclarationStatus.RECEIVED, DeclarationStatus.RETURNED];
 
 const DeclarationViewPage = () => {
   const { id = "" } = useParams();
   const { user } = useUser();
+  const { can } = useAccess();
   const { data, isLoading, status } = useApi({
     endpoint: "declaration.detail",
     params: { id },
+    refresh: refreshWhileReading,
   });
 
   const declaration: DeclarationDetailType | null = data;
@@ -38,7 +40,8 @@ const DeclarationViewPage = () => {
     return <Error status={status} />;
   }
 
-  const { importer, port, lines } = declaration;
+  const { importer, port } = declaration;
+  const canEdit = can("declaration.update") && EDITABLE.includes(declaration.status);
   const zone = user?.organisation?.timezone;
 
   return (
@@ -65,66 +68,11 @@ const DeclarationViewPage = () => {
           </div>
         </Section>
 
-        <Section title="Invoice values">
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            <Detail
-              label="Invoice reading"
-              value={<ReadingStatusBadge value={declaration.readingStatus} />}
-            />
-            <Detail label="Exporter" value={declaration.exporterName} />
-            <Detail label="Invoice number" value={declaration.invoiceNumber} />
-            <Detail label="Invoice date" value={formatDay(declaration.invoiceDate)} />
-            <Detail
-              label="Total value"
-              value={
-                declaration.totalValue &&
-                `${declaration.currency ?? ""} ${declaration.totalValue}`
-              }
-            />
-            <Detail
-              label="Gross weight"
-              value={declaration.grossWeightKg && `${declaration.grossWeightKg} kg`}
-            />
-            <Detail
-              label="Country of origin"
-              value={formatCountryCode(declaration.originCountry)}
-            />
-            <Detail
-              label="Category"
-              value={declaration.category && titleCase(declaration.category)}
-            />
-          </div>
-          {declaration.readingError && (
-            <p className="text-sm text-danger">{declaration.readingError}</p>
-          )}
-        </Section>
-
-        <Section title="Goods lines">
-          {lines.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No goods lines yet.</p>
-          ) : (
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr>
-                  <th className="py-1">Description</th>
-                  <th>HS code</th>
-                  <th>Quantity</th>
-                  <th>Net weight (kg)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {lines.map((line) => (
-                  <tr key={line.id} className="border-t border-border">
-                    <td className="py-1">{line.description}</td>
-                    <td>{formatHsCode(line.hsCode)}</td>
-                    <td>{line.quantity ?? "-"}</td>
-                    <td>{line.netWeightKg ?? "-"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </Section>
+        {canEdit ? (
+          <DeclarationReviewForm key={declaration.id} declaration={declaration} />
+        ) : (
+          <InvoiceDetails declaration={declaration} />
+        )}
 
         <Section title="Document">
           <InvoicePreview id={id} fileName={declaration.fileName} />

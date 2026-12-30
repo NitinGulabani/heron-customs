@@ -154,7 +154,7 @@ type SyncParams =
 type TransactionCallback = (transaction: Transaction) => Promise<unknown>;
 
 type LockRowParams = {
-  table: "organisations" | "ports" | "importers";
+  table: "organisations" | "ports" | "importers" | "declarations";
   id: number;
   organisationId: number;
   mode: "share" | "update";

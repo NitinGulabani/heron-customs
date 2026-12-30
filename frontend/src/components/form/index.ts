@@ -6,4 +6,4 @@ export { ImporterFormModal } from "./importer";
 export { PortFormModal } from "./port";
 export { ExchangeRateFormModal } from "./exchange-rate";
 export { SettingForm } from "./setting";
-export { DeclarationUploadModal } from "./declaration";
+export { DeclarationReviewForm, DeclarationUploadModal } from "./declaration";

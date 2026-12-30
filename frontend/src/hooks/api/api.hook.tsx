@@ -54,9 +54,10 @@ const useApi = ({
   retry = false,
   staleTime = API_STALE_TIME,
   deviceInfo = false,
+  refresh,
 }: ApiQueryProps) => {
   const browserInfo = useDeviceInfo();
-  const result = useQuery({
+  const result = useQuery<ApiResponse, ApiError>({
     queryKey: [endpoint, params, query],
     queryFn: () =>
       request({
@@ -71,6 +72,7 @@ const useApi = ({
       }),
     enabled,
     retry,
+    refetchInterval: refresh && ((query) => refresh(query.state.data?.data?.data)),
     // staleTime,
   });
 
