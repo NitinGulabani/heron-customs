@@ -34,3 +34,5 @@ export {
 } from "./duration";
 
 export { calculateDeadline } from "./deadline";
+export { getDeadlineMark } from "./deadline-mark";
+export type { DeadlineMark } from "./deadline-mark";

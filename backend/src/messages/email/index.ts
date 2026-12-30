@@ -24,6 +24,11 @@ const emailMessages = {
     subject: `Declaration ${info.id} was rejected`,
     body: `${about(info)}, was rejected by ${info.by}.\n\nReason: ${info.reason}\n\nThis is final. See it here: ${info.link}`,
   }),
+
+  held: (info: DeclarationInfo & { by: string; reason: string }) => ({
+    subject: `Customs put declaration ${info.id} on hold`,
+    body: `${about(info)}, was put on hold by customs. The hold was recorded by ${info.by}.\n\nReason: ${info.reason}\n\nOpen it here: ${info.link}`,
+  }),
 };
 
 export default emailMessages;

@@ -1,7 +1,7 @@
 import { Badge } from "@/ui";
 import { titleCase } from "@/lib/formatter";
 import { Priority } from "@/enums/approval-rule";
-import { DeclarationStatus, Decision, ReadingStatus } from "@/enums/declaration";
+import { DeadlineMark, DeclarationStatus, Decision, ReadingStatus } from "@/enums/declaration";
 
 const statusVariant = {
   [DeclarationStatus.RECEIVED]: "info",
@@ -51,4 +51,20 @@ const DecisionBadge = ({ value }: { value: Decision }) => (
   <Badge label={titleCase(value)} variant={decisionVariant[value]} />
 );
 
-export { DeclarationStatusBadge, DecisionBadge, PriorityBadge, ReadingStatusBadge };
+const DeadlineMarkBadge = ({ value }: { value: DeadlineMark | null }) => {
+  if (!value) return null;
+
+  return value === DeadlineMark.LATE ? (
+    <Badge label="Late" variant="error" />
+  ) : (
+    <Badge label="Due soon" variant="warning" />
+  );
+};
+
+export {
+  DeadlineMarkBadge,
+  DeclarationStatusBadge,
+  DecisionBadge,
+  PriorityBadge,
+  ReadingStatusBadge,
+};

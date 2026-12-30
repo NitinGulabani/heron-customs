@@ -32,4 +32,9 @@ enum Decision {
   REJECTED = "REJECTED",
 }
 
-export { DeclarationStatus, ReadingStatus, GoodsCategory, Decision };
+enum DeadlineMark {
+  DUE_SOON = "DUE_SOON",
+  LATE = "LATE",
+}
+
+export { DeclarationStatus, ReadingStatus, GoodsCategory, Decision, DeadlineMark };

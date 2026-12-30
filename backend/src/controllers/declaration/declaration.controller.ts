@@ -1,9 +1,14 @@
 import { CreateContext, DetailContext, ListContext, UpdateContext } from "@/types/api/controller";
+import { requireUser } from "@/lib/helper/user.helper";
 import { response } from "@/lib/response";
 import declarationMessages from "@/messages/declaration";
 import {
   ApproveDeclarationDto,
+  ClearDeclarationDto,
   CreateDeclarationDto,
+  HoldDeclarationDto,
+  ListDeclarationsDto,
+  LodgeDeclarationDto,
   ReassignDeclarationDto,
   RejectDeclarationDto,
   ReturnDeclarationDto,
@@ -11,6 +16,7 @@ import {
   UpdateDeclarationDto,
 } from "@/schemas/declaration";
 import {
+  DeclarationCustomsService,
   DeclarationDecisionService,
   DeclarationReviewService,
   DeclarationService,
@@ -23,10 +29,16 @@ const create = async ({ req, data, user }: CreateContext<CreateDeclarationDto>) 
   return response({ data: result, message: declarationMessages.create, status: 201 });
 };
 
-const list = async ({ query, user }: ListContext) => {
+const list = async ({ query, user }: ListContext<ListDeclarationsDto>) => {
   const { data, total, page, limit } = await DeclarationService.list({ query, user });
 
   return response({ data, total, page, limit, message: declarationMessages.list });
+};
+
+const filters = async ({ user }: ListContext) => {
+  const result = await DeclarationService.filters({ user });
+
+  return response({ data: result, message: declarationMessages.filters.options });
 };
 
 const detail = async ({ params, user }: DetailContext) => {
@@ -94,6 +106,33 @@ const reassign = async ({ params, data, user }: UpdateContext<ReassignDeclaratio
   return response({ data: result, message: declarationMessages.review.reassign });
 };
 
+const lodge = async ({ params, data, user }: UpdateContext<LodgeDeclarationDto>) => {
+  const { id } = params;
+  const { version, lodgementNumber } = data;
+  await DeclarationCustomsService.lodge({ id, version, lodgementNumber, actor: requireUser(user) });
+  const result = await DeclarationService.detail({ id, user });
+
+  return response({ data: result, message: declarationMessages.customs.lodge });
+};
+
+const hold = async ({ params, data, user }: UpdateContext<HoldDeclarationDto>) => {
+  const { id } = params;
+  const { version, reason } = data;
+  await DeclarationCustomsService.hold({ id, version, reason, actor: requireUser(user) });
+  const result = await DeclarationService.detail({ id, user });
+
+  return response({ data: result, message: declarationMessages.customs.hold });
+};
+
+const clear = async ({ params, data, user }: UpdateContext<ClearDeclarationDto>) => {
+  const { id } = params;
+  const { version, reference } = data;
+  await DeclarationCustomsService.clear({ id, version, reference, actor: requireUser(user) });
+  const result = await DeclarationService.detail({ id, user });
+
+  return response({ data: result, message: declarationMessages.customs.clear });
+};
+
 // Sends the PDF itself instead of JSON
 const file = async ({ params, user, res }: DetailContext) => {
   const { content, fileName } = await DeclarationService.file({ id: params.id, user });
@@ -111,6 +150,7 @@ const file = async ({ params, user, res }: DetailContext) => {
 const DeclarationController = {
   create,
   list,
+  filters,
   detail,
   update,
   submit,
@@ -119,6 +159,9 @@ const DeclarationController = {
   reject,
   approvers,
   reassign,
+  lodge,
+  hold,
+  clear,
   file,
 };
 

@@ -40,6 +40,11 @@ const declarationDetailQuery = {
   priority: true,
   reviewRound: true,
   rejectReason: true,
+  lodgementNumber: true,
+  heldAt: true,
+  holdReason: true,
+  clearanceReference: true,
+  clearedAt: true,
   importer: { select: { id: true, name: true, country: true } },
   port: { select: { id: true, name: true, timezone: true, cutOffTime: true } },
   lines: {

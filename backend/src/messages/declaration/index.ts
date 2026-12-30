@@ -26,8 +26,11 @@ const declarationMessages = {
     noRate: (currency: string, month: string) =>
       `There is no ${currency} exchange rate for ${month}. Ask an Admin to add it.`,
     tooLarge: "The total value is too large to convert to the base currency",
-    fewApprovers: (rule: string, needed: number, found: number) =>
-      `${rule} needs ${needed} different approvers, but only ${found} can approve this declaration. Ask an Admin to add users or change the rule.`,
+    fewApprovers: (rule: string, needed: number, found: number) => {
+      const people = needed === 1 ? "1 approver" : `${needed} different approvers`;
+      const available = found === 0 ? "nobody" : `only ${found}`;
+      return `${rule} needs ${people}, but ${available} can approve this declaration. Ask an Admin to add users or change the rule.`;
+    },
   },
   review: {
     approve: "Approval saved",
@@ -44,6 +47,21 @@ const declarationMessages = {
     notPending: "This person has no pending approval on this declaration",
     notEligible: "This person cannot approve this declaration",
     tooFew: "They are already an approver, and too few different approvers would be left",
+  },
+  customs: {
+    lodge: "Declaration lodged",
+    hold: "Hold recorded",
+    clear: "Clearance recorded",
+    notApproved: "Only an Approved declaration can be lodged",
+    notLodged: "Only a Lodged or Held declaration can be held or cleared",
+    numberTaken: "This lodgement number is already used on another declaration",
+    numberNeeded: "Enter the lodgement number",
+    reasonNeeded: "Enter the reason that customs gave",
+    referenceNeeded: "Enter the clearance reference",
+  },
+  filters: {
+    options: "Filters fetched successfully",
+    dates: "This date is before the first one",
   },
   line: {
     notFound: "This goods line no longer exists",

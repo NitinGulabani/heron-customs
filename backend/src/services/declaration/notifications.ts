@@ -67,4 +67,12 @@ const tellRejected = (
   );
 };
 
-export { askForApproval, tellRejected, tellReturned };
+const tellHeld = (
+  declaration: Subject,
+  admins: Recipient[],
+  details: { by: string; reason: string },
+) => {
+  return write(declaration, admins, (info) => emailMessages.held({ ...info, ...details }));
+};
+
+export { askForApproval, tellHeld, tellRejected, tellReturned };

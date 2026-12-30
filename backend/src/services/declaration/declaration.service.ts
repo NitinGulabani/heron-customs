@@ -3,7 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import logger from "@/config/log";
 import { requireUser } from "@/lib/helper/user.helper";
 import { NotFound, Validation } from "@/exceptions";
-import { calculateDeadline } from "@/lib/datetime";
+import { calculateDeadline, getDeadlineMark } from "@/lib/datetime";
 import { isPdf } from "@/lib/file";
 import declarationMessages from "@/messages/declaration";
 import importerMessages from "@/messages/importer";
@@ -14,11 +14,12 @@ import { DeclarationRepository } from "@/repositories/declaration";
 import { ImporterRepository } from "@/repositories/importer";
 import { OrganisationRepository } from "@/repositories/organisation";
 import { PortRepository } from "@/repositories/port";
-import { CreateDeclarationDto } from "@/schemas/declaration";
+import { CreateDeclarationDto, ListDeclarationsDto } from "@/schemas/declaration";
+import { Importer, Port, User } from "@/models";
 import { AuditService } from "@/services/audit";
 import { getFile, putFile, removeFile } from "@/storage";
-import { BaseType, ListType } from "@/types/api/service";
-import { visibleDeclarations } from "./visibility";
+import { BaseType } from "@/types/api/service";
+import { reviewedBy, visibleDeclarations } from "./visibility";
 
 const declarationRepo = DeclarationRepository;
 
@@ -49,7 +50,8 @@ const statusHistory = async (organisationId: number, id: number) => {
   return entries.map(({ changes, user, ...entry }) => ({
     ...entry,
     status: entry.action === "created" ? "RECEIVED" : newValue(changes, "status"),
-    comment: newValue(changes, "comment"),
+    comment: newValue(changes, "comment") ?? newValue(changes, "holdReason"),
+    reference: newValue(changes, "lodgementNumber") ?? newValue(changes, "clearanceReference"),
     approver: newValue(changes, "approver"),
     userName: user?.name ?? null,
   }));
@@ -66,7 +68,11 @@ const detail = async ({ id, user }: BaseType & { id: number }) => {
     throw new NotFound(declarationMessages.notFound);
   }
 
-  return { ...declaration, history: await statusHistory(actor.organisationId, id) };
+  return {
+    ...declaration,
+    mark: getDeadlineMark(declaration),
+    history: await statusHistory(actor.organisationId, id),
+  };
 };
 
 const create = async ({ data, file, user }: CreateDeclarationType) => {
@@ -169,11 +175,60 @@ const create = async ({ data, file, user }: CreateDeclarationType) => {
   return detail({ id, user });
 };
 
-const list = async ({ query = {}, user }: ListType) => {
-  return declarationRepo.find({
-    condition: visibleDeclarations(requireUser(user)),
-    query,
+const list = async ({ query, user }: BaseType & { query: ListDeclarationsDto }) => {
+  const { status, brokerId, importerId, portId, arrivalFrom, arrivalTo, ...params } = query;
+
+  const { data, ...page } = await declarationRepo.find({
+    // Filters are added to what the user may see, so they can only narrow it
+    condition: {
+      AND: [
+        visibleDeclarations(requireUser(user)),
+        {
+          status,
+          importerId,
+          portId,
+          arrivalDate: { gte: arrivalFrom, lte: arrivalTo },
+        },
+        ...(brokerId ? [reviewedBy(brokerId)] : []),
+      ],
+    },
+    ...params,
   });
+
+  return {
+    ...page,
+    data: data.map((declaration) => ({ ...declaration, mark: getDeadlineMark(declaration) })),
+  };
+};
+
+// What the list can be filtered by. Brokers only get the importers and ports
+// of declarations that they can see.
+const filters = async ({ user }: BaseType) => {
+  const actor = requireUser(user);
+  const { organisationId } = actor;
+  const isBroker = actor.role === "BROKER";
+  const options = {
+    where: {
+      organisationId,
+      ...(isBroker ? { declarations: { some: visibleDeclarations(actor) } } : {}),
+    },
+    select: { id: true, name: true },
+    orderBy: { name: "asc" as const },
+  };
+
+  const [importers, ports, brokers] = await Promise.all([
+    Importer.findMany(options),
+    Port.findMany(options),
+    isBroker
+      ? []
+      : User.findMany({
+          where: { organisationId, role: "BROKER" },
+          select: { id: true, name: true },
+          orderBy: [{ name: "asc" }, { id: "asc" }],
+        }),
+  ]);
+
+  return { importers, ports, brokers };
 };
 
 const file = async ({ id, user }: BaseType & { id: number }) => {
@@ -195,6 +250,6 @@ const file = async ({ id, user }: BaseType & { id: number }) => {
   return { content, fileName: declaration.fileName };
 };
 
-const DeclarationService = { create, list, detail, file };
+const DeclarationService = { create, list, filters, detail, file };
 
 export default DeclarationService;

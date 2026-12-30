@@ -2,6 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { QueryType } from "@/enums/database";
 import { find, findById } from "@/providers/database";
 import { AuditLog, Declaration } from "@/models";
+import type { ListDeclarationsDto } from "@/schemas/declaration";
 import { PageResult } from "@/types/user";
 import { declarationDetailQuery, declarationListQuery } from "./query";
 import { DeadlineGroupParams, DeclarationDetail, DeclarationListItem } from "./type";
@@ -9,20 +10,31 @@ import { DeadlineGroupParams, DeclarationDetail, DeclarationListItem } from "./t
 // `condition` must come from visibleDeclarations(user)
 type VisibleCondition = { condition: Prisma.DeclarationWhereInput };
 
+type ListParams = Pick<ListDeclarationsDto, "page" | "limit" | "sortKey" | "sortOrder">;
+
 const createDeclaration = async (data: Prisma.DeclarationUncheckedCreateInput) => {
   return Declaration.create({ data, select: { id: true } });
 };
 
 const findDeclarations = async ({
   condition,
-  query,
-}: VisibleCondition & { query: Record<string, unknown> }) => {
+  page,
+  limit,
+  sortKey,
+  sortOrder,
+}: VisibleCondition & ListParams) => {
   return find({
     model: Declaration,
     condition,
-    query,
+    query: { page, limit },
     select: declarationListQuery,
-    sort: [{ createdAt: "desc" }, { id: "desc" }],
+    // The id keeps the order, and so the pages, the same when values are equal
+    sort: [
+      sortKey === "importer" || sortKey === "port"
+        ? { [sortKey]: { name: sortOrder } }
+        : { [sortKey]: sortOrder },
+      { id: sortOrder },
+    ],
     type: QueryType.MULTIPLE,
   }) as Promise<PageResult<DeclarationListItem>>;
 };
@@ -51,6 +63,9 @@ const STATUS_ACTIONS = [
   "returned",
   "rejected",
   "reassigned",
+  "lodged",
+  "held",
+  "cleared",
 ];
 
 // The steps of the workflow only. The full audit history is for Admins.

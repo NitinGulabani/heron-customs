@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
-import type { Role } from "@/generated/prisma/client";
+import type { DeclarationStatus, Role } from "@/generated/prisma/client";
 import app from "@/app";
 import { closeQueue } from "@/queue";
 import { prisma } from "@/db";
@@ -115,6 +115,10 @@ type DeclarationInput = {
   totalValue?: string;
   grossWeightKg?: string;
   originCountry?: string;
+  status?: DeclarationStatus;
+  arrivalDate?: Date;
+  deadlineAt?: Date;
+  lodgedAt?: Date;
   lines?: LineInput[];
 };
 

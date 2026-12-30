@@ -7,6 +7,9 @@ export {
   returnSchema,
   rejectSchema,
   reassignSchema,
+  lodgeSchema,
+  holdSchema,
+  clearSchema,
 } from "./declaration.schema";
 export type {
   CreateDeclarationDto,
@@ -16,4 +19,8 @@ export type {
   ReturnDeclarationDto,
   RejectDeclarationDto,
   ReassignDeclarationDto,
+  ListDeclarationsDto,
+  LodgeDeclarationDto,
+  HoldDeclarationDto,
+  ClearDeclarationDto,
 } from "./dto";

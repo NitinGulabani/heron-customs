@@ -1,5 +1,5 @@
 
-import { ChangeEvent, useMemo } from "react";
+import { ChangeEvent, Fragment, useMemo } from "react";
 import { useTableContext } from "./context";
 import { Select } from "../../input/select";
 import { toOptions } from "@/lib/formatter";
@@ -48,16 +48,21 @@ const Pagination = () => {
     }
   };
 
+  // The first and last page and the ones around this one. A long list has
+  // thousands of pages, which is too many for a button each.
   const pages = useMemo(() => {
-    return Array.from({ length: totalPages }, (_, i) => i + 1);
-  }, [totalPages]);
+    const near = [1, page - 2, page - 1, page, page + 1, page + 2, totalPages];
+    return [...new Set(near)]
+      .filter((p) => p >= 1 && p <= totalPages)
+      .sort((a, b) => a - b);
+  }, [page, totalPages]);
 
   return (
     <>
       {/* Pagination */}
       <div className="flex items-center justify-between text-sm">
         <div className={paginationTheme.textClassName}>
-          Page {page} of {totalPages}
+          Page {page} of {totalPages || 1}
         </div>
 
         <div className="flex items-center gap-2">
@@ -71,19 +76,21 @@ const Pagination = () => {
 
           {/* Page Numbers */}
           <div className="flex items-center gap-1">
-            {pages.map((p) => (
-              <button
-                key={p}
-                onClick={() => handlePageSelect(p)}
-                className={`px-3 py-1 rounded-lg ${page === p ? paginationTheme.activeClassName : paginationTheme.inactiveClassName}`}
-              >
-                {p}
-              </button>
+            {pages.map((p, index) => (
+              <Fragment key={p}>
+                {index > 0 && p - pages[index - 1] > 1 && <span>...</span>}
+                <button
+                  onClick={() => handlePageSelect(p)}
+                  className={`px-3 py-1 rounded-lg ${page === p ? paginationTheme.activeClassName : paginationTheme.inactiveClassName}`}
+                >
+                  {p}
+                </button>
+              </Fragment>
             ))}
           </div>
 
           <button
-            disabled={page === totalPages}
+            disabled={page >= totalPages}
             onClick={handleNext}
             className={`px-3 py-1 rounded-lg disabled:opacity-40 ${paginationTheme.buttonClassName}`}
           >

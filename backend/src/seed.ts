@@ -1,5 +1,7 @@
+import { DateTime } from "luxon";
 import { prisma } from "./db.js";
 import { hashPassword } from "./lib/generator/password.js";
+import { seedDeclarations } from "./seeds/declarations.js";
 
 const PASSWORD = "Password123!"; // demo only
 
@@ -49,6 +51,17 @@ const exchangeRates = {
     { currency: "USD", month: "2026-11", rate: "0.8600" },
     { currency: "USD", month: "2026-12", rate: "0.8595" },
   ],
+};
+
+// The demo invoices are dated relative to today, so recent months need a rate too
+const recentRates = (key: "alpha" | "beta", now: Date) => {
+  const latest = new Map(exchangeRates[key].map(({ currency, rate }) => [currency, rate]));
+  const months = [-2, -1, 0].map((offset) =>
+    DateTime.fromJSDate(now, { zone: "utc" }).plus({ months: offset }).toFormat("yyyy-MM"),
+  );
+  return [...latest].flatMap(([currency, rate]) =>
+    months.map((month) => ({ currency, month, rate })),
+  );
 };
 
 const chapterIn = (value: string[]) => ({ field: "TARIFF_CHAPTER", operator: "ONE_OF", value });
@@ -101,7 +114,7 @@ const rules = {
 };
 
 // Safe to run again: it only adds what is missing
-async function seedMasterData(key: "alpha" | "beta", organisationId: number) {
+async function seedMasterData(key: "alpha" | "beta", organisationId: number, now = new Date()) {
   for (const importer of importers[key]) {
     const where = { organisationId, name: importer.name };
     if (!(await prisma.importer.findFirst({ where }))) {
@@ -115,7 +128,7 @@ async function seedMasterData(key: "alpha" | "beta", organisationId: number) {
   });
 
   await prisma.exchangeRate.createMany({
-    data: exchangeRates[key].map((rate) => ({ organisationId, ...rate })),
+    data: [...exchangeRates[key], ...recentRates(key, now)].map((rate) => ({ organisationId, ...rate })),
     skipDuplicates: true,
   });
 }
@@ -141,7 +154,7 @@ const people = [
   { login: "declarant", role: "DECLARANT" },
 ] as const;
 
-async function main() {
+async function seed() {
   const passwordHash = await hashPassword(PASSWORD);
 
   for (const { key, ...data } of organisations) {
@@ -152,9 +165,10 @@ async function main() {
     await seedMasterData(key, organisation.id);
     await seedRules(key, organisation.id);
 
+    const users = new Map<string, { id: number; name: string }>();
     for (const { login, role } of people) {
       const email = `${login}@${key}.test`;
-      await prisma.user.upsert({
+      const user = await prisma.user.upsert({
         where: { email },
         update: {},
         create: {
@@ -166,16 +180,37 @@ async function main() {
           passwordHash,
         },
       });
+      users.set(login, user);
       console.log(`${email} / ${PASSWORD}`);
     }
+
+    const person = (login: (typeof people)[number]["login"]) => {
+      const user = users.get(login);
+      if (!user) throw new Error(`No user ${login}`);
+      return { id: user.id, name: user.name };
+    };
+    const added = await seedDeclarations({
+      organisationId: organisation.id,
+      people: {
+        admin: person("admin"),
+        brokers: [person("broker"), person("broker2")],
+        declarant: person("declarant"),
+      },
+    });
+    console.log(`${data.name}: ${added} demo declarations added`);
   }
 }
 
-main()
-  .catch((error) => {
-    console.error(error);
-    process.exitCode = 1;
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+// Tests import the parts without running it
+if (require.main === module) {
+  seed()
+    .catch((error) => {
+      console.error(error);
+      process.exitCode = 1;
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}
+
+export { seed, seedMasterData, seedRules };

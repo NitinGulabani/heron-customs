@@ -132,6 +132,11 @@ const permissionConfig = {
       name: "Reassign",
       description: "Allows giving a pending approval to someone else.",
     },
+    customs: {
+      key: "declarations.customs",
+      name: "Customs",
+      description: "Allows lodging declarations and recording holds and clearances.",
+    },
   },
   approvalRules: {
     view: {

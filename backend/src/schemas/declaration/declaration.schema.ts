@@ -1,21 +1,41 @@
 import { z } from "zod";
-import { GoodsCategory } from "@/generated/prisma/enums";
+import { DeclarationStatus, GoodsCategory } from "@/generated/prisma/enums";
 import declarationMessages from "@/messages/declaration";
 import { countrySchema, currencySchema, paginationSchema } from "@/schemas/shared";
+
+const daySchema = z.iso
+  .date("Choose the arrival date")
+  .refine((value) => value >= "2000-01-01" && value < "2100-01-01", "Check the year")
+  .transform((value) => new Date(`${value}T00:00:00.000Z`));
 
 // Sent as form fields next to the invoice file
 const createSchema = z
   .object({
     importerId: z.coerce.number().int().min(1, "Choose an importer"),
     portId: z.coerce.number().int().min(1, "Choose a port"),
-    arrivalDate: z.iso
-      .date("Choose the arrival date")
-      .refine((value) => value >= "2000-01-01" && value < "2100-01-01", "Check the year")
-      .transform((value) => new Date(`${value}T00:00:00.000Z`)),
+    arrivalDate: daySchema,
   })
   .strict();
 
-const listSchema = paginationSchema;
+const SORT_KEYS = ["createdAt", "arrivalDate", "deadlineAt", "status", "importer", "port"] as const;
+
+const filterId = z.coerce.number().int().min(1).optional();
+
+const listSchema = paginationSchema
+  .extend({
+    status: z.enum(DeclarationStatus).optional(),
+    brokerId: filterId,
+    importerId: filterId,
+    portId: filterId,
+    arrivalFrom: daySchema.optional(),
+    arrivalTo: daySchema.optional(), // this day is included
+    sortKey: z.enum(SORT_KEYS).default("createdAt"),
+    sortOrder: z.enum(["asc", "desc"]).default("desc"),
+  })
+  .refine(({ arrivalFrom, arrivalTo }) => !arrivalFrom || !arrivalTo || arrivalFrom <= arrivalTo, {
+    path: ["arrivalTo"],
+    error: declarationMessages.filters.dates,
+  });
 
 // An empty box means that the value is missing
 const optional = <T extends z.ZodType>(schema: T) => {
@@ -114,6 +134,27 @@ const reassignSchema = z
   })
   .strict();
 
+const lodgeSchema = z
+  .object({
+    version,
+    lodgementNumber: z.string().trim().min(1, declarationMessages.customs.numberNeeded).max(100),
+  })
+  .strict();
+
+const holdSchema = z
+  .object({
+    version,
+    reason: z.string().trim().min(1, declarationMessages.customs.reasonNeeded).max(2000),
+  })
+  .strict();
+
+const clearSchema = z
+  .object({
+    version,
+    reference: z.string().trim().min(1, declarationMessages.customs.referenceNeeded).max(100),
+  })
+  .strict();
+
 export {
   createSchema,
   listSchema,
@@ -123,4 +164,7 @@ export {
   returnSchema,
   rejectSchema,
   reassignSchema,
+  lodgeSchema,
+  holdSchema,
+  clearSchema,
 };

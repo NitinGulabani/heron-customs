@@ -4,6 +4,8 @@ import { useParams } from "react-router-dom";
 import { Detail, Loader, PageLayout, Section } from "@/ui";
 
 import {
+  CustomsDetails,
+  DeadlineMarkBadge,
   DeclarationStatusBadge,
   InvoiceDetails,
   InvoicePreview,
@@ -12,7 +14,12 @@ import {
   refreshWhileReading,
 } from "@/components/declaration";
 import { Error } from "@/components/error";
-import { DecisionActions, DeclarationReviewForm, ReassignModal } from "@/components/form";
+import {
+  CustomsActions,
+  DecisionActions,
+  DeclarationReviewForm,
+  ReassignModal,
+} from "@/components/form";
 import { useAccess } from "@/components/toolkit";
 
 import { useApi } from "@/hooks";
@@ -76,12 +83,23 @@ const DeclarationViewPage = () => {
             <Detail label="Importer" value={importer.name} />
             <Detail label="Port of entry" value={port.name} />
             <Detail label="Expected arrival" value={formatDay(declaration.arrivalDate)} />
-            <Detail label="Deadline" value={formatInZone(declaration.deadlineAt, zone)} />
+            <Detail
+              label="Deadline"
+              value={
+                <span className="flex flex-wrap items-center gap-2">
+                  {formatInZone(declaration.deadlineAt, zone)}
+                  <DeadlineMarkBadge value={declaration.mark} />
+                </span>
+              }
+            />
             <Detail label="Received" value={formatInZone(declaration.createdAt, zone)} />
           </div>
         </Section>
 
         {canDecide && <DecisionActions declaration={declaration} />}
+        {can("declaration.customs") && <CustomsActions declaration={declaration} />}
+
+        <CustomsDetails declaration={declaration} zone={zone} />
 
         <ReviewDetails declaration={declaration} zone={zone} onReassign={setReassigning} />
 

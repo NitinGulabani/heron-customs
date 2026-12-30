@@ -1,5 +1,11 @@
 import { ApproverGroup, Priority } from "@/enums/approval-rule";
-import { DeclarationStatus, Decision, GoodsCategory, ReadingStatus } from "@/enums/declaration";
+import {
+  DeadlineMark,
+  DeclarationStatus,
+  Decision,
+  GoodsCategory,
+  ReadingStatus,
+} from "@/enums/declaration";
 
 type NamedType = {
   id: number;
@@ -14,6 +20,8 @@ type DeclarationType = {
   exporterName: string | null;
   arrivalDate: string;
   deadlineAt: string;
+  /** Whether it is close to its deadline, or was not lodged in time. */
+  mark: DeadlineMark | null;
   lodgedAt: string | null;
   createdAt: string;
   importer: NamedType;
@@ -49,6 +57,8 @@ type StatusHistoryType = {
   /** Only when the step changed the state. */
   status: DeclarationStatus | null;
   comment: string | null;
+  /** The lodgement number or the clearance reference. */
+  reference: string | null;
   /** Who took over, when an approval was reassigned. */
   approver: string | null;
   userName: string | null;
@@ -83,14 +93,33 @@ type DeclarationDetailType = Omit<DeclarationType, "importer" | "port"> & {
   priority: Priority | null;
   reviewRound: number;
   rejectReason: string | null;
+
+  lodgementNumber: string | null;
+  heldAt: string | null;
+  holdReason: string | null;
+  clearanceReference: string | null;
+  clearedAt: string | null;
+
   reviews: ReviewType[];
   history: StatusHistoryType[];
+};
+
+type DeclarationFilters = {
+  status: DeclarationStatus | null;
+  brokerId: number | null;
+  importerId: number | null;
+  portId: number | null;
+  arrivalFrom: Date | null;
+  arrivalTo: Date | null;
+  /** The field and the direction, such as "deadlineAt.asc". */
+  sort: string;
 };
 
 export type {
   ConfidenceType,
   DeclarationType,
   DeclarationDetailType,
+  DeclarationFilters,
   GoodsLineType,
   ReviewType,
   StatusHistoryType,

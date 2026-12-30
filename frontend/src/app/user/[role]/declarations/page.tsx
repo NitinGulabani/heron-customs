@@ -1,12 +1,18 @@
+import { useState } from "react";
+
 import { PageLayout } from "@/ui";
 import DataGrid from "@/ui/datagrid";
 import { DataGridType } from "@/ui/enum";
 import { ColumnType, EntityAction } from "@/ui/type";
 
 import {
+  DeadlineMarkBadge,
   DeclarationStatusBadge,
+  ListFilters,
+  NO_FILTERS,
   ReadingStatusBadge,
   refreshWhileReading,
+  toListQuery,
 } from "@/components/declaration";
 import { DeclarationUploadModal } from "@/components/form";
 import { Button, PermissionActions } from "@/components/toolkit";
@@ -15,14 +21,15 @@ import { Error } from "@/components/error";
 import { useApi, useModal, usePagination, useRedirect } from "@/hooks";
 import { formatDay, formatInZone } from "@/lib/formatter";
 import { useUser } from "@/stores/user";
-import { DeclarationType } from "@/types/declaration";
+import { DeclarationFilters, DeclarationType } from "@/types/declaration";
 
 const breadCrumb = [{ label: "Home", href: "user" }, { label: "Declarations" }];
 
 const DeclarationsPage = () => {
   const { user } = useUser();
   const { redirect } = useRedirect();
-  const { query, handlePageChange } = usePagination();
+  const { page, setPage, query, handlePageChange } = usePagination();
+  const [filters, setFilters] = useState(NO_FILTERS);
   const { open, close, data: modal } = useModal<object>();
 
   const {
@@ -31,7 +38,16 @@ const DeclarationsPage = () => {
     isError,
     status,
     meta: { total },
-  } = useApi({ endpoint: "declaration.list", query, refresh: refreshWhileReading });
+  } = useApi({
+    endpoint: "declaration.list",
+    query: { ...query, ...toListQuery(filters) },
+    refresh: refreshWhileReading,
+  });
+
+  const handleFilters = (next: DeclarationFilters) => {
+    setFilters(next);
+    setPage(1);
+  };
 
   const actions: EntityAction<DeclarationType>[] = [
     {
@@ -58,7 +74,12 @@ const DeclarationsPage = () => {
     {
       header: "Deadline",
       key: "deadlineAt",
-      render: (_, row) => formatInZone(row.deadlineAt, user?.organisation?.timezone),
+      render: (_, row) => (
+        <span className="flex flex-wrap items-center gap-2">
+          {formatInZone(row.deadlineAt, user?.organisation?.timezone)}
+          <DeadlineMarkBadge value={row.mark} />
+        </span>
+      ),
     },
     {
       header: "Invoice reading",
@@ -87,13 +108,15 @@ const DeclarationsPage = () => {
         />
       </PageLayout.Header>
 
-      <PageLayout.Content>
+      <PageLayout.Content className="flex-col gap-4">
+        <ListFilters value={filters} onChange={handleFilters} />
         <DataGrid
           loading={isLoading}
           error={isError}
           type={DataGridType.TABLE}
           server
           total={total}
+          page={page}
           onPageChange={handlePageChange}
           data={declarations ?? []}
           columns={columns}

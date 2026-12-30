@@ -67,5 +67,26 @@ const reassignSchema = z.object({
   toUserId: z.number({ error: "Choose who should review it instead" }),
 });
 
-export { uploadSchema, reviewSchema, commentSchema, requiredCommentSchema, reassignSchema };
+const lodgeSchema = z.object({
+  lodgementNumber: z.string().trim().min(1, "Enter the lodgement number").max(100),
+});
+
+const holdSchema = z.object({
+  reason: z.string().trim().min(1, "Enter the reason that customs gave").max(2000),
+});
+
+const clearSchema = z.object({
+  reference: z.string().trim().min(1, "Enter the clearance reference").max(100),
+});
+
+export {
+  uploadSchema,
+  reviewSchema,
+  commentSchema,
+  requiredCommentSchema,
+  reassignSchema,
+  lodgeSchema,
+  holdSchema,
+  clearSchema,
+};
 export type { ReviewValues };

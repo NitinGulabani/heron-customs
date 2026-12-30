@@ -209,7 +209,7 @@ test("nobody approves a declaration that they submitted, now or in an earlier ro
   assert.equal((await act("return", id, org.admin2.token, { version: 2, comment: "Why?" })).status, 200);
   const again = await submit(id, org.admin2.token, 3);
   assert.equal(again.status, 409);
-  assert.match(again.json.message, /needs 1 different approvers, but only 0/);
+  assert.match(again.json.message, /needs 1 approver, but nobody can approve this declaration/);
 });
 
 test("two approvals must come from two different people", async () => {

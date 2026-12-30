@@ -1,7 +1,11 @@
 import { z } from "zod";
 import {
   approveSchema,
+  clearSchema,
   createSchema,
+  holdSchema,
+  listSchema,
+  lodgeSchema,
   reassignSchema,
   rejectSchema,
   returnSchema,
@@ -16,6 +20,10 @@ type ApproveDeclarationDto = z.infer<typeof approveSchema>;
 type ReturnDeclarationDto = z.infer<typeof returnSchema>;
 type RejectDeclarationDto = z.infer<typeof rejectSchema>;
 type ReassignDeclarationDto = z.infer<typeof reassignSchema>;
+type ListDeclarationsDto = z.infer<typeof listSchema>;
+type LodgeDeclarationDto = z.infer<typeof lodgeSchema>;
+type HoldDeclarationDto = z.infer<typeof holdSchema>;
+type ClearDeclarationDto = z.infer<typeof clearSchema>;
 
 export type {
   CreateDeclarationDto,
@@ -25,4 +33,8 @@ export type {
   ReturnDeclarationDto,
   RejectDeclarationDto,
   ReassignDeclarationDto,
+  ListDeclarationsDto,
+  LodgeDeclarationDto,
+  HoldDeclarationDto,
+  ClearDeclarationDto,
 };

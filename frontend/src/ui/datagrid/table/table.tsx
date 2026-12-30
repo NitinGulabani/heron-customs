@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { TableContextValue, TableProps } from "./type";
 import { TableContext } from "./context";
 import TableHeader from "./table-header";
@@ -14,6 +14,7 @@ function Table<T extends { id: string | number }>({
   pagination = true,
   server = false,
   total,
+  page: outerPage,
   onPageChange,
   onSelection,
   loading = false,
@@ -22,6 +23,12 @@ function Table<T extends { id: string | number }>({
   getRowClassName,
 }: TableProps<T>) {
   const [page, setPage] = useState(1);
+
+  // A new filter goes back to the first page from outside the table
+  useEffect(() => {
+    if (outerPage) setPage(outerPage);
+  }, [outerPage]);
+
   const [pageSize, setPageSize] = useState(pageSizeOptions[0]);
   const computedTotal = server ? total : data?.length;
   const [selectedRows, setSelectedRows] = useState<Set<string | number>>(new Set());

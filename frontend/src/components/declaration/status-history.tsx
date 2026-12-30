@@ -13,6 +13,9 @@ const ACTIONS: Record<string, string> = {
   returned: "Returned",
   rejected: "Rejected",
   reassigned: "Reassigned an approval",
+  lodged: "Lodged with customs",
+  held: "Put on hold by customs",
+  cleared: "Cleared by customs",
 };
 
 type StatusHistoryProps = { history: StatusHistoryType[]; zone?: string };
@@ -28,6 +31,7 @@ const StatusHistory = ({ history, zone }: StatusHistoryProps) => (
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-medium">
                 {ACTIONS[entry.action] ?? entry.action}
+                {entry.reference && `, ${entry.reference}`}
                 {entry.approver && ` to ${entry.approver}`}
               </span>
               {entry.status && <DeclarationStatusBadge value={entry.status} />}

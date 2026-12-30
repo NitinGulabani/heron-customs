@@ -30,6 +30,7 @@ const rolePermissions: Record<Role, string[]> = {
     ...declarantPermissions,
     declarations.decide.key, // only when a rule asks for them
     declarations.reassign.key,
+    declarations.customs.key,
     approvalRules.view.key,
     approvalRules.create.key,
     approvalRules.update.key,

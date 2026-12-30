@@ -17,7 +17,9 @@ docker compose exec api1 node dist/seed.js
 - Liveness: http://localhost:8080/health/live
 - Readiness: http://localhost:8080/health/ready
 
-The seed adds both organisations with users, importers, ports, approval rules and October to December 2026 exchange rates. It is safe to run again.
+The last command is the seed. For both organisations it adds users, importers, ports, approval rules, exchange rates, and 18 declarations each. It is safe to run again: it only adds what is missing.
+
+The seeded declarations cover every state, and some are Due soon or Late. Each has its own invoice PDF. Their dates are relative to the day of the first run, and a later run does not move them.
 
 ## Demo logins (password `Password123!`)
 
@@ -41,7 +43,7 @@ With the app running:
 docker compose run --rm test
 ```
 
-They use a separate `heron_test` database.
+They use a separate `heron_test` database, and run one file at a time to need less memory.
 
 ## Large data, API keys, OpenAPI
 
@@ -72,4 +74,18 @@ TODO
 - Nobody can decide on a declaration that they submitted in this or an earlier round.
 - An Admin can reassign a pending approval only to the kind of approver that the rule asked for. If that person was already asked, the first person is just removed, as long as enough people are left.
 - If two people decide at the same time, the first is saved and the second is told to reload.
+- Customs:
+  - Only Admins lodge, hold and clear. The time is the moment they save it, not a time that they enter.
+  - Lodgement numbers are compared without looking at upper or lower case.
+  - A Held declaration can be held again with a new reason. The page shows the last hold, and the history shows them all.
+  - Every active Admin is emailed about every hold, including the Admin who recorded it.
+- Marks are worked out when a page is loaded, so an open page does not change by itself. A declaration is still Due soon at the exact moment of its deadline, and Late after it.
+- Declaration list:
+  - The Broker filter shows what that Broker would see: declarations waiting for them, and ones they have decided.
+  - Brokers have no Broker filter, and can only choose importers and ports from declarations that they can see.
+  - Both arrival dates are included.
+- Seeded declarations:
+  - Each invoice is made by the seed and read by the real invoice reader, so the values match the PDF.
+  - Deadlines are always on working days. If you seed on a weekend, there may be nothing Due soon until the day before the next deadline.
+  - No emails are sent for them.
 - Emails are saved with the change they are about and sent by the worker. If the mail server is down, it tries again every minute for about an hour.

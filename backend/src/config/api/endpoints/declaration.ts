@@ -23,6 +23,12 @@ const declaration = {
     permission: declarations.view.key,
   },
 
+  filters: {
+    method: "get",
+    path: "filters",
+    permission: declarations.view.key,
+  },
+
   detail: {
     method: "get",
     path: "detail/:id",
@@ -99,6 +105,36 @@ const declaration = {
       body: schema("declaration.reassignSchema"),
     },
     permission: declarations.reassign.key,
+  },
+
+  lodge: {
+    method: "post",
+    path: "lodge/:id",
+    validator: {
+      params: schema("shared.idSchema"),
+      body: schema("declaration.lodgeSchema"),
+    },
+    permission: declarations.customs.key,
+  },
+
+  hold: {
+    method: "post",
+    path: "hold/:id",
+    validator: {
+      params: schema("shared.idSchema"),
+      body: schema("declaration.holdSchema"),
+    },
+    permission: declarations.customs.key,
+  },
+
+  clear: {
+    method: "post",
+    path: "clear/:id",
+    validator: {
+      params: schema("shared.idSchema"),
+      body: schema("declaration.clearSchema"),
+    },
+    permission: declarations.customs.key,
   },
 
   file: {
