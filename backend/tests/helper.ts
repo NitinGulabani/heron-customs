@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
+import type { Role } from "@/generated/prisma/client";
 import app from "@/app";
+import { closeQueue } from "@/queue";
 import { prisma } from "@/db";
 import { hashPassword } from "@/lib/generator";
 
@@ -18,7 +20,7 @@ const startApi = async () => {
   const call = async (
     method: string,
     path: string,
-    { token, body }: { token?: string; body?: object } = {},
+    { token, body, form }: { token?: string; body?: object; form?: FormData } = {},
   ) => {
     const res = await fetch(`http://127.0.0.1:${port}/api/${path}`, {
       method,
@@ -26,10 +28,12 @@ const startApi = async () => {
         ...(body ? { "content-type": "application/json" } : {}),
         ...(token ? { authorization: `Bearer ${token}` } : {}),
       },
-      body: body && JSON.stringify(body),
+      body: form ?? (body && JSON.stringify(body)),
     });
-    const text = await res.text();
-    return { status: res.status, text, json: JSON.parse(text) };
+    const bytes = Buffer.from(await res.arrayBuffer());
+    const text = bytes.toString();
+    const isJson = res.headers.get("content-type")?.includes("json");
+    return { status: res.status, headers: res.headers, bytes, text, json: isJson ? JSON.parse(text) : null };
   };
 
   const login = async (email: string) => {
@@ -44,6 +48,7 @@ const startApi = async () => {
       server.close(resolve);
       server.closeAllConnections();
     });
+    await closeQueue();
     await prisma.$disconnect();
   };
 
@@ -68,4 +73,36 @@ const createOrganisation = async () => {
   return { organisation, admin };
 };
 
-export { PASSWORD, startApi, createOrganisation };
+const createUser = async (organisationId: number, role: Role) => {
+  return prisma.user.create({
+    data: {
+      organisationId,
+      email: `${role.toLowerCase()}-${randomUUID()}@example.test`,
+      name: `Test ${role.toLowerCase()}`,
+      role,
+      timezone: "UTC",
+      passwordHash: await hashPassword(PASSWORD, 4),
+    },
+  });
+};
+
+const TAX_NUMBER = "TAX-SECRET-123";
+
+const createImporter = async (organisationId: number) => {
+  return prisma.importer.create({
+    data: { organisationId, name: "Test importer", country: "NL", taxNumber: TAX_NUMBER },
+  });
+};
+
+const createPort = async (organisationId: number) => {
+  return prisma.port.create({
+    data: {
+      organisationId,
+      name: "Rotterdam",
+      timezone: "Europe/Amsterdam",
+      cutOffTime: "16:00",
+    },
+  });
+};
+
+export { PASSWORD, TAX_NUMBER, startApi, createOrganisation, createUser, createImporter, createPort };

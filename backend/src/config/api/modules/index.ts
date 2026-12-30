@@ -26,6 +26,41 @@ const modules = {
     middleware: ["auth", "permission"],
     tenant: true,
   },
+
+  importers: {
+    endpoints: endpoint("importer"),
+    controller: controller("importer"),
+    middleware: ["auth", "permission"],
+    tenant: true,
+  },
+
+  ports: {
+    endpoints: endpoint("port"),
+    controller: controller("port"),
+    middleware: ["auth", "permission"],
+    tenant: true,
+  },
+
+  "exchange-rates": {
+    endpoints: endpoint("exchangeRate"),
+    controller: controller("exchangeRate"),
+    middleware: ["auth", "permission"],
+    tenant: true,
+  },
+
+  settings: {
+    endpoints: endpoint("setting"),
+    controller: controller("setting"),
+    middleware: ["auth", "permission"],
+    tenant: true,
+  },
+
+  declarations: {
+    endpoints: endpoint("declaration"),
+    controller: controller("declaration"),
+    middleware: ["auth", "permission"],
+    tenant: true,
+  },
 };
 
 export { modules };

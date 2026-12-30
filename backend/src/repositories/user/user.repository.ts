@@ -114,6 +114,7 @@ const updateUser = async ({
   return update({
     model: User,
     select,
+    prevent: false, // people with sessions or history can still be deactivated
     condition: {
       id,
       ...condition,
@@ -146,6 +147,7 @@ const updateUserStatus = async ({
   return update({
     model: User,
     select: userSelectQuery,
+    prevent: false,
     condition: {
       id,
       ...condition,

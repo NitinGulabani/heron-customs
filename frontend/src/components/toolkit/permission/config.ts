@@ -22,6 +22,12 @@ const permissionMap = {
   staff: { prefix: "users" },
   session: { prefix: "sessions" },
 
+  /* Customs */
+  importer: { prefix: "importers" },
+  port: { prefix: "ports" },
+  exchangeRate: { prefix: "exchange_rates" },
+  declaration: { prefix: "declarations" },
+
   /* Plan & subscription */
   plan: { prefix: "plans" },
   subscription: { prefix: "subscriptions" },

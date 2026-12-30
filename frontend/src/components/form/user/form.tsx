@@ -5,13 +5,14 @@ import { Input, Select, Switch } from "@/ui/input";
 import { FormAction } from "@/enums/module";
 import { UserFormProps, UserFormType } from "./type";
 
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useApiMutation } from "@/hooks";
 import { createSchema, updateSchema } from "@/schema/user";
 
-import { toOptions } from "@/lib/formatter";
+import { timezoneOptions, toOptions } from "@/lib/formatter";
 import { UserRole } from "@/enums/user";
 
 const defaultTimezone = () =>
@@ -34,6 +35,11 @@ const UserForm: React.FC<UserFormProps> = ({ action, data, close }) => {
     timezone: data?.timezone ?? defaultTimezone(),
     isActive: data?.isActive ?? true,
   };
+
+  const timezones = useMemo(
+    () => timezoneOptions(values.timezone),
+    [values.timezone],
+  );
 
   const { control, handleSubmit, setError, reset } = useForm({
     resolver: zodResolver(schema),
@@ -110,11 +116,13 @@ const UserForm: React.FC<UserFormProps> = ({ action, data, close }) => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-        <Input
+        <Select
           name="timezone"
           label="Timezone"
-          placeholder="Timezone"
+          placeholder="Select timezone"
           control={control}
+          options={timezones}
+          searchable
           required
         />
 

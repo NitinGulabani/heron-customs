@@ -7,6 +7,12 @@ import UserRoleLayout from "@/app/user/[role]/layout";
 import DashboardPage from "@/app/user/[role]/page";
 import UsersPage from "@/app/user/[role]/users/page";
 import SessionsPage from "@/app/user/[role]/sessions/page";
+import DeclarationsPage from "@/app/user/[role]/declarations/page";
+import DeclarationViewPage from "@/app/user/[role]/declarations/view/page";
+import ImportersPage from "@/app/user/[role]/importers/page";
+import PortsPage from "@/app/user/[role]/ports/page";
+import ExchangeRatesPage from "@/app/user/[role]/exchange-rates/page";
+import SettingsPage from "@/app/user/[role]/settings/page";
 import UserErrorPage from "@/app/user/[role]/error";
 import NotFoundPage from "@/app/user/[role]/not-found";
 import { RequireAuth } from "@/routes/require-auth";
@@ -33,6 +39,12 @@ const AppRouter = () => {
           <Route index element={<DashboardPage />} />
           <Route path="users" element={<UsersPage />} />
           <Route path="sessions" element={<SessionsPage />} />
+          <Route path="declarations" element={<DeclarationsPage />} />
+          <Route path="declarations/view/:id" element={<DeclarationViewPage />} />
+          <Route path="importers" element={<ImportersPage />} />
+          <Route path="ports" element={<PortsPage />} />
+          <Route path="exchange-rates" element={<ExchangeRatesPage />} />
+          <Route path="settings" element={<SettingsPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

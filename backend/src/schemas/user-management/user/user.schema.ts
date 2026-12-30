@@ -6,6 +6,7 @@ import {
   passwordSchema,
   querySchema,
   searchSchema,
+  timezoneSchema,
 } from "@/schemas/shared";
 import { Role } from "@/generated/prisma/client";
 
@@ -19,7 +20,7 @@ const createSchema = z
     email: emailSchema,
     password: passwordSchema,
     role: z.enum(Role),
-    timezone: z.string().trim().min(1).max(64),
+    timezone: timezoneSchema,
     isActive: z.boolean().optional(),
   })
   .strict();

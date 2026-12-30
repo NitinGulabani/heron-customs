@@ -6,6 +6,7 @@ export {
   NotFound,
   Conflict,
   Validation,
+  PayloadTooLarge,
   RateLimit,
   MethodNotAllowed,
   ServerError,

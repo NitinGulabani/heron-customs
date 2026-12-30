@@ -1,4 +1,5 @@
 const userMessages = {
+  ownAccount: "You cannot remove, deactivate or change the role of your own account",
   create: {
     success: "User created successfully",
     exists: {
@@ -28,6 +29,7 @@ const userMessages = {
   },
   remove: {
     success: "User removed successfully",
+    hasHistory: "This user has history, so deactivate them instead",
     notFound: "User not found",
   },
 };

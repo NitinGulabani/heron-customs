@@ -153,6 +153,13 @@ type SyncParams =
 
 type TransactionCallback = (transaction: Transaction) => Promise<unknown>;
 
+type LockRowParams = {
+  table: "organisations" | "ports" | "importers";
+  id: number;
+  organisationId: number;
+  mode: "share" | "update";
+};
+
 type SortOrderParams = {
   model: { name: string };
   condition?: Record<string, unknown>;
@@ -208,6 +215,7 @@ export type {
   SyncParams,
   SyncRelation,
   SyncBaseParams,
+  LockRowParams,
   SortOrderParams,
   HasRelationParams,
   RelationField,

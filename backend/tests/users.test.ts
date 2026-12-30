@@ -3,7 +3,7 @@ import { after, before, test } from "node:test";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/db";
 import { UserRepository } from "@/repositories/user";
-import { createOrganisation, PASSWORD, startApi } from "./helper";
+import { createOrganisation, createUser, PASSWORD, startApi } from "./helper";
 
 let api: Awaited<ReturnType<typeof startApi>>;
 let own: Awaited<ReturnType<typeof createOrganisation>>;
@@ -89,4 +89,28 @@ test("user responses never contain a password hash", async () => {
     assert.ok(res.status < 300, res.text);
     assert.doesNotMatch(res.text, /passwordHash|\$2[aby]\$/);
   }
+});
+
+test("an admin can deactivate someone who is signed in, which ends their access", async () => {
+  const broker = await createUser(own.organisation.id, "BROKER");
+  const session = await api.login(broker.email);
+
+  const res = await api.call("PUT", `users/status/${broker.id}`, {
+    token,
+    body: { isActive: false },
+  });
+
+  assert.equal(res.status, 200);
+  assert.equal((await api.call("GET", "auth/me", { token: session.accessToken })).status, 401);
+});
+
+test("an admin cannot lock themselves out", async () => {
+  const id = own.admin.id;
+  const results = [
+    await api.call("PUT", `users/status/${id}`, { token, body: { isActive: false } }),
+    await api.call("PUT", `users/update/${id}`, { token, body: { role: "BROKER" } }),
+    await api.call("DELETE", `users/remove/${id}`, { token }),
+  ];
+
+  assert.deepEqual(results.map((res) => res.status), [400, 400, 400]);
 });

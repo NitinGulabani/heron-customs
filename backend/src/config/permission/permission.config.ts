@@ -33,6 +33,86 @@ const permissionConfig = {
       description: "Allows removing sessions.",
     },
   },
+  importers: {
+    view: {
+      key: "importers.view",
+      name: "View",
+      description: "Allows viewing importers.",
+    },
+    create: {
+      key: "importers.create",
+      name: "Create",
+      description: "Allows creating importers.",
+    },
+    update: {
+      key: "importers.update",
+      name: "Update",
+      description: "Allows updating importers.",
+    },
+  },
+  ports: {
+    view: {
+      key: "ports.view",
+      name: "View",
+      description: "Allows viewing ports.",
+    },
+    create: {
+      key: "ports.create",
+      name: "Create",
+      description: "Allows creating ports.",
+    },
+    update: {
+      key: "ports.update",
+      name: "Update",
+      description: "Allows updating ports.",
+    },
+  },
+  exchangeRates: {
+    view: {
+      key: "exchange_rates.view",
+      name: "View",
+      description: "Allows viewing exchange rates.",
+    },
+    create: {
+      key: "exchange_rates.create",
+      name: "Create",
+      description: "Allows creating exchange rates.",
+    },
+    update: {
+      key: "exchange_rates.update",
+      name: "Update",
+      description: "Allows updating exchange rates.",
+    },
+    remove: {
+      key: "exchange_rates.remove",
+      name: "Remove",
+      description: "Allows removing exchange rates.",
+    },
+  },
+  settings: {
+    view: {
+      key: "settings.view",
+      name: "View",
+      description: "Allows viewing settings.",
+    },
+    update: {
+      key: "settings.update",
+      name: "Update",
+      description: "Allows updating settings.",
+    },
+  },
+  declarations: {
+    view: {
+      key: "declarations.view",
+      name: "View",
+      description: "Allows viewing declarations.",
+    },
+    create: {
+      key: "declarations.create",
+      name: "Create",
+      description: "Allows creating declarations.",
+    },
+  },
 };
 
 export { permissionConfig };

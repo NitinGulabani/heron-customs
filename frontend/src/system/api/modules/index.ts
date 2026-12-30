@@ -20,6 +20,31 @@ const modules: ModuleConfigType = {
     endpoints: endpoint("session"),
     authenticate: true,
   },
+  importer: {
+    prefix: "importers",
+    endpoints: endpoint("importer"),
+    authenticate: true,
+  },
+  port: {
+    prefix: "ports",
+    endpoints: endpoint("port"),
+    authenticate: true,
+  },
+  exchangeRate: {
+    prefix: "exchange-rates",
+    endpoints: endpoint("exchangeRate"),
+    authenticate: true,
+  },
+  setting: {
+    prefix: "settings",
+    endpoints: endpoint("setting"),
+    authenticate: true,
+  },
+  declaration: {
+    prefix: "declarations",
+    endpoints: endpoint("declaration"),
+    authenticate: true,
+  },
 };
 
 export { modules };

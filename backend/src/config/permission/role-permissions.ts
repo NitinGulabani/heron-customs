@@ -1,12 +1,38 @@
 import { Role } from "@/generated/prisma/client";
 import { permissionConfig } from "./permission.config";
 
-const { users, sessions } = permissionConfig;
+const {
+  users,
+  sessions,
+  importers,
+  ports,
+  exchangeRates,
+  settings,
+  declarations,
+} = permissionConfig;
+
+const declarantPermissions = [
+  importers.view.key,
+  importers.create.key,
+  importers.update.key,
+  ports.view.key,
+  declarations.view.key,
+  declarations.create.key,
+];
 
 const rolePermissions: Record<Role, string[]> = {
-  DECLARANT: [],
-  BROKER: [users.view.key, sessions.view.key],
+  DECLARANT: declarantPermissions,
+  BROKER: [sessions.view.key, declarations.view.key],
   ADMIN: [
+    ...declarantPermissions,
+    ports.create.key,
+    ports.update.key,
+    exchangeRates.view.key,
+    exchangeRates.create.key,
+    exchangeRates.update.key,
+    exchangeRates.remove.key,
+    settings.view.key,
+    settings.update.key,
     users.view.key,
     users.create.key,
     users.update.key,

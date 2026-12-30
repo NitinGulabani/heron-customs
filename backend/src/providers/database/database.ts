@@ -10,6 +10,7 @@ import {
   FindByIdParams,
   FindOrFailParams,
   FindParams,
+  LockRowParams,
   ModelDelegate,
   RemoveParams,
   RestoreParams,
@@ -289,6 +290,7 @@ const find = async ({
   search = [],
   select,
   include,
+  sort,
   type = SINGLE,
 }: FindParams) => {
   const delegate = asDelegate(model);
@@ -358,7 +360,7 @@ const find = async ({
   const data = await delegate.findMany({
     where,
     ...nestedArgs,
-    orderBy: {
+    orderBy: sort ?? {
       [String(sortKey)]: sortOrder === ASC ? ASC : DESC,
     },
     take: pageSize,
@@ -609,7 +611,10 @@ const findOrFail = async ({
   return record;
 };
 
-const transaction = async <T>(callback: () => Promise<T>): Promise<T> => {
+const transaction = async <T>(
+  callback: () => Promise<T>,
+  options?: { timeout?: number },
+): Promise<T> => {
   const currentTransaction = transactionStorage.getStore();
 
   if (currentTransaction) {
@@ -618,7 +623,23 @@ const transaction = async <T>(callback: () => Promise<T>): Promise<T> => {
 
   return prisma.$transaction(async (tx) => {
     return transactionStorage.run(tx, callback);
-  });
+  }, options);
+};
+
+// Holds a row until the transaction ends. Lock an organisation before its ports.
+const lockRow = async ({ table, id, organisationId, mode }: LockRowParams) => {
+  const client = getTransaction();
+
+  if (!client) {
+    throw new Error("lockRow must be called in a transaction");
+  }
+
+  const owner = table === "organisations" ? "id" : "organisation_id";
+
+  await client.$queryRaw`
+    SELECT id FROM ${Prisma.raw(table)}
+    WHERE id = ${id} AND ${Prisma.raw(owner)} = ${organisationId}
+    ${Prisma.raw(mode === "update" ? "FOR UPDATE" : "FOR SHARE")}`;
 };
 
 const getTransaction = () => transactionStorage.getStore();
@@ -648,6 +669,7 @@ export {
   findOrFail,
   transaction,
   getTransaction,
+  lockRow,
   buildCondition,
   restore,
   sync,

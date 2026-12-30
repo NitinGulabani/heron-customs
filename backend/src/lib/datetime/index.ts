@@ -32,3 +32,5 @@ export {
 	isToday,
 	isSameDay,
 } from "./duration";
+
+export { calculateDeadline } from "./deadline";

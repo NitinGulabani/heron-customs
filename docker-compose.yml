@@ -27,7 +27,7 @@ x-api: &api
 services:
   
   mysql:
-    image: mysql:8.4
+    image: mysql:8.4.13
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: heron
@@ -40,7 +40,7 @@ services:
       retries: 40
 
   phpmyadmin:
-    image: phpmyadmin:5
+    image: phpmyadmin:5.2.3
     profiles: ["tools"]
     depends_on: [mysql]
     environment:
@@ -49,15 +49,15 @@ services:
       - "127.0.0.1:8081:80"
 
   redis:
-    image: redis:7-alpine
+    image: redis:7.4.12-alpine
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       retries: 20
 
   minio:
-    # MinIO no longer publishes its own images; Chainguard's free tier only has "latest"
-    image: cgr.dev/chainguard/minio:latest
+    # MinIO removed its own images from Docker Hub and quay.io. This is a maintained fork.
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
     command: ["server", "/data"]
     environment:
       MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID}
@@ -71,7 +71,7 @@ services:
       retries: 30
 
   mailpit:
-    image: axllent/mailpit
+    image: axllent/mailpit:v1.35.1
     ports:
       - "8025:8025"
 
@@ -95,14 +95,16 @@ services:
     command: ["node", "dist/worker.js"]
 
   # Only runs with: docker compose run --rm test
-  # Uses its own database, so it never touches the app's data
+  # Uses its own database, Redis database and bucket, so it never touches the app's data
   test:
     <<: *backend
     profiles: ["test"]
     restart: "no"
     environment:
       DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD}@mysql:3306/heron_test
-    command: ["sh", "-c", "npx prisma migrate deploy && npm test"]
+      REDIS_URL: redis://redis:6379/1
+      S3_BUCKET: heron-test
+    command: ["sh", "-c", "npx prisma migrate deploy && node dist/setup-storage.js && npm test"]
 
   # nginx: serves the Vite app and balances /api across api1 and api2
   web:

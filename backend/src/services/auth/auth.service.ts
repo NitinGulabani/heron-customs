@@ -1,6 +1,7 @@
 import { authMessages } from "@/messages/auth";
 import { UserRepository } from "@/repositories/user";
 import { SessionRepository } from "@/repositories/session";
+import { OrganisationRepository } from "@/repositories/organisation";
 import { NotFound, Unauthorized } from "@/exceptions";
 import { generateToken, hashToken, comparePassword } from "@/lib/generator";
 import { decrypt, encrypt } from "@/lib/crypto";
@@ -117,7 +118,10 @@ const me = async ({ user }: MeType) => {
     throw new NotFound(userNotFound);
   }
 
-  return toAuthUser(record);
+  return {
+    ...toAuthUser(record),
+    organisation: await OrganisationRepository.findSettings(record.organisationId),
+  };
 };
 
 const logout = async ({ auth }: LogoutType) => {

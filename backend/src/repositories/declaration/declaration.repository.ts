@@ -1,0 +1,81 @@
+import type { Prisma } from "@/generated/prisma/client";
+import { QueryType } from "@/enums/database";
+import { find, findById } from "@/providers/database";
+import { Declaration } from "@/models";
+import { PageResult } from "@/types/user";
+import { declarationDetailQuery, declarationListQuery } from "./query";
+import { DeadlineGroupParams, DeclarationDetail, DeclarationListItem } from "./type";
+
+// `condition` must come from visibleDeclarations(user)
+type VisibleCondition = { condition: Prisma.DeclarationWhereInput };
+
+const createDeclaration = async (data: Prisma.DeclarationUncheckedCreateInput) => {
+  return Declaration.create({ data, select: { id: true } });
+};
+
+const findDeclarations = async ({
+  condition,
+  query,
+}: VisibleCondition & { query: Record<string, unknown> }) => {
+  return find({
+    model: Declaration,
+    condition,
+    query,
+    select: declarationListQuery,
+    sort: [{ createdAt: "desc" }, { id: "desc" }],
+    type: QueryType.MULTIPLE,
+  }) as Promise<PageResult<DeclarationListItem>>;
+};
+
+const findDeclarationById = async ({ id, condition }: VisibleCondition & { id: number }) => {
+  return findById<DeclarationDetail | null>({
+    model: Declaration,
+    id,
+    condition,
+    select: declarationDetailQuery,
+  });
+};
+
+const findDeclarationFile = async ({ id, condition }: VisibleCondition & { id: number }) => {
+  return Declaration.findFirst({
+    where: { AND: [condition, { id }] },
+    select: { fileKey: true, fileName: true },
+  });
+};
+
+// Unlodged declarations with the same port and arrival date share a deadline
+const findDeadlineGroups = async (organisationId: number, portId?: number) => {
+  return Declaration.groupBy({
+    by: ["portId", "arrivalDate"],
+    where: { organisationId, portId, lodgedAt: null },
+  });
+};
+
+const updateDeadlines = async ({
+  organisationId,
+  portId,
+  arrivalDate,
+  deadlineAt,
+}: DeadlineGroupParams) => {
+  return Declaration.updateMany({
+    where: {
+      organisationId,
+      portId,
+      arrivalDate,
+      lodgedAt: null,
+      deadlineAt: { not: deadlineAt },
+    },
+    data: { deadlineAt, version: { increment: 1 } },
+  });
+};
+
+const DeclarationRepository = {
+  create: createDeclaration,
+  find: findDeclarations,
+  findById: findDeclarationById,
+  findFile: findDeclarationFile,
+  findDeadlineGroups,
+  updateDeadlines,
+};
+
+export default DeclarationRepository;

@@ -8,11 +8,40 @@ const MENU_ITEMS: MenuItem[] = [
     role: ["DECLARANT", "BROKER", "ADMIN"],
   },
   {
+    label: "Declarations",
+    icon: "fileText",
+    href: "declaration",
+    permission: "declaration.view",
+  },
+  {
+    label: "Importers",
+    icon: "business",
+    href: "importers",
+    permission: "importer.view",
+  },
+  {
+    label: "Ports",
+    icon: "location",
+    href: "ports",
+    permission: "port.view",
+  },
+  {
+    label: "Exchange Rates",
+    icon: "currency",
+    href: "exchangeRates",
+    permission: "exchangeRate.view",
+  },
+  {
+    label: "Settings",
+    icon: "settings",
+    href: "settings",
+    permission: "setting.view",
+  },
+  {
     label: "Users",
     icon: "users",
     href: "users",
     permission: "user.view",
-    role: ["BROKER", "ADMIN"],
   },
   {
     label: "Sessions",

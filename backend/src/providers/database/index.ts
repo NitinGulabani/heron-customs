@@ -9,6 +9,7 @@ export {
   findOrFail,
   transaction,
   getTransaction,
+  lockRow,
   buildCondition,
   restore,
   sync,
@@ -34,4 +35,5 @@ export type {
 } from "./type";
 
 export { getSortOrder } from "./helper";
+export { isUniqueError, isForeignKeyError } from "./error";
 export { QueryType, Order } from "./enum";

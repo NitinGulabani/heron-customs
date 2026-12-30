@@ -7,7 +7,8 @@ import {
 } from "@/types/api/service";
 
 import { QueryType } from "@/enums/database";
-import { Conflict, NotFound, Unauthorized } from "@/exceptions";
+import { BadRequest, Conflict, NotFound, Unauthorized } from "@/exceptions";
+import { isForeignKeyError } from "@/providers/database";
 import { hashPassword } from "@/lib/generator";
 import { UserRepository, userSelectQuery } from "@/repositories/user";
 import userMessages from "@/messages/user";
@@ -24,6 +25,13 @@ const organisationCondition = (user?: { organisationId: number } | null) => {
   return {
     organisationId: user.organisationId,
   };
+};
+
+// Keeps at least one working Admin in every organisation
+const preventOwnAccount = (id: number, user?: { id: number } | null) => {
+  if (id === user?.id) {
+    throw new BadRequest(userMessages.ownAccount);
+  }
 };
 
 const create = async ({ data, user }: CreateUserType) => {
@@ -107,6 +115,13 @@ const update = async ({ id, data, user }: UpdateUserType) => {
     }
   }
 
+  if (
+    (data.role !== undefined && data.role !== current.role) ||
+    data.isActive === false
+  ) {
+    preventOwnAccount(id, user);
+  }
+
   const payload: Record<string, unknown> = {};
 
   if (data.name !== undefined) payload.name = data.name;
@@ -136,6 +151,10 @@ const updateStatus = async ({ id, status, user }: StatusType) => {
     throw new NotFound(notFound);
   }
 
+  if (!status) {
+    preventOwnAccount(id, user);
+  }
+
   return userRepo.updateStatus({
     id,
     condition,
@@ -156,10 +175,20 @@ const remove = async ({ id, user }: RemoveType) => {
     throw new NotFound(notFound);
   }
 
-  await userRepo.remove({
-    id,
-    condition,
-  });
+  preventOwnAccount(id, user);
+
+  try {
+    await userRepo.remove({
+      id,
+      condition,
+    });
+  } catch (error) {
+    if (isForeignKeyError(error)) {
+      throw new Conflict(userMessages.remove.hasHistory);
+    }
+
+    throw error;
+  }
 
   return { id };
 };

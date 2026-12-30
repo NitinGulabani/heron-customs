@@ -17,6 +17,8 @@ docker compose exec api1 node dist/seed.js
 - Liveness: http://localhost:8080/health/live
 - Readiness: http://localhost:8080/health/ready
 
+The seed adds both organisations with users, importers, ports and October to December 2026 exchange rates. It is safe to run again.
+
 ## Demo logins (password `Password123!`)
 
 | Organisation | Admin | Broker | Declarant |
@@ -47,4 +49,7 @@ TODO
 
 ## Notes
 
-- S3 storage is MinIO, with files kept in a Docker volume.
+- S3 storage is MinIO, with files kept in a Docker volume. MinIO no longer publishes its own images, so this uses the `pgsty/minio` fork.
+- Exchange rates and tax numbers in the seed are invented.
+- The base currency can only be changed when no exchange rates are saved, because saved rates are against the old one.
+- The invoice reader is not built yet: uploads are stored and queued, and stay "Pending".

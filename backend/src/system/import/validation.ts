@@ -3,6 +3,11 @@ const schemas = {
   user: () => import("@/schemas/user-management/user"),
   auth: () => import("@/schemas/user-management/auth"),
   adminAuth: () => import("@/schemas/user-management/admin-auth"),
+  importer: () => import("@/schemas/importer"),
+  port: () => import("@/schemas/port"),
+  exchangeRate: () => import("@/schemas/exchange-rate"),
+  setting: () => import("@/schemas/setting"),
+  declaration: () => import("@/schemas/declaration"),
 } as const;
 
 type SchemaModule = keyof typeof schemas;

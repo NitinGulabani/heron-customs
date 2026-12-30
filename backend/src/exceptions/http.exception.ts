@@ -72,6 +72,12 @@ class Validation extends HttpError {
   }
 }
 
+class PayloadTooLarge extends HttpError {
+  constructor(message = "File is too large") {
+    super(message, 413);
+  }
+}
+
 class RateLimit extends HttpError {
   constructor(message = "Too many requests") {
     super(message, 429);
@@ -92,6 +98,7 @@ export {
   MethodNotAllowed,
   Conflict,
   Validation,
+  PayloadTooLarge,
   RateLimit,
   ServerError,
   Expired,

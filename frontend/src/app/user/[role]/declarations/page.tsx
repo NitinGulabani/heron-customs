@@ -1,0 +1,104 @@
+import { PageLayout } from "@/ui";
+import DataGrid from "@/ui/datagrid";
+import { DataGridType } from "@/ui/enum";
+import { ColumnType, EntityAction } from "@/ui/type";
+
+import { DeclarationStatusBadge, ReadingStatusBadge } from "@/components/declaration";
+import { DeclarationUploadModal } from "@/components/form";
+import { Button, PermissionActions } from "@/components/toolkit";
+import { Error } from "@/components/error";
+
+import { useApi, useModal, usePagination, useRedirect } from "@/hooks";
+import { formatDay, formatInZone } from "@/lib/formatter";
+import { useUser } from "@/stores/user";
+import { DeclarationType } from "@/types/declaration";
+
+const breadCrumb = [{ label: "Home", href: "user" }, { label: "Declarations" }];
+
+const DeclarationsPage = () => {
+  const { user } = useUser();
+  const { redirect } = useRedirect();
+  const { query, handlePageChange } = usePagination();
+  const { open, close, data: modal } = useModal<object>();
+
+  const {
+    data: declarations,
+    isLoading,
+    isError,
+    status,
+    meta: { total },
+  } = useApi({ endpoint: "declaration.list", query });
+
+  const actions: EntityAction<DeclarationType>[] = [
+    {
+      title: "View",
+      key: "view",
+      permission: "declaration.view",
+      icon: "eye",
+      onClick: (row) => redirect("declaration.view", { id: row.id }),
+      className: "text-primary-dark",
+      buttonProps: { size: "xs" },
+    },
+  ];
+
+  const columns: ColumnType<DeclarationType>[] = [
+    { header: "No.", key: "id" },
+    {
+      header: "State",
+      key: "status",
+      render: (_, row) => <DeclarationStatusBadge value={row.status} />,
+    },
+    { header: "Importer", key: "importer", render: (_, row) => row.importer.name },
+    { header: "Port", key: "port", render: (_, row) => row.port.name },
+    { header: "Arrival", key: "arrivalDate", render: (_, row) => formatDay(row.arrivalDate) },
+    {
+      header: "Deadline",
+      key: "deadlineAt",
+      render: (_, row) => formatInZone(row.deadlineAt, user?.organisation?.timezone),
+    },
+    {
+      header: "Invoice reading",
+      key: "readingStatus",
+      render: (_, row) => <ReadingStatusBadge value={row.readingStatus} />,
+    },
+    {
+      header: "Actions",
+      key: "id",
+      render: (_, row) => <PermissionActions row={row} actions={actions} />,
+    },
+  ];
+
+  if (isError && !declarations) {
+    return <Error status={status} />;
+  }
+
+  return (
+    <PageLayout>
+      <PageLayout.Header title="Declarations" breadcrumb={breadCrumb}>
+        <Button
+          icon="upload"
+          label="Upload invoice"
+          permission="declaration.create"
+          onClick={() => open({})}
+        />
+      </PageLayout.Header>
+
+      <PageLayout.Content>
+        <DataGrid
+          loading={isLoading}
+          error={isError}
+          type={DataGridType.TABLE}
+          server
+          total={total}
+          onPageChange={handlePageChange}
+          data={declarations ?? []}
+          columns={columns}
+        />
+      </PageLayout.Content>
+
+      <DeclarationUploadModal open={modal !== null} close={close} />
+    </PageLayout>
+  );
+};
+
+export default DeclarationsPage;
