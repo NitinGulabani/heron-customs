@@ -109,49 +109,6 @@ Any 2xx answer within 10 seconds counts as received. Anything else is tried agai
 
 To try it out, use a public HTTPS address, for example from a request catcher, because local addresses are refused.
 
-## Notes
-
-**Priorities.** Correct workflow and rules, separation of organisations, and speed with 200,000 declarations came first. All 17 numbered parts of the brief are built, and two of the optional ones: the rule preview and the webhook delivery log.
-
-### Choices
-
-- **Storage:** MinIO no longer publishes its own images, so this uses the `pgsty/minio` fork.
-- **Submitting:** every value except the category and the quantities must be filled, and each line needs a net weight, because the total cannot be checked without it.
-- **Approval rules:** a tariff chapter condition matches when any goods line has the chapter, and "does not equal" when no line has it. "Greater than" and "less than" are only offered for value, gross weight and tariff chapter. Everyone in the group is asked, and the first N approvals count. Submitting is refused when fewer than N people could approve.
-- **Rule preview:** the rule form shows how many saved declarations the conditions match, in any state, and the 20 newest. It does not say which rule would decide, because an earlier one can match first. Submitted declarations count with their saved converted value, and those that can still change with the current rate. When a needed value or rate is missing, the declaration only counts if the other conditions decide. With 200,000 declarations it usually took under a second on the same laptop, and up to about 2 seconds with 20 tariff chapter conditions or right after a restart.
-- **Own declarations:** nobody can decide on a declaration that they submitted, in this or an earlier round.
-- **Reassigning:** only to the kind of approver that the rule asked for.
-- **Customs:** the time of a lodgement, hold or clearance is the moment it is saved. A Held declaration can be held again with a new reason.
-- **Due soon and Late** are worked out when values are loaded, so an open page does not change at the exact moment.
-- **Base currency:** it can only be changed when no exchange rates are saved, because saved rates are against the old one.
-- **Broker filter:** it shows what that Broker would see. The date range is that of the arrival date.
-- **Wrong passwords:** 5 for the same email and address block that pair for 15 minutes, counted over all API containers. Unknown emails get the same answers. If Redis is down, nothing is counted. nginx takes the address from the connection, so behind another load balancer it needs that one's address (`set_real_ip_from`).
-- **New password:** it ends the user's other sessions and live connections at once. Admins who change their own stay signed in where they did it.
-- **Importer, port and arrival date** can be corrected while the invoice values can. A new port or date gives a new deadline. A port that is turned off cannot be chosen, but a declaration that already has it keeps it.
-- **Saving over a change:** the page keeps what was typed, says that the declaration changed, and offers to reload.
-- **Public API:** pages follow the id, so changes in between repeat or skip nothing. If Redis is down, requests are not counted, so partners can keep working. The external reference does not have to be unique.
-- **Webhooks and emails** are saved with the change they are about and sent by the worker, so none are lost. A new declaration sends no webhook, because its state has not changed.
-- **Sending a webhook again** is possible for messages that arrived or were given up, not while one is waiting or the webhook is off. It is not in the audit history, like the other webhook changes.
-- **Reports:** days and months follow the organisation's timezone. Value and weight count lodged declarations, by month of lodging. A hold counts once for each tariff chapter on its goods lines, by the date of the last hold.
-- **CSV export:** it has what the user may see when it is made, never tax numbers, and text that a spreadsheet would run as a formula is made harmless.
-- **Tax numbers:** only Admins get them. The audit history says that one changed, never the number.
-- **Large data:** the 200,000 declarations share 189 invoice PDFs, and no emails are sent for them.
-
-### What the invoice reader copes with
-
-It reads with `pdfjs-dist` in the worker, with no outside service:
-
-- values beside or below their label, and a letterhead instead of an exporter label;
-- labels such as "Inv. No.", "Date of issue", "Origin", "Seller", "Grand total" and "G.W.";
-- dates such as 2026-10-05, 5 Oct 2026, October 5th, 2026 and 05.10.2026;
-- kg, lb and tonnes, printed next to the number or in the column title;
-- tariff codes with or without dots, currency codes and symbols, 1,234.50 and 1.234,50;
-- missing values, wrapped descriptions, and goods lines over several pages.
-
-Confidence below 70% is marked for checking. Unclear values, such as 05/10/2026 (read day first) or a plain "$" (read as USD), always score below that. Values that a user corrected are never replaced by the reader.
-
-It does not read scans, files with a password, more than 50 pages, labels in other languages, or tables where one row's cells are at different heights.
-
 ### Left out
 
 - The other optional parts: a page for processing failures, metrics, and comments with @mentions.
