@@ -5,10 +5,12 @@ Needs only Docker Engine and Docker Compose v2. Run every command from the repos
 ## Setup
 
 ```bash
-live demo (running on aws ec2 instance) : http://13.206.207.203:8080/ 
+
 cp .env.example .env
 docker compose up -d --build
 docker compose exec api1 node dist/seed.js
+
+live demo if you want to see direct output (running on aws ec2 instance) : http://13.206.207.203:8080/
 ```
 
 - App: http://localhost:8080
