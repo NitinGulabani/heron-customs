@@ -16,9 +16,9 @@ Customs brokers upload commercial invoices, correct what was read, get approvals
   - Public API: `config/api/public/` has its endpoints and the OpenAPI description, `middlewares/api-key/` checks the key, rate and access, and `services/public-api/` calls the same services as the app.
   - `redis.ts` is the one connection for the queues, the rate limit and publishing. The live gateway has its own, because a subscribed connection can do nothing else.
   - `services/auth/`: `login-limit.ts` counts wrong passwords in Redis, for each email and client address. `req.ip` is the last address in `X-Forwarded-For`, which nginx adds, so users cannot fake it.
-  - `lib/approval/` matches rules. `services/approval-rule/` manages them.
+  - `lib/approval/` matches rules. `services/approval-rule/` manages them. `repositories/approval-rule/match-query.ts` is the same matching as SQL, for the preview of a draft.
   - `services/declaration/change.ts` wraps every change of a saved declaration. It locks, compares the state before and after, saves webhook events, and tells open pages after the commit.
-  - `services/webhook/`: `webhook.service.ts` manages webhooks, `delivery.service.ts` saves, sends and retries events. `lib/webhook/` signs, sends and blocks private addresses.
+  - `services/webhook/`: `webhook.service.ts` manages webhooks, `delivery.service.ts` saves, sends and retries events. `resend` in `webhook.service.ts` saves a new delivery of the same event, so the log keeps the old one. `lib/webhook/` signs, sends and blocks private addresses.
   - `services/live/`: `gateway.ts` holds the WebSockets of one API copy (`/api/live`), `events.ts` publishes through Redis, `viewers.ts` keeps who is viewing.
   - `repositories/report/` holds the SQL of the reports, and `services/report/` the shape of the answers.
   - `services/export/` makes the CSV files in the worker: `columns.ts` lists the columns, and `lib/csv/` writes the cells.
@@ -57,13 +57,15 @@ After changing `schema.prisma`, add a migration folder and run `npx prisma gener
 - When a new deadline depends on a port, pass its `portId` to `changeDeclaration`, which locks it before the declaration, as `port.service.ts` does.
 - Create sessions only inside `holdUser` in `auth.service.ts`. Otherwise one can survive a password change that happens at the same moment.
 - `reviewedBy` and `findBrokersWhoSee` in `visibility.ts` say the same thing in two directions. Change them together: a test compares them.
+- `matchesRule` and `match-query.ts` say the same thing in TypeScript and SQL. Change them together: a test compares them with random rules. Check the time of the preview with 200,000 declarations, and never add a subquery or join for each condition.
+- The delivery log never returns the payload or the secret.
 - Live messages carry ids only, never values.
 - Redis pub/sub ignores the database number, so the channel name includes it. Otherwise the tests would reach the running app.
 - Never send to a webhook URL except through `lib/webhook/post.ts`, which checks the address while connecting.
 - Delete rows by id, not by `declarationId`. MySQL locks the gaps, and two submissions at once then deadlock.
 - Create emails in the same transaction as the change, and queue them after it.
 - Seeded declarations are found by `externalReference` (`DEMO-01`), which is their place in the list. Add new ones at the end.
-- Docker has little memory. Never run a second copy of the stack, and keep tests at one file at a time: three at once made MySQL run out of memory.
+- Docker has little memory. Never run a second copy of the stack, and keep tests at one file at a time: three at once made MySQL run out of memory. If a rebuild hangs, run `docker compose stop` (never `down -v`) and build one image at a time.
 - An endpoint under `/api/v1` needs a read-write key unless its permission is `api.read`. Change `openapi.ts` together with the endpoint or the serializer: a test compares them.
 - The list finds the ids of a page first, then reads the rows. Keep it that way, and check a new filter or sort with 200,000 declarations. `declarations_filters_idx` holds every filter column.
 - Reports are added up by MySQL, from the indexes alone. `declarations_lodgements_idx` and the other report indexes hold every column that they read, so check the plan and the time with 200,000 declarations after a change.
@@ -97,6 +99,7 @@ After changing `schema.prisma`, add a migration folder and run `npx prisma gener
 - Live updates and who is viewing (11)
 - Webhooks (13)
 - Reports, CSV export, audit history (15, 16)
+- Optional: webhook delivery log with "Send again", and the preview of a draft rule
 
 ## Invoice reader limits
 

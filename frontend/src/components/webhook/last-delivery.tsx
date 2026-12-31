@@ -11,6 +11,10 @@ const describe = ({ status, attempts }: DeliveryType) => {
   return { label: "Waiting", variant: "default" } as const;
 };
 
+const DeliveryStatusBadge = ({ delivery }: { delivery: DeliveryType }) => (
+  <Badge {...describe(delivery)} />
+);
+
 type LastDeliveryProps = { delivery: DeliveryType | null; zone?: string };
 
 const LastDelivery = ({ delivery, zone }: LastDeliveryProps) => {
@@ -19,7 +23,7 @@ const LastDelivery = ({ delivery, zone }: LastDeliveryProps) => {
   return (
     <div className="space-y-1">
       <span className="flex flex-wrap items-center gap-2">
-        <Badge {...describe(delivery)} />
+        <DeliveryStatusBadge delivery={delivery} />
         {formatInZone(delivery.createdAt, zone)}
       </span>
       {delivery.lastError && <p className="text-xs text-danger">{delivery.lastError}</p>}
@@ -27,4 +31,4 @@ const LastDelivery = ({ delivery, zone }: LastDeliveryProps) => {
   );
 };
 
-export { LastDelivery };
+export { DeliveryStatusBadge, LastDelivery };

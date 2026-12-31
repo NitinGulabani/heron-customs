@@ -91,11 +91,23 @@ const ruleSchema = z.discriminatedUnion("outcome", [
     .strict(),
 ]);
 
+// Only what decides the match, so a draft needs no name or outcome yet
+const previewSchema = z
+  .object({ matchType: shared.matchType, conditions: shared.conditions })
+  .strict();
+
 const statusSchema = z.object({ isActive: z.boolean() }).strict();
 
 const reorderSchema = z.object({ ids: z.array(z.number().int().min(1)).min(1).max(1000) }).strict();
 
 const historySchema = paginationSchema;
 
-export { conditionsSchema, ruleSchema, statusSchema, reorderSchema, historySchema };
+export {
+  conditionsSchema,
+  ruleSchema,
+  previewSchema,
+  statusSchema,
+  reorderSchema,
+  historySchema,
+};
 export type { conditionSchema };

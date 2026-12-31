@@ -1,10 +1,11 @@
+import { useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { Button } from "@/ui/button";
 import { Input, Select, Switch, Textarea } from "@/ui/input";
 
-import { GROUP_LABELS } from "@/components/approval-rule";
+import { GROUP_LABELS, RulePreview } from "@/components/approval-rule";
 import {
   ApproverGroup,
   MatchType,
@@ -16,7 +17,7 @@ import {
 import { useApi, useApiMutation } from "@/hooks";
 import { titleCase, toOptions } from "@/lib/formatter";
 import { approvalRuleSchema, ApprovalRuleValues } from "@/schema/approval-rule";
-import { ApprovalRuleType, ApproverType } from "@/types/approval-rule";
+import { ApprovalRuleType, ApproverType, RulePreviewType } from "@/types/approval-rule";
 
 import { CHOICE_FIELDS, ConditionRow } from "./condition";
 import { ApprovalRuleFormProps } from "./type";
@@ -65,14 +66,17 @@ const toValues = (rule?: ApprovalRuleType | null): ApprovalRuleValues => ({
   rejectReason: rule?.rejectReason ?? "",
 });
 
-const toBody = (values: ApprovalRuleValues) => {
-  const { name, isActive, matchType, outcome, rejectReason } = values;
-  const conditions = values.conditions.map((condition) => ({
+const toConditions = (values: ApprovalRuleValues["conditions"]) =>
+  values.map((condition) => ({
     ...condition,
     value: isTextList(condition)
       ? String(condition.value).split(",").map((item) => item.trim()).filter(Boolean)
       : condition.value,
   }));
+
+const toBody = (values: ApprovalRuleValues) => {
+  const { name, isActive, matchType, outcome, rejectReason } = values;
+  const conditions = toConditions(values.conditions);
   const shared = { name, isActive, matchType, conditions, outcome };
 
   if (outcome === RuleOutcome.AUTO_REJECT) return { ...shared, rejectReason };
@@ -86,7 +90,7 @@ const toBody = (values: ApprovalRuleValues) => {
 const ApprovalRuleForm: React.FC<ApprovalRuleFormProps> = ({ data, close }) => {
   const people = useApi({ endpoint: "approvalRule.approvers" });
 
-  const { control, handleSubmit, setError, setValue, formState } = useForm<ApprovalRuleValues>({
+  const { control, handleSubmit, setError, setValue, trigger, formState } = useForm<ApprovalRuleValues>({
     resolver: zodResolver(approvalRuleSchema),
     defaultValues: toValues(data),
   });
@@ -98,6 +102,29 @@ const ApprovalRuleForm: React.FC<ApprovalRuleFormProps> = ({ data, close }) => {
     validateHandler: setError,
     success: close,
   });
+
+  const [matchType, draft] = useWatch({ control, name: ["matchType", "conditions"] });
+  const draftKey = JSON.stringify([matchType, draft]);
+  // Kept with the draft that it is about, so an old answer disappears after a change
+  const [preview, setPreview] = useState<{ key: string; data: RulePreviewType } | null>(null);
+  const { mutateAsync: requestPreview, isPending: isPreviewing } = useApiMutation({
+    validateHandler: setError,
+    successMessage: false,
+  });
+
+  // The name and outcome can still be empty, because they decide nothing here
+  const showPreview = async () => {
+    if (!(await trigger(["matchType", "conditions"]))) return;
+    try {
+      const { data: found } = await requestPreview({
+        endpoint: "approvalRule.preview",
+        data: { matchType, conditions: toConditions(draft) },
+      });
+      setPreview({ key: draftKey, data: found });
+    } catch {
+      setPreview(null); // the form already shows what is wrong
+    }
+  };
 
   const submit = handleSubmit((values) => {
     mutate({
@@ -185,7 +212,16 @@ const ApprovalRuleForm: React.FC<ApprovalRuleFormProps> = ({ data, close }) => {
 
       <Switch name="isActive" label="Active" control={control} />
 
-      <div className="flex justify-end">
+      {preview?.key === draftKey && <RulePreview preview={preview.data} />}
+
+      <div className="flex justify-end gap-2">
+        <Button
+          icon="eye"
+          label="Preview"
+          variant="outline"
+          loading={isPreviewing}
+          onClick={showPreview}
+        />
         <Button type="submit" icon="save" label="Save" loading={isPending} />
       </div>
     </form>

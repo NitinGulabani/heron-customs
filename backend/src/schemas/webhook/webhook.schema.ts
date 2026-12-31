@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isPublicHost } from "@/lib/webhook";
 import webhookMessages from "@/messages/webhook";
+import { paginationSchema } from "@/schemas/shared";
 
 const WEBHOOK_EVENTS = [
   "declaration.status_changed",
@@ -43,4 +44,6 @@ const createSchema = z
 
 const statusSchema = z.object({ isActive: z.boolean() }).strict();
 
-export { createSchema, eventsSchema, statusSchema, WEBHOOK_EVENTS };
+const deliveriesSchema = paginationSchema;
+
+export { createSchema, deliveriesSchema, eventsSchema, statusSchema, WEBHOOK_EVENTS };

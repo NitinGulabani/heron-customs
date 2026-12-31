@@ -105,17 +105,20 @@ const isValid = signature.length === expected.length &&
   Date.now() / 1000 - Number(time) < 300;
 ```
 
-Any 2xx answer within 10 seconds counts as received. Anything else is tried again after 1, 5 and 15 minutes, then 1, 3, 6 and 12 hours. To try it out, use a public HTTPS address, for example from a request catcher, because local addresses are refused.
+Any 2xx answer within 10 seconds counts as received. Anything else is tried again after 1, 5 and 15 minutes, then 1, 3, 6 and 12 hours. The **Deliveries** button of a webhook opens its log, with the event, time, status, attempts and error of every message. **Send again** sends the same event once more, with the same `id` and the same retries, as a new line in the log.
+
+To try it out, use a public HTTPS address, for example from a request catcher, because local addresses are refused.
 
 ## Notes
 
-**Priorities.** Correct workflow and rules, separation of organisations, and speed with 200,000 declarations came first. All 17 numbered parts of the brief are built, but none of the optional ones.
+**Priorities.** Correct workflow and rules, separation of organisations, and speed with 200,000 declarations came first. All 17 numbered parts of the brief are built, and two of the optional ones: the rule preview and the webhook delivery log.
 
 ### Choices
 
 - **Storage:** MinIO no longer publishes its own images, so this uses the `pgsty/minio` fork.
 - **Submitting:** every value except the category and the quantities must be filled, and each line needs a net weight, because the total cannot be checked without it.
 - **Approval rules:** a tariff chapter condition matches when any goods line has the chapter, and "does not equal" when no line has it. "Greater than" and "less than" are only offered for value, gross weight and tariff chapter. Everyone in the group is asked, and the first N approvals count. Submitting is refused when fewer than N people could approve.
+- **Rule preview:** the rule form shows how many saved declarations the conditions match, in any state, and the 20 newest. It does not say which rule would decide, because an earlier one can match first. Submitted declarations count with their saved converted value, and those that can still change with the current rate. When a needed value or rate is missing, the declaration only counts if the other conditions decide. With 200,000 declarations it usually took under a second on the same laptop, and up to about 2 seconds with 20 tariff chapter conditions or right after a restart.
 - **Own declarations:** nobody can decide on a declaration that they submitted, in this or an earlier round.
 - **Reassigning:** only to the kind of approver that the rule asked for.
 - **Customs:** the time of a lodgement, hold or clearance is the moment it is saved. A Held declaration can be held again with a new reason.
@@ -128,6 +131,7 @@ Any 2xx answer within 10 seconds counts as received. Anything else is tried agai
 - **Saving over a change:** the page keeps what was typed, says that the declaration changed, and offers to reload.
 - **Public API:** pages follow the id, so changes in between repeat or skip nothing. If Redis is down, requests are not counted, so partners can keep working. The external reference does not have to be unique.
 - **Webhooks and emails** are saved with the change they are about and sent by the worker, so none are lost. A new declaration sends no webhook, because its state has not changed.
+- **Sending a webhook again** is possible for messages that arrived or were given up, not while one is waiting or the webhook is off. It is not in the audit history, like the other webhook changes.
 - **Reports:** days and months follow the organisation's timezone. Value and weight count lodged declarations, by month of lodging. A hold counts once for each tariff chapter on its goods lines, by the date of the last hold.
 - **CSV export:** it has what the user may see when it is made, never tax numbers, and text that a spreadsheet would run as a formula is made harmless.
 - **Tax numbers:** only Admins get them. The audit history says that one changed, never the number.
@@ -150,7 +154,7 @@ It does not read scans, files with a password, more than 50 pages, labels in oth
 
 ### Left out
 
-- The optional parts: rule preview, sending a webhook again, a page for processing failures, metrics, and comments with @mentions. The Webhooks page shows only the last message of each.
+- The other optional parts: a page for processing failures, metrics, and comments with @mentions.
 - There is no "forgot password", and only Admins can set passwords, their own included.
 - The audit history does not cover users, ports, exchange rates, settings and webhooks.
 - Exports are never deleted from storage.

@@ -34,6 +34,16 @@ const approvalRule = {
     permission: approvalRules.view.key,
   },
 
+  // Only reads, but the draft is too long for a URL
+  preview: {
+    method: "post",
+    path: "preview",
+    validator: {
+      body: schema("approvalRule.previewSchema"),
+    },
+    permission: approvalRules.view.key,
+  },
+
   reorder: {
     method: "put",
     path: "reorder",

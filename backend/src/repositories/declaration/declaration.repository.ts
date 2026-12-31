@@ -7,6 +7,7 @@ import {
   declarationListQuery,
   publicDeclarationQuery,
   publicDetailQuery,
+  rulePreviewQuery,
 } from "./query";
 import { DeadlineGroupParams, DeclarationDetail } from "./type";
 
@@ -156,6 +157,13 @@ const findPublicById = async ({ id, condition }: VisibleCondition & { id: number
   });
 };
 
+const findForPreview = async ({ ids, condition }: VisibleCondition & { ids: number[] }) => {
+  return Declaration.findMany({
+    where: { AND: [condition, { id: { in: ids } }] },
+    select: rulePreviewQuery,
+  });
+};
+
 // What a webhook event says about a declaration
 const findPublicSummary = async ({ id, organisationId }: { id: number; organisationId: number }) => {
   return Declaration.findFirstOrThrow({
@@ -250,6 +258,7 @@ const DeclarationRepository = {
   findPublicPage,
   findPublicById,
   findPublicSummary,
+  findForPreview,
   findStatusHistory,
   findDeadlineGroups,
   updateDeadlines,

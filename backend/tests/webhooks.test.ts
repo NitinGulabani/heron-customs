@@ -429,3 +429,118 @@ test("a webhook can be deleted while declarations change", async () => {
   assert.deepEqual(lodged.map(({ status }) => status), [200, 200, 200]);
   assert.equal((await deliveriesOf(webhookId)).length, 0);
 });
+
+const logOf = (webhookId: number, token = own.admin, query = "") =>
+  api.call("GET", `webhooks/deliveries/${webhookId}${query}`, { token });
+const resend = (id: number, token = own.admin) =>
+  api.call("POST", `webhooks/resend/${id}`, { token });
+const finish = (id: number, data: { status: "DONE" | "FAILED"; attempts: number; lastError?: string }) =>
+  prisma.webhookDelivery.update({ where: { id }, data });
+
+test("the delivery log has pages, the newest first, and no secrets", async () => {
+  const { id: first, webhookId } = await addDelivery();
+  await finish(first, { status: "FAILED", attempts: 8, lastError: "The answer was 503" });
+  const { payload } = await findDelivery(first);
+  for (let index = 1; index < 12; index += 1) {
+    await prisma.webhookDelivery.create({
+      data: {
+        webhookId,
+        event: ALL[0],
+        payload: payload ?? {},
+        createdAt: new Date(Date.now() + index * 1000),
+      },
+    });
+  }
+  await addDelivery(); // of another webhook
+
+  const pages = [await logOf(webhookId), await logOf(webhookId, own.admin, "?page=2&limit=10")];
+  assert.deepEqual(pages.map(({ status }) => status), [200, 200]);
+  assert.deepEqual(pages.map(({ json }) => json.data.length), [10, 2]);
+  assert.deepEqual(pages[0].json.meta, { total: 12, page: 1, limit: 10, totalPages: 2 });
+
+  const rows = pages.flatMap(({ json }) => json.data as { id: number; createdAt: string }[]);
+  assert.deepEqual(
+    rows.map(({ id }) => id),
+    (await deliveriesOf(webhookId)).map(({ id }) => id).reverse(),
+  );
+  const { createdAt, ...oldest } = rows[11];
+  assert.ok(createdAt);
+  assert.deepEqual(oldest, {
+    id: first, event: ALL[1], status: "FAILED", attempts: 8, responseCode: null, lastError: "The answer was 503",
+  });
+
+  const { secret } = await prisma.webhook.findUniqueOrThrow({ where: { id: webhookId } });
+  for (const { text } of pages) {
+    assert.ok(!text.includes(secret) && !/secret|whsec|payload/i.test(text));
+  }
+  for (const query of ["?page=0", "?limit=101", "?webhookId=1", "?organisationId=1"]) {
+    assert.equal((await logOf(webhookId, own.admin, query)).status, 422, query);
+  }
+});
+
+test("only Admins of the organisation see the log and send again", async () => {
+  const { id, webhookId } = await addDelivery();
+  await finish(id, { status: "FAILED", attempts: 8 });
+
+  for (const token of [own.declarant, own.broker]) {
+    assert.equal((await logOf(webhookId, token)).status, 403);
+    assert.equal((await resend(id, token)).status, 403);
+  }
+  for (const res of [await logOf(webhookId, other.admin), await resend(id, other.admin)]) {
+    assert.equal(res.status, 404);
+    assert.ok(!res.text.includes(partnerUrl));
+  }
+  assert.equal((await api.call("GET", `webhooks/deliveries/${webhookId}`)).status, 401);
+  assert.equal((await api.call("POST", `webhooks/resend/${id}`)).status, 401);
+  assert.equal((await deliveriesOf(webhookId)).length, 1);
+});
+
+test("sending again saves a new delivery of the same event, which the worker sends", async () => {
+  const { id, webhookId, payload } = await addDelivery();
+  await finish(id, { status: "FAILED", attempts: 8, lastError: "The answer was 503" });
+  const before = await findDelivery(id);
+
+  const res = await resend(id);
+  assert.equal(res.status, 201, res.text);
+  assert.ok(!/secret|whsec|payload/i.test(res.text));
+  const { id: newId, status, attempts } = res.json.data;
+  assert.deepEqual([newId === id, status, attempts], [false, "PENDING", 0]);
+  assert.deepEqual((await webhookQueue().getJob(`webhook-${newId}`))?.data, { deliveryId: newId });
+  assert.deepEqual(await findDelivery(id), before, "the log keeps the old one");
+
+  await WebhookDeliveryService.send(newId, local);
+  assert.equal(received.length, 1);
+  assert.deepEqual(JSON.parse(received[0].body), payload, "with the same event id");
+  assert.equal((await findDelivery(newId)).status, "DONE");
+
+  // One that arrived can be sent again too
+  assert.equal((await resend(newId)).status, 201);
+  assert.equal((await deliveriesOf(webhookId)).length, 3);
+});
+
+test("sending again also refuses private addresses", async () => {
+  const { id } = await addDelivery();
+  await finish(id, { status: "FAILED", attempts: 8 });
+  const { json } = await resend(id);
+
+  await WebhookDeliveryService.send(json.data.id); // as the worker calls it
+  assert.match((await findDelivery(json.data.id)).lastError ?? "", /public address/);
+  assert.equal(received.length, 0);
+});
+
+test("a message is not sent again while it waits, or while the webhook is off", async () => {
+  const { id, webhookId } = await addDelivery();
+  assert.equal((await resend(id)).status, 409);
+
+  await finish(id, { status: "FAILED", attempts: 8 });
+  const clicks = await Promise.all([resend(id), resend(id), resend(id)]);
+  assert.deepEqual(clicks.map(({ status }) => status).sort(), [201, 409, 409]);
+  assert.equal((await deliveriesOf(webhookId)).length, 2);
+
+  await prisma.webhookDelivery.updateMany({ where: { webhookId }, data: { status: "FAILED" } });
+  await prisma.webhook.update({ where: { id: webhookId }, data: { isActive: false } });
+  const res = await resend(id);
+  assert.equal(res.status, 409);
+  assert.match(res.json.message, /Turn the webhook on/);
+  assert.equal((await resend(999_999_999)).status, 404);
+});

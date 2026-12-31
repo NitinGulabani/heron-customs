@@ -4,9 +4,12 @@ import { Conflict, NotFound, Validation } from "@/exceptions";
 import approvalRuleMessages from "@/messages/approval-rule";
 import { AuditLog, Importer, User } from "@/models";
 import { lockRow, transaction } from "@/providers/database";
+import { DeclarationRepository } from "@/repositories/declaration";
+import { OrganisationRepository } from "@/repositories/organisation";
 import { ApprovalRuleRepository, ApprovalRuleType } from "@/repositories/approval-rule";
-import { RuleDto } from "@/schemas/approval-rule";
+import { ConditionDto, RuleDto, RulePreviewDto } from "@/schemas/approval-rule";
 import { AuditService, Changes } from "@/services/audit";
+import { visibleDeclarations } from "@/services/declaration/visibility";
 import { AuthUser } from "@/types/auth";
 import { BaseType, ListType } from "@/types/api/service";
 
@@ -46,26 +49,32 @@ const findOwn = async (id: number, { organisationId }: AuthUser) => {
 };
 
 // The importers and people in a rule must be from the same organisation
-const checkReferences = async (data: RuleDto, organisationId: number) => {
+const findImporterErrors = async (conditions: ConditionDto[], organisationId: number) => {
   const errors: Record<string, string> = {};
 
   const importers = await Importer.findMany({
     where: {
       organisationId,
       id: {
-        in: data.conditions.flatMap(({ field, value }) => (field === "IMPORTER" ? value : [])),
+        in: conditions.flatMap(({ field, value }) => (field === "IMPORTER" ? value : [])),
       },
     },
     select: { id: true },
   });
   const known = new Set(importers.map(({ id }) => id));
 
-  data.conditions.forEach((condition, index) => {
+  conditions.forEach((condition, index) => {
     if (condition.field !== "IMPORTER") return;
     if ([condition.value].flat().some((id) => !known.has(id))) {
       errors[`conditions.${index}.value`] = approvalRuleMessages.condition.importerNotFound;
     }
   });
+
+  return errors;
+};
+
+const checkReferences = async (data: RuleDto, organisationId: number) => {
+  const errors = await findImporterErrors(data.conditions, organisationId);
 
   if (data.outcome === "REQUIRE_APPROVALS" && data.approverGroup === "NAMED_USERS") {
     const ids = [...new Set(data.approverUserIds)];
@@ -274,6 +283,45 @@ const history = async ({ query = {}, user }: ListType) => {
   };
 };
 
+const PREVIEW_SIZE = 20;
+
+// Which saved declarations a draft would match. Nothing is saved, and earlier
+// rules, which could decide first, are not looked at.
+const preview = async ({ data, user }: BaseType & { data: RulePreviewDto }) => {
+  const actor = requireUser(user);
+  const { organisationId } = actor;
+  const { matchType, conditions } = data;
+
+  const errors = await findImporterErrors(conditions, organisationId);
+  if (Object.keys(errors).length) throw new Validation(errors);
+
+  const { baseCurrency } = await OrganisationRepository.findSettings(organisationId);
+  const { total, matches } = await ruleRepo.findMatches({
+    organisationId,
+    baseCurrency,
+    matchType,
+    conditions,
+    limit: PREVIEW_SIZE,
+  });
+  const rows = await DeclarationRepository.findForPreview({
+    condition: visibleDeclarations(actor),
+    ids: matches.map(({ id }) => id),
+  });
+  const byId = new Map(rows.map((row) => [row.id, row]));
+
+  return {
+    total,
+    baseCurrency,
+    declarations: matches.flatMap(({ id, baseValue }) => {
+      const row = byId.get(id);
+      if (!row) return [];
+      const { lines, ...declaration } = row;
+      const chapters = lines.flatMap(({ hsCode }) => hsCode?.slice(0, 2) ?? []);
+      return { ...declaration, baseValue, chapters: [...new Set(chapters)].sort() };
+    }),
+  };
+};
+
 const ApprovalRuleService = {
   create,
   list,
@@ -283,6 +331,7 @@ const ApprovalRuleService = {
   reorder,
   remove,
   history,
+  preview,
 };
 
 export default ApprovalRuleService;

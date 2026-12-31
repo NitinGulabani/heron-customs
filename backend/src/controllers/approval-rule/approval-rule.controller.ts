@@ -2,7 +2,7 @@ import { CreateContext, ListContext, RemoveContext, UpdateContext } from "@/type
 import { RequestContext } from "@/types/system";
 import { response } from "@/lib/response";
 import approvalRuleMessages from "@/messages/approval-rule";
-import { ReorderRulesDto, RuleDto, RuleStatusDto } from "@/schemas/approval-rule";
+import { ReorderRulesDto, RuleDto, RulePreviewDto, RuleStatusDto } from "@/schemas/approval-rule";
 import { ApprovalRuleService } from "@/services/approval-rule";
 
 const create = async ({ data, user }: CreateContext<RuleDto>) => {
@@ -27,6 +27,12 @@ const history = async ({ query, user }: ListContext) => {
   const { data, total, page, limit } = await ApprovalRuleService.history({ query, user });
 
   return response({ data, total, page, limit, message: approvalRuleMessages.history });
+};
+
+const preview = async ({ data, user }: CreateContext<RulePreviewDto>) => {
+  const result = await ApprovalRuleService.preview({ data, user });
+
+  return response({ data: result, message: approvalRuleMessages.preview });
 };
 
 const update = async ({ params, data, user }: UpdateContext<RuleDto>) => {
@@ -65,6 +71,7 @@ const ApprovalRuleController = {
   list,
   approvers,
   history,
+  preview,
   update,
   status,
   reorder,

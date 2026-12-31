@@ -1,4 +1,5 @@
 export { ApprovalRuleHistory } from "./history";
+export { RulePreview } from "./preview";
 export {
   FIELD_LABELS,
   GROUP_LABELS,

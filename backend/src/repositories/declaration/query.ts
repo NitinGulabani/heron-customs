@@ -14,6 +14,16 @@ const declarationListQuery = {
   port: { select: { id: true, name: true } },
 } satisfies Prisma.DeclarationSelect;
 
+// What an approval rule can look at
+const rulePreviewQuery = {
+  id: true,
+  status: true,
+  originCountry: true,
+  grossWeightKg: true,
+  importer: { select: { id: true, name: true } },
+  lines: { select: { hsCode: true } },
+} satisfies Prisma.DeclarationSelect;
+
 const declarationDetailQuery = {
   ...declarationListQuery,
   version: true,
@@ -123,4 +133,5 @@ export {
   declarationDetailQuery,
   publicDeclarationQuery,
   publicDetailQuery,
+  rulePreviewQuery,
 };

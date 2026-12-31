@@ -1,5 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
 import { ApprovalRule, AuditLog } from "@/models";
+import { findMatches } from "./match-query";
 
 const ruleSelectQuery = {
   id: true,
@@ -84,6 +85,7 @@ const ApprovalRuleRepository = {
   create: createRule,
   update: updateRule,
   remove: removeRule,
+  findMatches,
 };
 
 export default ApprovalRuleRepository;

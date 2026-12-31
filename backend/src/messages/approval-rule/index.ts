@@ -7,6 +7,7 @@ const approvalRuleMessages = {
   reorder: "Approval rules reordered successfully",
   remove: "Approval rule deleted successfully",
   history: "Approval rule history fetched successfully",
+  preview: "Matching declarations found",
   approvers: "Approvers fetched successfully",
   notFound: "Approval rule not found",
   orderChanged: "The rules changed after you opened this page. Reload and try again.",

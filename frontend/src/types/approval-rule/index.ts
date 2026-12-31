@@ -6,6 +6,25 @@ import {
   RuleOperator,
   RuleOutcome,
 } from "@/enums/approval-rule";
+import { DeclarationStatus } from "@/enums/declaration";
+
+/** A saved declaration that a draft rule would match, with what rules look at. */
+type RuleMatchType = {
+  id: number;
+  status: DeclarationStatus;
+  importer: { id: number; name: string };
+  originCountry: string | null;
+  baseValue: string | null;
+  grossWeightKg: string | null;
+  chapters: string[];
+};
+
+type RulePreviewType = {
+  total: number;
+  baseCurrency: string;
+  /** Only the newest ones. */
+  declarations: RuleMatchType[];
+};
 
 type RuleValue = string | number;
 
@@ -47,4 +66,12 @@ type RuleHistoryType = {
   user: { id: number; name: string } | null;
 };
 
-export type { ApprovalRuleType, ApproverType, RuleConditionType, RuleHistoryType, RuleValue };
+export type {
+  ApprovalRuleType,
+  ApproverType,
+  RuleConditionType,
+  RuleHistoryType,
+  RuleMatchType,
+  RulePreviewType,
+  RuleValue,
+};

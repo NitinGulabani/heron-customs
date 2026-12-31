@@ -7,9 +7,9 @@ import { alert } from "@/ui/alert/service";
 import { Error } from "@/components/error";
 import { WebhookFormModal } from "@/components/form";
 import { Button, PermissionActions, useAccess } from "@/components/toolkit";
-import { LastDelivery } from "@/components/webhook";
+import { DeliveryLogModal, LastDelivery } from "@/components/webhook";
 
-import { useApi, useApiMutation, useModal } from "@/hooks";
+import { useApi, useApiMutation, useCache, useModal } from "@/hooks";
 import { useUser } from "@/stores/user";
 import { WebhookType } from "@/types/webhook";
 
@@ -18,7 +18,9 @@ const breadCrumb = [{ label: "Home", href: "user" }, { label: "Webhooks" }];
 const WebhooksPage = () => {
   const { user } = useUser();
   const { can } = useAccess();
+  const { invalidate } = useCache();
   const { open, close, isOpen } = useModal();
+  const log = useModal<WebhookType>();
   const { mutate: change, isPending } = useApiMutation();
 
   const { data, isLoading, isError, status } = useApi({
@@ -39,7 +41,19 @@ const WebhooksPage = () => {
     }
   };
 
+  const closeLog = () => {
+    log.close();
+    invalidate("webhook.list"); // a message sent again is now the last one
+  };
+
   const actionsFor = ({ id, isActive }: WebhookType): EntityAction<WebhookType>[] => [
+    {
+      title: "Deliveries",
+      key: "deliveries",
+      permission: "webhook.view",
+      icon: "clock",
+      onClick: (row) => log.open(row),
+    },
     {
       title: isActive ? "Turn off" : "Turn on",
       key: "status",
@@ -128,6 +142,7 @@ const WebhooksPage = () => {
       </PageLayout.Content>
 
       <WebhookFormModal open={isOpen} close={close} />
+      <DeliveryLogModal webhook={log.data} zone={user?.timezone} close={closeLog} />
     </PageLayout>
   );
 };

@@ -19,6 +19,26 @@ const webhook = {
     permission: webhooks.view.key,
   },
 
+  deliveries: {
+    method: "get",
+    path: "deliveries/:id",
+    validator: {
+      params: schema("shared.idSchema"),
+      query: schema("webhook.deliveriesSchema"),
+    },
+    permission: webhooks.view.key,
+  },
+
+  // The id is that of the delivery
+  resend: {
+    method: "post",
+    path: "resend/:id",
+    validator: {
+      params: schema("shared.idSchema"),
+    },
+    permission: webhooks.update.key,
+  },
+
   status: {
     method: "put",
     path: "status/:id",

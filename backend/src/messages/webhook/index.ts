@@ -5,6 +5,11 @@ const webhookMessages = {
   turnedOff: "Webhook turned off",
   remove: "Webhook deleted",
   notFound: "Webhook not found",
+  deliveries: "Deliveries fetched successfully",
+  resend: "The message is being sent again",
+  deliveryNotFound: "Delivery not found",
+  stillSending: "This message is already waiting to be sent",
+  isOff: "Turn the webhook on before you send a message again",
   tooMany: (limit: number) => `An organisation can have ${limit} webhooks. Delete one first.`,
   events: "Choose at least one event",
   url: {

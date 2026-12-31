@@ -1,4 +1,6 @@
 import { lookup } from "node:dns/promises";
+import { z } from "zod";
+import type { Prisma } from "@/generated/prisma/client";
 import { Conflict, NotFound, Validation } from "@/exceptions";
 import { requireUser } from "@/lib/helper/user.helper";
 import { hostOf, isPublicAddress } from "@/lib/webhook";
@@ -6,7 +8,7 @@ import webhookMessages from "@/messages/webhook";
 import { lockRow, transaction } from "@/providers/database";
 import { WebhookRepository } from "@/repositories/webhook";
 import { CreateWebhookDto, WebhookStatusDto } from "@/schemas/webhook";
-import { BaseType } from "@/types/api/service";
+import { BaseType, ListType } from "@/types/api/service";
 import { createSecret, lockSecret } from "./secret";
 
 const webhookRepo = WebhookRepository;
@@ -75,6 +77,42 @@ const list = async ({ user }: BaseType) => {
   );
 };
 
+const deliveries = async ({ id, query = {}, user }: ListType & { id: number }) => {
+  await findOwn(id, requireUser(user).organisationId);
+
+  const [page, limit] = [Number(query.page ?? 1), Number(query.limit ?? 10)];
+  return webhookRepo.findDeliveries({ webhookId: id, page, limit });
+};
+
+const payloadSchema = z.object({ id: z.string() });
+
+// Saves a new delivery of the same event, so the log keeps what happened before
+// and the worker sends it like any other. Partners know the event by its id.
+// The caller queues it, after the transaction.
+const resend = async ({ id, user }: BaseType & { id: number }) => {
+  const { organisationId } = requireUser(user);
+
+  // The lock makes a second click wait, and then find that a message is waiting
+  return changeWebhooks(organisationId, async () => {
+    const delivery = await webhookRepo.findDeliveryById(id, organisationId);
+    if (!delivery) throw new NotFound(webhookMessages.deliveryNotFound);
+
+    const { webhookId, event, payload, webhook } = delivery;
+    if (!webhook.isActive) throw new Conflict(webhookMessages.isOff);
+
+    const { id: eventId } = payloadSchema.parse(payload);
+    if (await webhookRepo.countWaiting(webhookId, eventId)) {
+      throw new Conflict(webhookMessages.stillSending);
+    }
+
+    return webhookRepo.createDelivery({
+      webhookId,
+      event,
+      payload: payload as Prisma.InputJsonObject,
+    });
+  });
+};
+
 const updateStatus = async ({
   id,
   isActive,
@@ -99,7 +137,7 @@ const remove = async ({ id, user }: BaseType & { id: number }) => {
   return { id };
 };
 
-const WebhookService = { create, list, updateStatus, remove };
+const WebhookService = { create, list, deliveries, resend, updateStatus, remove };
 
 export default WebhookService;
 export { LIMIT };

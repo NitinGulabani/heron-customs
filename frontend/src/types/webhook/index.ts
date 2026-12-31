@@ -9,6 +9,9 @@ type DeliveryType = {
   createdAt: string;
 };
 
+/** One line of the delivery log. */
+type DeliveryLogType = DeliveryType & { id: number };
+
 type WebhookType = {
   id: number;
   url: string;
@@ -21,4 +24,4 @@ type WebhookType = {
 /** Only the answer to adding a webhook has its secret. */
 type NewWebhookType = WebhookType & { secret: string };
 
-export type { DeliveryType, NewWebhookType, WebhookType };
+export type { DeliveryLogType, DeliveryType, NewWebhookType, WebhookType };
