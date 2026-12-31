@@ -58,5 +58,16 @@
     "tsc-alias": "^1.9.1",
     "tsx": "^4.23.12",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "bullmq": {
+      "semver": "^7.8.6"
+    },
+    "@prisma/config": {
+      "effect": "^3.22.6"
+    },
+    "prisma": {
+      "mysql2": "^3.27.0"
+    }
   }
 }

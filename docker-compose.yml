@@ -1,7 +1,8 @@
 name: heron
 
 x-backend: &backend
-  image: heron-backend # built by the "migrate" service
+  # Built by the "migrate" service. The project name keeps two copies of the app apart.
+  image: ${COMPOSE_PROJECT_NAME}-backend
   pull_policy: never
   env_file: .env
   restart: unless-stopped
@@ -25,7 +26,6 @@ x-api: &api
     retries: 30
 
 services:
-  
   mysql:
     image: mysql:8.4.13
     restart: unless-stopped
@@ -81,7 +81,7 @@ services:
   # Runs once: creates the tables and the storage bucket, then exits
   migrate:
     build: ./backend
-    image: heron-backend
+    image: ${COMPOSE_PROJECT_NAME}-backend
     env_file: .env
     command: ["sh", "-c", "npx prisma migrate deploy && node dist/setup-storage.js"]
     depends_on:
