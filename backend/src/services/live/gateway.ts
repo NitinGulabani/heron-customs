@@ -190,6 +190,16 @@ const startLive = (server: Server) => {
   const onEvent = async (event: LiveEvent) => {
     if (event.type === "viewers") return showViewers(event.declarationId);
 
+    if (event.type === "sessions") {
+      for (const client of clients) {
+        // Asked in the queue, because a page can still be signing in
+        enqueue(client, async () => {
+          if (client.user?.id === event.userId) await checkSession(client);
+        });
+      }
+      return;
+    }
+
     for (const client of clients) {
       const { user } = client;
       if (!user || user.organisationId !== event.organisationId) continue;

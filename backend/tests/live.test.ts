@@ -311,6 +311,27 @@ test("a connection needs a working session, and ends with it", async () => {
   await until(() => page.closeCode() === 4401, "still open after signing out");
 });
 
+test("a new password closes the live connections of the ended sessions at once", async () => {
+  const org = await setUp();
+  const { email } = await prisma.user.findUniqueOrThrow({ where: { id: org.admin.id } });
+  const elsewhere = (await two.login(email)).accessToken;
+  const pages = [await connect(one, elsewhere), await connect(two, elsewhere)];
+  const current = await connect(two, org.admin.token);
+  const declarant = await connect(two, org.declarant.token);
+
+  const setPassword = (id: number) =>
+    one.call("PUT", `users/update/${id}`, { token: org.admin.token, body: { password: "Different123!" } });
+
+  // Nothing calls check() here: the message alone has to close them
+  assert.equal((await setPassword(org.admin.id)).status, 200);
+  for (const page of pages) await until(() => page.closeCode() === 4401, "still open");
+  assert.equal(declarant.closeCode(), null);
+
+  assert.equal((await setPassword(org.declarant.id)).status, 200);
+  await until(() => declarant.closeCode() === 4401, "still open");
+  assert.equal(current.closeCode(), null, "the session that made the change stays");
+});
+
 test("new deadlines ask the pages of the organisation to read again", async () => {
   const page = await connect(two, own.broker.token);
   const foreign = await connect(two, other.admin.token);

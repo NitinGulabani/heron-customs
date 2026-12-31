@@ -44,6 +44,11 @@ const reviewLineSchema = z
 
 // Numbers stay text, so that they reach the server exactly as typed
 const reviewSchema = z.object({
+  shipment: z.object({
+    importerId: z.number({ error: "Choose an importer" }),
+    portId: z.number({ error: "Choose a port" }),
+    arrivalDate: z.string().min(1, "Choose the arrival date"),
+  }),
   exporterName: z.string().trim().max(255),
   invoiceNumber: z.string().trim().max(100),
   invoiceDate: z.string(),

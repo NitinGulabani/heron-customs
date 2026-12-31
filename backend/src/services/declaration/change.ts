@@ -20,10 +20,13 @@ const changeDeclaration = async <T>(
   id: number,
   organisationId: number,
   change: () => Promise<T>,
+  { portId }: { portId?: number } = {},
 ): Promise<T> => {
   const { result, deliveryIds, brokerIds } = await transaction(
     async () => {
       await lockRow({ table: "organisations", id: organisationId, organisationId, mode: "share" });
+      // For a new deadline. A change of the port also locks it before its declarations.
+      if (portId) await lockRow({ table: "ports", id: portId, organisationId, mode: "share" });
       await lockRow({ table: "declarations", id, organisationId, mode: "update" });
 
       const before = await readState(id, organisationId);

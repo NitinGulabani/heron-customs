@@ -11,7 +11,9 @@ type LiveEvent =
   | { type: "changed"; organisationId: number; declarationId: number; brokerIds: number[] }
   // Many declarations changed at once. It names none of them.
   | { type: "refresh"; organisationId: number }
-  | { type: "viewers"; declarationId: number };
+  | { type: "viewers"; declarationId: number }
+  // Sessions of this user were ended
+  | { type: "sessions"; userId: number };
 
 // Reaches every copy of the API. Call it after the transaction, so that nobody
 // reads the old values. A page that misses it is only out of date for longer.

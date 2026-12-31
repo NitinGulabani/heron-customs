@@ -5,11 +5,12 @@ import { LoginContext } from "./type";
 
 const adminAuthService = AdminAuthService;
 
-const login = async ({ data }: LoginContext) => {
+const login = async ({ req, data }: LoginContext) => {
   const { success } = adminAuthMessages.login;
 
   const result = await adminAuthService.login({
     data,
+    ip: req.ip ?? "",
   });
 
   return response({

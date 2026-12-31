@@ -1,8 +1,14 @@
 import { Prisma } from "@/generated/prisma/client";
 import { requireUser } from "@/lib/helper/user.helper";
 import { Conflict, NotFound, Validation } from "@/exceptions";
+import { calculateDeadline } from "@/lib/datetime";
 import declarationMessages from "@/messages/declaration";
+import importerMessages from "@/messages/importer";
+import portMessages from "@/messages/port";
 import { Declaration, GoodsLine } from "@/models";
+import { ImporterRepository } from "@/repositories/importer";
+import { OrganisationRepository } from "@/repositories/organisation";
+import { PortRepository } from "@/repositories/port";
 import { UpdateDeclarationDto } from "@/schemas/declaration";
 import { AuditService, Changes } from "@/services/audit";
 import { AuthUser } from "@/types/auth";
@@ -20,7 +26,7 @@ const places = (value: Prisma.Decimal | string | null, scale: number) => {
   return value === null ? null : new Prisma.Decimal(value).toFixed(scale);
 };
 
-const compare = <T extends Record<string, string | boolean | null>>(before: T, after: T) => {
+const compare = <T extends Record<string, string | number | boolean | null>>(before: T, after: T) => {
   const changes: Changes = {};
   for (const key of Object.keys(after)) {
     if (before[key] !== after[key]) changes[key] = [before[key], after[key]];
@@ -61,6 +67,52 @@ const lineValues = (line: SavedLine | LineDto) => ({
   netWeightKg: places(line.netWeightKg, 3),
   confirmed: line.confirmed,
 });
+
+type ShipmentDto = NonNullable<UpdateDeclarationDto["shipment"]>;
+
+const shipmentValues = ({ importerId, portId, arrivalDate }: ShipmentDto) => ({
+  importerId,
+  portId,
+  arrivalDate: arrivalDate.toISOString().slice(0, 10),
+});
+
+// Checks a new importer, port and arrival date, and works out the deadline.
+// The port must be locked, so that its cut-off time stays the same.
+const changeShipment = async (saved: SavedDeclaration, shipment?: ShipmentDto) => {
+  const changes = shipment ? compare(shipmentValues(saved), shipmentValues(shipment)) : {};
+  if (!shipment || !Object.keys(changes).length) return { data: {}, changes: {} };
+
+  const { importerId, portId, arrivalDate } = shipment;
+  const condition = { organisationId: saved.organisationId };
+  const importer = await ImporterRepository.findById({ id: importerId, condition });
+  const port = await PortRepository.findById({ id: portId, condition });
+
+  const errors: Record<string, string> = {};
+  if (!importer) errors["shipment.importerId"] = importerMessages.notFound;
+  if (!port) errors["shipment.portId"] = portMessages.notFound;
+  // It can stay on a port that was turned off later
+  else if (changes.portId && !port.isActive) errors["shipment.portId"] = portMessages.inactive;
+  if (!port || Object.keys(errors).length) throw new Validation(errors);
+
+  if (!changes.portId && !changes.arrivalDate) return { data: { importerId }, changes };
+
+  const { lodgementLeadDays } = await OrganisationRepository.findSettings(saved.organisationId);
+  const deadlineAt = calculateDeadline({
+    arrivalDate,
+    timezone: port.timezone,
+    cutOffTime: port.cutOffTime,
+    leadDays: lodgementLeadDays,
+  });
+  const deadline = compare(
+    { deadlineAt: saved.deadlineAt.toISOString() },
+    { deadlineAt: deadlineAt.toISOString() },
+  );
+
+  return {
+    data: { importerId, portId, arrivalDate, deadlineAt },
+    changes: { ...changes, ...deadline },
+  };
+};
 
 type SaveLinesParams = { saved: SavedDeclaration; lines: LineDto[]; user: AuthUser };
 
@@ -155,9 +207,11 @@ const update = async ({
     const values = newValues(data);
     const changes = compare(savedValues(saved), values);
     const changedFields = Object.keys(changes);
+    const shipment = await changeShipment(saved, data.shipment);
+    const hasNewShipment = Object.keys(shipment.changes).length > 0;
     const hasNewLines = await saveLines({ saved, lines: data.lines, user: actor });
 
-    if (!changedFields.length && !hasNewLines) return;
+    if (!changedFields.length && !hasNewShipment && !hasNewLines) return;
 
     const editedFields = new Set([
       ...toEditedFields(saved.editedFields),
@@ -169,6 +223,7 @@ const update = async ({
       where: { id },
       data: {
         ...values,
+        ...shipment.data,
         invoiceDate: values.invoiceDate && new Date(`${values.invoiceDate}T00:00:00.000Z`),
         confidence: without(toConfidence(saved.confidence), changes),
         editedFields: [...editedFields],
@@ -176,17 +231,17 @@ const update = async ({
       },
     });
 
-    if (changedFields.length) {
+    if (changedFields.length || hasNewShipment) {
       await AuditService.record({
         user: actor,
         entityType: "DECLARATION",
         entityId: id,
         declarationId: id,
         action: "updated",
-        changes,
+        changes: { ...shipment.changes, ...changes },
       });
     }
-  });
+  }, { portId: data.shipment?.portId });
 
   return DeclarationService.detail({ id, user });
 };

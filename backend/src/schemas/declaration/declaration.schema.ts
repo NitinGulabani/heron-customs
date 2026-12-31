@@ -8,14 +8,16 @@ const daySchema = z.iso
   .refine((value) => value >= "2000-01-01" && value < "2100-01-01", "Check the year")
   .transform((value) => new Date(`${value}T00:00:00.000Z`));
 
-// Sent as form fields next to the invoice file
-const createSchema = z
+const shipmentSchema = z
   .object({
     importerId: z.coerce.number().int().min(1, "Choose an importer"),
     portId: z.coerce.number().int().min(1, "Choose a port"),
     arrivalDate: daySchema,
   })
   .strict();
+
+// Sent as form fields next to the invoice file
+const createSchema = shipmentSchema;
 
 const SORT_KEYS = ["createdAt", "arrivalDate", "deadlineAt", "status", "importer", "port"] as const;
 
@@ -89,6 +91,7 @@ const lineSchema = z
 const updateSchema = z
   .object({
     version: z.number().int().min(1),
+    shipment: shipmentSchema.optional(), // left out when it stays as it is
     exporterName: optional(z.string().trim().max(255)),
     invoiceNumber: optional(z.string().trim().max(100)),
     invoiceDate: optional(

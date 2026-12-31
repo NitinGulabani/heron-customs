@@ -6,11 +6,12 @@ import { RequestContext } from "@/types/system";
 
 const authService = AuthService;
 
-const login = async ({ data }: LoginContext) => {
+const login = async ({ req, data }: LoginContext) => {
   const { success } = authMessages.login;
 
   const result = await authService.login({
     data,
+    ip: req.ip ?? "",
   });
 
   return response({

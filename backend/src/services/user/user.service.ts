@@ -8,10 +8,13 @@ import {
 
 import { QueryType } from "@/enums/database";
 import { BadRequest, Conflict, NotFound, Unauthorized } from "@/exceptions";
-import { isForeignKeyError } from "@/providers/database";
-import { hashPassword } from "@/lib/generator";
+import { isForeignKeyError, lockRow, transaction } from "@/providers/database";
+import { hashPassword, hashToken } from "@/lib/generator";
+import { SessionRepository } from "@/repositories/session";
 import { UserRepository, userSelectQuery } from "@/repositories/user";
 import userMessages from "@/messages/user";
+import { publishLive } from "@/services/live";
+import { AuthToken } from "@/types/auth";
 import { CreateUserType, UpdateUserType } from "./type";
 
 const { MULTIPLE } = QueryType;
@@ -91,7 +94,16 @@ const detail = async ({ id, user }: DetailType) => {
   return record;
 };
 
-const update = async ({ id, data, user }: UpdateUserType) => {
+// Whoever knew the old password must not stay signed in
+const endOtherSessions = async (userId: number, auth?: AuthToken | null) => {
+  const own =
+    auth?.id === userId
+      ? await SessionRepository.findByTokenHash({ tokenHash: hashToken(auth.tokenCode) })
+      : null;
+  await SessionRepository.removeOthers(userId, own?.loginId);
+};
+
+const update = async ({ id, data, user, auth }: UpdateUserType) => {
   const { notFound, exists } = userMessages.update;
   const condition = organisationCondition(user);
 
@@ -131,11 +143,18 @@ const update = async ({ id, data, user }: UpdateUserType) => {
   if (data.isActive !== undefined) payload.isActive = data.isActive;
   if (data.password) payload.passwordHash = await hashPassword(data.password);
 
-  return userRepo.update({
-    id,
-    condition,
-    data: payload,
+  const saved = await transaction(async () => {
+    // Before any read. MySQL would otherwise not show a session that was
+    // added while this waited, and it would not be ended.
+    await lockRow({ table: "users", id, organisationId: condition.organisationId, mode: "update" });
+    const updated = await userRepo.update({ id, condition, data: payload });
+    if (payload.passwordHash) await endOtherSessions(id, auth);
+    return updated;
   });
+
+  if (payload.passwordHash) await publishLive({ type: "sessions", userId: id });
+
+  return saved;
 };
 
 const updateStatus = async ({ id, status, user }: StatusType) => {

@@ -11,7 +11,7 @@ import { Confidence, ReadingStatusBadge } from "@/components/declaration";
 import { isReading } from "@/components/declaration/reading";
 import { Button as PermissionButton } from "@/components/toolkit";
 import { GoodsCategory, ReadingStatus } from "@/enums/declaration";
-import { useApiMutation, useToast } from "@/hooks";
+import { useApi, useApiMutation, useToast } from "@/hooks";
 import { countryOptions, currencyOptions, toHsCodeText, toOptions } from "@/lib/formatter";
 import { reviewSchema, ReviewValues } from "@/schema/declaration";
 import { handleServerError } from "@/system/api";
@@ -27,7 +27,18 @@ const EMPTY_LINE: ReviewValues["lines"][number] = {
 
 const NOT_SET = { value: "", label: "Not set" };
 
+type Option = { id: number; name: string };
+
+// The current one can be missing, such as a port that was turned off
+const withCurrent = (options: Option[] | null, { id, name }: Option) =>
+  toOptions(options?.some((option) => option.id === id) ? options : [{ id, name }, ...(options ?? [])]);
+
 const toValues = (declaration: DeclarationDetailType): ReviewValues => ({
+  shipment: {
+    importerId: declaration.importer.id,
+    portId: declaration.port.id,
+    arrivalDate: declaration.arrivalDate.slice(0, 10),
+  },
   exporterName: declaration.exporterName ?? "",
   invoiceNumber: declaration.invoiceNumber ?? "",
   invoiceDate: declaration.invoiceDate?.slice(0, 10) ?? "",
@@ -69,6 +80,14 @@ const DeclarationReviewForm = ({ declaration, onTyping }: ReviewFormProps) => {
   const countries = useMemo(() => [NOT_SET, ...countryOptions()], []);
   const currencies = useMemo(() => [NOT_SET, ...currencyOptions()], []);
   const categories = useMemo(() => [NOT_SET, ...toOptions(GoodsCategory)], []);
+
+  const importerQuery = useApi({ endpoint: "importer.options" });
+  const portQuery = useApi({ endpoint: "port.options" });
+  const importers = useMemo(
+    () => withCurrent(importerQuery.data, opened.importer),
+    [importerQuery.data, opened.importer],
+  );
+  const ports = useMemo(() => withCurrent(portQuery.data, opened.port), [portQuery.data, opened.port]);
 
   const { showMessage } = useToast();
   const { control, handleSubmit, setError, reset, formState } = useForm<ReviewValues>({
@@ -142,7 +161,7 @@ const DeclarationReviewForm = ({ declaration, onTyping }: ReviewFormProps) => {
 
   const isDone = opened.readingStatus === ReadingStatus.DONE;
 
-  const confidenceOf = (field: Exclude<keyof ReviewValues, "lines">) => (
+  const confidenceOf = (field: Exclude<keyof ReviewValues, "lines" | "shipment">) => (
     <Confidence
       value={opened.confidence?.[field]}
       isEdited={opened.editedFields?.includes(field)}
@@ -172,6 +191,14 @@ const DeclarationReviewForm = ({ declaration, onTyping }: ReviewFormProps) => {
           />
         </div>
       )}
+
+      <Section title="Importer, port and arrival">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <Select name="shipment.importerId" label="Importer" control={control} options={importers} variant={InputVariant.NORMAL} autoSelect={false} searchable required />
+          <Select name="shipment.portId" label="Port of entry" control={control} options={ports} variant={InputVariant.NORMAL} autoSelect={false} searchable required />
+          <Input name="shipment.arrivalDate" type="date" label="Expected arrival" control={control} variant={InputVariant.NORMAL} required />
+        </div>
+      </Section>
 
       <Section
         title="Invoice values"

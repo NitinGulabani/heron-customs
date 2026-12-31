@@ -77,7 +77,7 @@ const detail = async ({ params, query, user }: DetailContext) => {
   });
 };
 
-const update = async ({ params, data, query, user }: UpdateContext) => {
+const update = async ({ params, data, query, user, auth }: UpdateContext) => {
   const { success } = userMessages.update;
 
   const result = await userService.update({
@@ -85,6 +85,7 @@ const update = async ({ params, data, query, user }: UpdateContext) => {
     data,
     query,
     user,
+    auth,
   });
 
   return response({

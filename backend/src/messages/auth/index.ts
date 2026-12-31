@@ -2,6 +2,8 @@ const login = {
   success: "Login successful",
   invalid: "Invalid email or password",
   disabled: "Your account has been disabled. Please contact support",
+  tooMany: (minutes: number) =>
+    `Too many wrong passwords. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`,
 };
 
 const refreshToken = {

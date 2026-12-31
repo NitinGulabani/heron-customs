@@ -92,6 +92,19 @@ const removeSessionsByLogin = async ({
   });
 };
 
+// Ends every sign-in of a user, except the one to keep
+const removeOtherSessions = async (userId: number, keptLoginId?: string) => {
+  const others = await Session.findMany({
+    where: { userId, loginId: { not: keptLoginId } },
+    select: { tokenHash: true },
+  });
+  if (!others.length) return;
+
+  await Session.deleteMany({
+    where: { tokenHash: { in: others.map(({ tokenHash }) => tokenHash) } },
+  });
+};
+
 const SessionRepository = {
   create: createSession,
   find: findSessions,
@@ -99,6 +112,7 @@ const SessionRepository = {
   update: updateSession,
   remove: removeSession,
   removeByLogin: removeSessionsByLogin,
+  removeOthers: removeOtherSessions,
 };
 
 export default SessionRepository;

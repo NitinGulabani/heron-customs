@@ -22,13 +22,16 @@ const startApi = async () => {
   const call = async (
     method: string,
     path: string,
-    { token, body, form, text }: { token?: string; body?: object; form?: FormData; text?: string } = {},
+    { token, body, form, text, forwardedFor }: {
+      token?: string; body?: object; form?: FormData; text?: string; forwardedFor?: string;
+    } = {},
   ) => {
     const res = await fetch(`http://127.0.0.1:${port}/api/${path}`, {
       method,
       headers: {
         ...(body || text ? { "content-type": "application/json" } : {}),
         ...(token ? { authorization: `Bearer ${token}` } : {}),
+        ...(forwardedFor ? { "x-forwarded-for": forwardedFor } : {}),
       },
       body: form ?? text ?? (body && JSON.stringify(body)),
     });

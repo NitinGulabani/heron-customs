@@ -1,8 +1,8 @@
 import { AuthService } from "@/services/auth";
 import { LoginAuthType } from "./type";
 
-const login = async ({ data }: LoginAuthType) => {
-  return AuthService.login({ data });
+const login = async ({ data, ip }: LoginAuthType) => {
+  return AuthService.login({ data, ip });
 };
 
 const AdminAuthService = {

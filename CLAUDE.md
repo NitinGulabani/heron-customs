@@ -15,6 +15,7 @@ Customs brokers upload commercial invoices, correct what was read, get approvals
   - `load.ts` is the large load, and `seeds/load.ts` plans its rows. `seeds/bulk-insert.ts` sends a batch as one JSON parameter, because `createMany` is about four times slower.
   - Public API: `config/api/public/` has its endpoints and the OpenAPI description, `middlewares/api-key/` checks the key, rate and access, and `services/public-api/` calls the same services as the app.
   - `redis.ts` is the one connection for the queues, the rate limit and publishing. The live gateway has its own, because a subscribed connection can do nothing else.
+  - `services/auth/`: `login-limit.ts` counts wrong passwords in Redis, for each email and client address. `req.ip` is the last address in `X-Forwarded-For`, which nginx adds, so users cannot fake it.
   - `lib/approval/` matches rules. `services/approval-rule/` manages them.
   - `services/declaration/change.ts` wraps every change of a saved declaration. It locks, compares the state before and after, saves webhook events, and tells open pages after the commit.
   - `services/webhook/`: `webhook.service.ts` manages webhooks, `delivery.service.ts` saves, sends and retries events. `lib/webhook/` signs, sends and blocks private addresses.
@@ -53,6 +54,8 @@ After changing `schema.prisma`, add a migration folder and run `npx prisma gener
 - Every change to a declaration or its lines increases `version` and writes an `AuditLog` in the same transaction.
 - Change a saved declaration only inside `changeDeclaration`, or webhooks and open pages miss it. Changes of many at once (deadlines) publish a `refresh` instead.
 - Lock the organisation before the declaration (`changeDeclaration` or `lockRow`), to avoid deadlocks. Rule and webhook changes lock the organisation for update.
+- When a new deadline depends on a port, pass its `portId` to `changeDeclaration`, which locks it before the declaration, as `port.service.ts` does.
+- Create sessions only inside `holdUser` in `auth.service.ts`. Otherwise one can survive a password change that happens at the same moment.
 - `reviewedBy` and `findBrokersWhoSee` in `visibility.ts` say the same thing in two directions. Change them together: a test compares them.
 - Live messages carry ids only, never values.
 - Redis pub/sub ignores the database number, so the channel name includes it. Otherwise the tests would reach the running app.
@@ -82,6 +85,8 @@ After changing `schema.prisma`, add a migration folder and run `npx prisma gener
 - Sign-in, users, sessions, roles and permissions
 - Importers, ports, exchange rates, organisation settings, lodgement deadlines
 - Invoice upload, storage, reading in the worker, and the review screen
+- Limit on wrong passwords, and a new password ends the other sessions
+- Correcting the importer, port and arrival date, with a new deadline
 - Submit with currency conversion, approval rules with history, approve, return, reject, reassign (6, 7, 8)
 - Lodge, hold and clear, with Late and Due soon marks (6, 9)
 - List filters, sorting and pages (10)

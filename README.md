@@ -122,6 +122,9 @@ Any 2xx answer within 10 seconds counts as received. Anything else is tried agai
 - **Due soon and Late** are worked out when values are loaded, so an open page does not change at the exact moment.
 - **Base currency:** it can only be changed when no exchange rates are saved, because saved rates are against the old one.
 - **Broker filter:** it shows what that Broker would see. The date range is that of the arrival date.
+- **Wrong passwords:** 5 for the same email and address block that pair for 15 minutes, counted over all API containers. Unknown emails get the same answers. If Redis is down, nothing is counted. nginx takes the address from the connection, so behind another load balancer it needs that one's address (`set_real_ip_from`).
+- **New password:** it ends the user's other sessions and live connections at once. Admins who change their own stay signed in where they did it.
+- **Importer, port and arrival date** can be corrected while the invoice values can. A new port or date gives a new deadline. A port that is turned off cannot be chosen, but a declaration that already has it keeps it.
 - **Saving over a change:** the page keeps what was typed, says that the declaration changed, and offers to reload.
 - **Public API:** pages follow the id, so changes in between repeat or skip nothing. If Redis is down, requests are not counted, so partners can keep working. The external reference does not have to be unique.
 - **Webhooks and emails** are saved with the change they are about and sent by the worker, so none are lost. A new declaration sends no webhook, because its state has not changed.
@@ -148,8 +151,7 @@ It does not read scans, files with a password, more than 50 pages, labels in oth
 ### Left out
 
 - The optional parts: rule preview, sending a webhook again, a page for processing failures, metrics, and comments with @mentions. The Webhooks page shows only the last message of each.
-- The importer, port and arrival date cannot be changed after the upload.
-- Sign-in has no limit on wrong passwords and no "forgot password". An Admin can set a new password, but that does not end open sessions.
+- There is no "forgot password", and only Admins can set passwords, their own included.
 - The audit history does not cover users, ports, exchange rates, settings and webhooks.
 - Exports are never deleted from storage.
 - The tests cover the backend. The frontend has none.
