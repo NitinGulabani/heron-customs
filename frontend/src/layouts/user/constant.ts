@@ -73,13 +73,6 @@ const MENU_ITEMS: MenuItem[] = [
     href: "users",
     permission: "user.view",
   },
-  {
-    label: "Sessions",
-    icon: "clock",
-    href: "sessions",
-    permission: "session.view",
-    role: ["BROKER", "ADMIN"],
-  },
 ];
 
 const itemClass = (active: boolean, collapsed: boolean) =>

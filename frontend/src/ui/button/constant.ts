@@ -23,10 +23,8 @@ const variantMap = {
         border-secondary
         dark:border-primary
         text-secondary
-        hover:bg-primary-foreground
+        hover:bg-muted
         dark:text-primary
-        hover:text-white
-        
         dark:hover:bg-primary/90
         dark:hover:text-primary-foreground
     `,

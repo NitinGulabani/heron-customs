@@ -6,7 +6,6 @@ import LoginPage from "@/app/auth/login/page";
 import UserRoleLayout from "@/app/user/[role]/layout";
 import DashboardPage from "@/app/user/[role]/page";
 import UsersPage from "@/app/user/[role]/users/page";
-import SessionsPage from "@/app/user/[role]/sessions/page";
 import DeclarationsPage from "@/app/user/[role]/declarations/page";
 import DeclarationViewPage from "@/app/user/[role]/declarations/view/page";
 import ImportersPage from "@/app/user/[role]/importers/page";
@@ -43,7 +42,6 @@ const AppRouter = () => {
         >
           <Route index element={<DashboardPage />} />
           <Route path="users" element={<UsersPage />} />
-          <Route path="sessions" element={<SessionsPage />} />
           <Route path="declarations" element={<DeclarationsPage />} />
           <Route path="declarations/view/:id" element={<DeclarationViewPage />} />
           <Route path="importers" element={<ImportersPage />} />

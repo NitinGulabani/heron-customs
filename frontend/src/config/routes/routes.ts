@@ -57,7 +57,6 @@ export const route = (role = "" as UserRole) => {
     upgrade: "/upgrade",
     members: userRoute("users"),
     users: userRoute("users"),
-    sessions: userRoute("sessions"),
     declaration: resource(userRoute("declarations"), "id"),
     importers: userRoute("importers"),
     ports: userRoute("ports"),

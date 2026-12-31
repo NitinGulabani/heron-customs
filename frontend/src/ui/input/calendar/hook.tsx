@@ -613,7 +613,8 @@ const useCalendar = ({
       return;
     }
 
-    panelRef.current?.focus();
+    // The panel is at the end of the page, and the page must not scroll to it
+    panelRef.current?.focus({ preventScroll: true });
   }, [isOpen]);
 
   return {

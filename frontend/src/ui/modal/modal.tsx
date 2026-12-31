@@ -29,18 +29,15 @@ const Modal = ({ open, onClose, children, classes, style, hideClose = true, plac
       return;
     }
 
+    // Only <html>: hiding the overflow of <body> too would make it a scroll
+    // container of its own, and the sticky sidebar would scroll out of view
     const html = document.documentElement;
-    const body = document.body;
-
-    const previousHtmlOverflow = html.style.overflow;
-    const previousBodyOverflow = body.style.overflow;
+    const previousOverflow = html.style.overflow;
 
     html.style.overflow = "hidden";
-    body.style.overflow = "hidden";
 
     return () => {
-      html.style.overflow = previousHtmlOverflow;
-      body.style.overflow = previousBodyOverflow;
+      html.style.overflow = previousOverflow;
     };
   }, [open]);
 

@@ -120,7 +120,8 @@ const CalendarBase = ({
         width: popupPosition.width,
         zIndex: 1000,
       }
-    : undefined;
+    : // Not measured yet: without this it would make the page longer for a moment
+      { position: "fixed" as const, top: 0, left: 0 };
   const renderRequired = () =>
     required ? <span className="required"> *</span> : null;
 
